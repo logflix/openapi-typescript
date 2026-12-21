@@ -34,7 +34,6 @@ export default defineConfig({
               link: "/zh/openapi-fetch/middleware-auth",
             },
             { text: "测试", link: "/zh/openapi-fetch/testing" },
-            { text: "示例", link: "/zh/openapi-fetch/examples" },
             { text: "API", link: "/zh/openapi-fetch/api" },
           ],
         },

@@ -45,12 +45,6 @@ description: Additional info about this project
 2. Respect the native Fetch API while reducing boilerplate (such as `await res.json()`).
 3. Be as light and performant as possible.
 
-### openapi-react-query
-
-1. Types should be strict and inferred automatically from OpenAPI schemas with the absolute minimum number of generics needed.
-2. Respect the original `@tanstack/react-query` APIs while reducing boilerplate.
-3. Be as light and performant as possible.
-
 ## Maintainers
 
 This library is currently maintained by these amazing individuals:
