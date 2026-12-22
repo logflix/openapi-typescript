@@ -1,0 +1,46 @@
+name: Stage npm package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to stage from main
+        required: true
+        type: choice
+        options:
+          - openapi-typescript-helpers
+          - openapi-typescript
+          - openapi-fetch
+
+concurrency:
+  group: stage-npm-${{ inputs.package }}
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v5
+      - run: npm install --global npm@11.21.3
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Pack and stage
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          case "$PACKAGE" in
+            openapi-typescript-helpers|openapi-typescript|openapi-fetch) ;;
+            *) exit 1 ;;
+          esac
+          pack_dir=$(mktemp -d)
+          pnpm --filter "@logflix/$PACKAGE" pack --pack-destination "$pack_dir"
+          npm stage publish "$pack_dir"/*.tgz --access public --registry https://registry.npmjs.org/
