@@ -22536,7 +22536,7 @@ export interface components {
          * @description Acknowledge this action will destroy the autoscale pool and its associated resources and _can not_ be reversed.
          * @example true
          */
-        parameters_x_dangerous: boolean;
+        "x_dangerous-2": boolean;
         /**
          * @description A unique ID that can be used to identify and reference a firewall.
          * @example bb4b2611-3d72-467b-8602-280330ecd65c
@@ -22626,7 +22626,7 @@ export interface components {
          * @description The droplet ID.
          * @example 17209102
          */
-        parameters_droplet_id: string;
+        "droplet_id-2": string;
         /**
          * @description The network interface.
          * @example private
@@ -22651,7 +22651,7 @@ export interface components {
          * @description The app UUID.
          * @example 2db3c021-15ad-4088-bfe8-99dc972b9cf6
          */
-        parameters_app_id: string;
+        "app_id-2": string;
         /**
          * @description The app component name.
          * @example sample-application
@@ -22661,12 +22661,12 @@ export interface components {
          * @description A unique identifier for a load balancer.
          * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
          */
-        parameters_load_balancer_id: string;
+        "load_balancer_id-2": string;
         /**
          * @description A unique identifier for an autoscale pool.
          * @example 0d3db13e-a604-4944-9827-7ec2642d32ac
          */
-        parameters_autoscale_pool_id: string;
+        "autoscale_pool_id-2": string;
         /**
          * @description A unique identifier for a destination.
          * @example 1a64809f-1708-48ee-a742-dec8d481b8d1
@@ -22796,7 +22796,7 @@ export interface components {
          * @description A unique identifier for an alert.
          * @example 17f0f0ae-b7e5-4ef6-86e3-aa569db58284
          */
-        parameters_alert_id: string;
+        "alert_id-2": string;
     };
     requestBodies: never;
     headers: {
@@ -27087,7 +27087,7 @@ export interface operations {
                  * @description Acknowledge this action will destroy the autoscale pool and its associated resources and _can not_ be reversed.
                  * @example true
                  */
-                "X-Dangerous": components["parameters"]["parameters_x_dangerous"];
+                "X-Dangerous": components["parameters"]["x_dangerous-2"];
             };
             path: {
                 /**
@@ -29434,7 +29434,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description The network interface.
                  * @example private
@@ -29476,7 +29476,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29508,7 +29508,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29540,7 +29540,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29572,7 +29572,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29604,7 +29604,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29636,7 +29636,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29668,7 +29668,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29700,7 +29700,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29732,7 +29732,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29764,7 +29764,7 @@ export interface operations {
                  * @description The droplet ID.
                  * @example 17209102
                  */
-                host_id: components["parameters"]["parameters_droplet_id"];
+                host_id: components["parameters"]["droplet_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29796,7 +29796,7 @@ export interface operations {
                  * @description The app UUID.
                  * @example 2db3c021-15ad-4088-bfe8-99dc972b9cf6
                  */
-                app_id: components["parameters"]["parameters_app_id"];
+                app_id: components["parameters"]["app_id-2"];
                 /**
                  * @description The app component name.
                  * @example sample-application
@@ -29833,7 +29833,7 @@ export interface operations {
                  * @description The app UUID.
                  * @example 2db3c021-15ad-4088-bfe8-99dc972b9cf6
                  */
-                app_id: components["parameters"]["parameters_app_id"];
+                app_id: components["parameters"]["app_id-2"];
                 /**
                  * @description The app component name.
                  * @example sample-application
@@ -29870,7 +29870,7 @@ export interface operations {
                  * @description The app UUID.
                  * @example 2db3c021-15ad-4088-bfe8-99dc972b9cf6
                  */
-                app_id: components["parameters"]["parameters_app_id"];
+                app_id: components["parameters"]["app_id-2"];
                 /**
                  * @description The app component name.
                  * @example sample-application
@@ -29907,7 +29907,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29939,7 +29939,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -29971,7 +29971,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30003,7 +30003,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30035,7 +30035,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30067,7 +30067,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30099,7 +30099,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30131,7 +30131,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30163,7 +30163,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30195,7 +30195,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30227,7 +30227,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30259,7 +30259,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30291,7 +30291,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30323,7 +30323,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30355,7 +30355,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30387,7 +30387,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30419,7 +30419,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30451,7 +30451,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30483,7 +30483,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30515,7 +30515,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30547,7 +30547,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30579,7 +30579,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30611,7 +30611,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30643,7 +30643,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30675,7 +30675,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30707,7 +30707,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30739,7 +30739,7 @@ export interface operations {
                  * @description A unique identifier for a load balancer.
                  * @example 4de7ac8b-495b-4884-9a69-1050c6793cd6
                  */
-                lb_id: components["parameters"]["parameters_load_balancer_id"];
+                lb_id: components["parameters"]["load_balancer_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30771,7 +30771,7 @@ export interface operations {
                  * @description A unique identifier for an autoscale pool.
                  * @example 0d3db13e-a604-4944-9827-7ec2642d32ac
                  */
-                autoscale_pool_id: components["parameters"]["parameters_autoscale_pool_id"];
+                autoscale_pool_id: components["parameters"]["autoscale_pool_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30803,7 +30803,7 @@ export interface operations {
                  * @description A unique identifier for an autoscale pool.
                  * @example 0d3db13e-a604-4944-9827-7ec2642d32ac
                  */
-                autoscale_pool_id: components["parameters"]["parameters_autoscale_pool_id"];
+                autoscale_pool_id: components["parameters"]["autoscale_pool_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30835,7 +30835,7 @@ export interface operations {
                  * @description A unique identifier for an autoscale pool.
                  * @example 0d3db13e-a604-4944-9827-7ec2642d32ac
                  */
-                autoscale_pool_id: components["parameters"]["parameters_autoscale_pool_id"];
+                autoscale_pool_id: components["parameters"]["autoscale_pool_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30867,7 +30867,7 @@ export interface operations {
                  * @description A unique identifier for an autoscale pool.
                  * @example 0d3db13e-a604-4944-9827-7ec2642d32ac
                  */
-                autoscale_pool_id: components["parameters"]["parameters_autoscale_pool_id"];
+                autoscale_pool_id: components["parameters"]["autoscale_pool_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30899,7 +30899,7 @@ export interface operations {
                  * @description A unique identifier for an autoscale pool.
                  * @example 0d3db13e-a604-4944-9827-7ec2642d32ac
                  */
-                autoscale_pool_id: components["parameters"]["parameters_autoscale_pool_id"];
+                autoscale_pool_id: components["parameters"]["autoscale_pool_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -30931,7 +30931,7 @@ export interface operations {
                  * @description A unique identifier for an autoscale pool.
                  * @example 0d3db13e-a604-4944-9827-7ec2642d32ac
                  */
-                autoscale_pool_id: components["parameters"]["parameters_autoscale_pool_id"];
+                autoscale_pool_id: components["parameters"]["autoscale_pool_id-2"];
                 /**
                  * @description UNIX timestamp to start metric window.
                  * @example 1620683817
@@ -33487,7 +33487,7 @@ export interface operations {
                  * @description A unique identifier for an alert.
                  * @example 17f0f0ae-b7e5-4ef6-86e3-aa569db58284
                  */
-                alert_id: components["parameters"]["parameters_alert_id"];
+                alert_id: components["parameters"]["alert_id-2"];
             };
             cookie?: never;
         };
@@ -33515,7 +33515,7 @@ export interface operations {
                  * @description A unique identifier for an alert.
                  * @example 17f0f0ae-b7e5-4ef6-86e3-aa569db58284
                  */
-                alert_id: components["parameters"]["parameters_alert_id"];
+                alert_id: components["parameters"]["alert_id-2"];
             };
             cookie?: never;
         };
@@ -33547,7 +33547,7 @@ export interface operations {
                  * @description A unique identifier for an alert.
                  * @example 17f0f0ae-b7e5-4ef6-86e3-aa569db58284
                  */
-                alert_id: components["parameters"]["parameters_alert_id"];
+                alert_id: components["parameters"]["alert_id-2"];
             };
             cookie?: never;
         };

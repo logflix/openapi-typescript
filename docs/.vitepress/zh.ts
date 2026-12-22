@@ -8,7 +8,7 @@ export default defineConfig({
       {
         text: "版本",
         items: [
-          { text: "7.x", link: "/zh/introduction" },
+          { text: "当前版本", link: "/zh/introduction" },
           { text: "6.x", link: "/6.x/introduction" },
         ],
       },

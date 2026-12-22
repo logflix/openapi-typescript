@@ -30,7 +30,7 @@ _注: OpenAPI 2.xはバージョン `5.x` およびそれ以前でサポート�
 
 ## セットアップ
 
-このライブラリを使用するには、最新バージョンの [Node.js](https://nodejs.org) がインストールされている必要があります（20.x 以上を推奨）。インストールしたら、以下のコマンドをプロジェクトで実行してください：
+このライブラリには [Node.js](https://nodejs.org) 22.13.0 以降が必要です。プロジェクトで以下のコマンドを実行してください：
 
 ```bash
 npm i -D @logflix/openapi-typescript typescript@6

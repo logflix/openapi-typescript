@@ -674,7 +674,7 @@ export interface OpenAPITSOptions {
   /** (optional) Keep casing of root types */
   rootTypesKeepCasing?: boolean;
   /**
-   * Configure Redocly for validation, schema fetching, and bundling
+   * Config from @redocly/openapi-core 2.x for validation, schema fetching, and bundling
    * @see https://redocly.com/docs/cli/configuration/
    */
   redocly?: RedoclyConfig;

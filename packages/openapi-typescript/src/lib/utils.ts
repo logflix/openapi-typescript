@@ -1,8 +1,9 @@
-import { escapePointer, parseRef } from "@redocly/openapi-core/lib/ref-utils.js";
+import { escapePointerFragment } from "@redocly/openapi-core";
 import c from "ansi-colors";
 import supportsColor from "supports-color";
 import ts from "typescript";
 import type { DiscriminatorObject, OpenAPI3, OpenAPITSOptions, ReferenceObject, SchemaObject } from "../types.js";
+import { parseRefPointer } from "./ref.js";
 import { tsLiteral, tsModifiers, tsPropertyIndex } from "./ts.js";
 
 if (!supportsColor.stdout || supportsColor.stdout.hasBasic === false) {
@@ -24,12 +25,12 @@ export function createDiscriminatorProperty(
   { path, readonly = false }: { path: string; readonly?: boolean },
 ): ts.TypeElement {
   // get the inferred propertyName value from the last section of the path (as the spec suggests to do)
-  let value = parseRef(path).pointer.pop();
+  let value = parseRefPointer(path).pop();
   // if mapping, and there’s a match, use this rather than the inferred name
   if (discriminator.mapping) {
     // Mapping value can either be a fully-qualified ref (#/components/schemas/XYZ) or a schema name (XYZ)
     const matchedValue = Object.entries(discriminator.mapping).find(
-      ([, v]) => (!v.startsWith("#") && v === value) || (v.startsWith("#") && parseRef(v).pointer.pop() === value),
+      ([, v]) => (!v.startsWith("#") && v === value) || (v.startsWith("#") && parseRefPointer(v).pop() === value),
     );
     if (matchedValue) {
       value = matchedValue[0]; // why was this designed backwards!?
@@ -52,13 +53,13 @@ export function createRef(parts: (number | string | undefined | null)[]): string
     if (part === undefined || part === null || part === "") {
       continue;
     }
-    const maybeRef = parseRef(String(part)).pointer;
+    const maybeRef = parseRefPointer(String(part));
     if (maybeRef.length) {
       for (const refPart of maybeRef) {
-        pointer += `/${escapePointer(refPart)}`;
+        pointer += `/${escapePointerFragment(refPart)}`;
       }
     } else {
-      pointer += `/${escapePointer(part)}`;
+      pointer += `/${escapePointerFragment(part)}`;
     }
   }
   return pointer;
@@ -128,7 +129,7 @@ export function resolveRef<T>(
   $ref: string,
   { silent = false, visited = [] }: { silent: boolean; visited?: string[] },
 ): T | undefined {
-  const { pointer } = parseRef($ref);
+  const pointer = parseRefPointer($ref);
   if (!pointer.length) {
     return undefined;
   }

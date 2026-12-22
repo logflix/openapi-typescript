@@ -52,7 +52,7 @@ fs.writeFileSync("./my-schema.ts", contents);
 
 ### Redoc config
 
-Redoc configはopenapi-typescriptを使用するために必須ではありません。デフォルトでは `"minimal"` ビルトイン設定を拡張しますが、デフォルト設定を変更したい場合は、完全に初期化されたRedoc configをNode APIに提供する必要があります。これを行うには、`@redocly/openapi-core` のヘルパーを使用できます：
+Node.js API はデフォルトで重複した operation ID をエラーとして報告します。リントや参照解決を設定するには、`@redocly/openapi-core` 2.98.0 以降の 2.x が返す `Config` を `OpenAPITSOptions.redocly` に渡します。メモリ内で設定を作成する場合は、設定オブジェクトに `extends` を指定します。
 
 ::: code-group
 
@@ -61,15 +61,7 @@ import { createConfig, loadConfig } from "@redocly/openapi-core";
 import openapiTS from "@logflix/openapi-typescript";
 
 // オプション1： インメモリ設定を作成
-const redocly = await createConfig(
-  {
-    apis: {
-      "core@v2": { … },
-      "external@v1": { … },
-    },
-  },
-  { extends: ["recommended"] },
-);
+const redocly = await createConfig({ extends: ["recommended"] });
 
 // オプション2： redocly.yamlファイルから読み込み
 const redocly = await loadConfig({ configPath: "redocly.yaml" });

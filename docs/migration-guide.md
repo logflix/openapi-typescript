@@ -3,7 +3,15 @@ title: Migration Guide
 description: Migrating between openapi-typescript versions
 ---
 
-# Migrating to 7.x
+# Migration guide
+
+## Redocly Core 2
+
+The CLI and Node.js API require Node.js 22.13.0 or later. If you pass a custom `redocly` option, create or load the config with `@redocly/openapi-core` 2.98.0 or a newer 2.x version. See the [Node.js API config example](./node#redoc-config).
+
+Redocly v2 uses YAML 1.2 and changes some config options, plugins, and rules. For example, use the `struct` rule for structural validation. The openapi-typescript CLI still recognizes `redocly.yaml`, `redocly.yml`, `.redocly.yaml`, and `.redocly.yml`. When external references collide, generated component keys can change because Redocly v2 adds numeric suffixes such as `-2`. See the [Redocly v2 migration guide](https://redocly.com/docs/cli/guides/migrate-to-v2).
+
+## Migrating to 7.x
 
 The 7.x release only has a few minor breaking changes to be aware of:
 

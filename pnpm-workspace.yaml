@@ -6,3 +6,16 @@ catalog:
   execa: ^9.6.1
   typescript: ^6.0.3
   vite: ^8.4.5
+
+ignoredBuiltDependencies:
+  - esbuild
+  - msw
+
+onlyBuiltDependencies:
+  - '@biomejs/biome'
+
+# The workspace build and export checks verify these tools with TypeScript 6.
+peerDependencyRules:
+  allowedVersions:
+    unbuild@3.6.1>typescript: 6.0.3
+    rollup-plugin-dts@6.3.0>typescript: 6.0.3

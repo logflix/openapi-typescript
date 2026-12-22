@@ -147,6 +147,13 @@ describe("addJSDocComment", () => {
 });
 
 describe("oapiRef", () => {
+  test("decodes reference segments for TypeScript property keys", () => {
+    expect(astToString(oapiRef("schema.yaml#/components/schemas//A~0B~1C%20D%2FE%7E1")).trim()).toBe(
+      `components["schemas"]["A~B/C D/E~1"]`,
+    );
+    expect(() => oapiRef("#/components/schemas/Bad%ZZ")).toThrow(URIError);
+  });
+
   test("single part", () => {
     expect(astToString(oapiRef("#/components")).trim()).toBe("components");
   });

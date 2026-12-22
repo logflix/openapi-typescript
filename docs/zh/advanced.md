@@ -75,7 +75,7 @@ enum ErrorCode {
 | [operation-operationId-unique](https://redocly.com/docs/cli/rules/built-in-rules/#operations) |    `error`     | 防止无效的TS生成   |
 | [operation-parameters-unique](https://redocly.com/docs/cli/rules/built-in-rules/#parameters) |    `error`     | 防止丢失参数       |
 | [path-not-include-query](https://redocly.com/docs/cli/rules/built-in-rules/#parameters) |    `error`     | 防止丢失参数       |
-| [spec](https://redocly.com/docs/cli/rules/built-in-rules/#special-rules) | `3.0` 或 `3.1` | 启用更好的模式检查 |
+| [struct](https://redocly.com/docs/cli/rules/common/struct) | `error` | 启用更好的模式检查 |
 
 ### 支持在 JS 中使用 `snake_case`
 

@@ -1,5 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { Readable } from "node:stream";
+import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import {
   BaseResolver,
@@ -9,7 +10,9 @@ import {
   makeDocumentFromString,
   type NormalizedProblem,
   type Config as RedoclyConfig,
+  ResolveError,
   Source,
+  YamlParseError,
 } from "@redocly/openapi-core";
 import parseJson from "parse-json";
 import type { OpenAPI3 } from "../types.js";
@@ -31,25 +34,19 @@ export async function parseSchema(schema: unknown, { absoluteRef, resolver }: Pa
     throw new Error("Can’t parse empty schema");
   }
   if (schema instanceof URL) {
-    const result = await resolver.resolveDocument(null, absoluteRef, true);
-    if ("parsed" in result) {
+    const ref = schema.protocol === "file:" ? fileURLToPath(schema) : schema.href;
+    try {
+      const result = await resolver.resolveDocument(null, ref, true);
+      if (result instanceof Error) {
+        throw result;
+      }
       return result;
+    } catch (error) {
+      throw error instanceof ResolveError || error instanceof YamlParseError ? error.originalError : error;
     }
-    throw result.originalError;
   }
   if (schema instanceof Readable) {
-    const contents = await new Promise<string>((resolve) => {
-      schema.resume();
-      schema.setEncoding("utf8");
-      let content = "";
-      schema.on("data", (chunk: string) => {
-        content += chunk;
-      });
-      schema.on("end", () => {
-        resolve(content.trim());
-      });
-    });
-    return parseSchema(contents, { absoluteRef, resolver });
+    return parseSchema((await text(schema)).trim(), { absoluteRef, resolver });
   }
   if (schema instanceof Buffer) {
     return parseSchema(schema.toString("utf8"), { absoluteRef, resolver });
@@ -57,11 +54,7 @@ export async function parseSchema(schema: unknown, { absoluteRef, resolver }: Pa
   if (typeof schema === "string") {
     // URL
     if (schema.startsWith("http://") || schema.startsWith("https://") || schema.startsWith("file://")) {
-      const url = new URL(schema);
-      return parseSchema(url, {
-        absoluteRef: url.protocol === "file:" ? fileURLToPath(url) : url.href,
-        resolver,
-      });
+      return parseSchema(new URL(schema), { absoluteRef, resolver });
     }
     // JSON
     if (schema[0] === "{") {
@@ -108,43 +101,38 @@ export async function validateAndBundle(
   source: string | URL | OpenAPI3 | Readable | Buffer,
   options: ValidateAndBundleOptions,
 ) {
-  const redocConfigT = performance.now();
-  debug("Loaded Redoc config", "redoc", performance.now() - redocConfigT);
   const redocParseT = performance.now();
-  let absoluteRef = fileURLToPath(new URL(options?.cwd ?? `file://${process.cwd()}/`));
-  if (source instanceof URL) {
-    absoluteRef = source.protocol === "file:" ? fileURLToPath(source) : source.href;
-  }
+  const absoluteRef = fileURLToPath(options.cwd ?? new URL(`file://${process.cwd()}/`));
   const resolver = new BaseResolver(options.redoc.resolve);
-  const document = await parseSchema(source, {
+  let document = await parseSchema(source, {
     absoluteRef,
     resolver,
   });
   debug("Parsed schema", "redoc", performance.now() - redocParseT);
 
   // 1. check for OpenAPI 3 or greater
-  const openapiVersion = Number.parseFloat(document.parsed.openapi);
-  if (
-    document.parsed.swagger ||
-    !document.parsed.openapi ||
-    Number.isNaN(openapiVersion) ||
-    openapiVersion < 3 ||
-    openapiVersion >= 4
-  ) {
-    if (document.parsed.swagger) {
-      throw new Error("Unsupported Swagger version: 2.x. Use OpenAPI 3.x instead.");
-    }
-    if (document.parsed.openapi || openapiVersion < 3 || openapiVersion >= 4) {
-      throw new Error(`Unsupported OpenAPI version: ${document.parsed.openapi}`);
-    }
+  const { openapi, swagger } = (document.parsed ?? {}) as { openapi?: string; swagger?: unknown };
+  if (swagger) {
+    throw new Error("Unsupported Swagger version: 2.x. Use OpenAPI 3.x instead.");
+  }
+  if (!openapi) {
     throw new Error("Unsupported schema format, expected `openapi: 3.x`");
+  }
+  const openapiVersion = Number.parseFloat(openapi);
+  if (Number.isNaN(openapiVersion) || openapiVersion < 3 || openapiVersion >= 4) {
+    throw new Error(`Unsupported OpenAPI version: ${openapi}`);
+  }
+
+  // Redocly 2 requires a patch version. Keep accepting the shorthand supported by the generator.
+  if (/^3\.[012]$/.test(openapi)) {
+    document = { ...document, parsed: { ...(document.parsed as OpenAPI3), openapi: `${openapi}.0` } };
   }
 
   // 2. lint
   const redocLintT = performance.now();
   const problems = await lintDocument({
     document,
-    config: options.redoc.styleguide,
+    config: options.redoc,
     externalRefResolver: resolver,
   });
   _processProblems(problems, options);
@@ -160,5 +148,5 @@ export async function validateAndBundle(
   _processProblems(bundled.problems, options);
   debug("Bundled schema", "bundle", performance.now() - redocBundleT);
 
-  return bundled.bundle.parsed;
+  return bundled.bundle.parsed as OpenAPI3;
 }

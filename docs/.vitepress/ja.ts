@@ -8,7 +8,7 @@ export default defineConfig({
       {
         text: "バージョン",
         items: [
-          { text: "7.x", link: "/ja/introduction" },
+          { text: "現行版", link: "/ja/introduction" },
           { text: "6.x", link: "/6.x/introduction" },
         ],
       },
@@ -16,7 +16,7 @@ export default defineConfig({
     sidebar: {
       "/ja/": [
         {
-          text: "openapi-typescript (7.x)",
+          text: "openapi-typescript",
           items: [
             { text: "イントロダクション", link: "/ja/introduction" },
             { text: "CLI", link: "/ja/cli" },

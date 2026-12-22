@@ -7,7 +7,7 @@ export default defineConfig({
       {
         text: "Version",
         items: [
-          { text: "7.x", link: "/introduction" },
+          { text: "Current", link: "/introduction" },
           { text: "6.x", link: "/6.x/introduction" },
         ],
       },
@@ -38,10 +38,10 @@ export default defineConfig({
           ],
         },
       ],
-      // default (7.x) docs
+      // current docs
       "/": [
         {
-          text: "openapi-typescript (7.x)",
+          text: "openapi-typescript",
           items: [
             { text: "Introduction", link: "/introduction" },
             { text: "CLI", link: "/cli" },

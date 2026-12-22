@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { createConfig, findConfig, loadConfig } from "@redocly/openapi-core";
+import { pathToFileURL } from "node:url";
+import { createConfig, loadConfig } from "@redocly/openapi-core";
 import { kebabCase } from "scule";
 import parser from "yargs-parser";
 import openapiTS, { astToString, COMMENT_HEADER, c, error, formatTime, warn } from "../dist/index.mjs";
@@ -158,15 +159,24 @@ function done(input, output, time) {
 }
 
 function findRedocConfigPath() {
-  if (!flags.redocly) {
-    return findConfig();
-  }
-  const explicitPath = path.resolve(flags.redocly);
-  if (!fs.existsSync(explicitPath)) {
+  const configPath = path.resolve(flags.redocly || ".");
+  if (!fs.existsSync(configPath)) {
     return undefined;
   }
-  const stat = fs.statSync(explicitPath);
-  return stat.isDirectory() ? findConfig(explicitPath) : explicitPath;
+  if (!fs.statSync(configPath).isDirectory()) {
+    return configPath;
+  }
+
+  // Keep the configuration filenames auto-discovered by previous releases.
+  const configs = ["redocly.yaml", "redocly.yml", ".redocly.yaml", ".redocly.yml"]
+    .map((name) => path.join(configPath, name))
+    .filter((file) => fs.existsSync(file));
+  if (configs.length > 1) {
+    errorAndExit(
+      `Multiple configuration files are not allowed. Found: ${configs.join(", ")}. Please use 'redocly.yaml' instead.`,
+    );
+  }
+  return configs[0];
 }
 
 async function main() {
@@ -194,27 +204,18 @@ async function main() {
   if (flags.redocly && !redocConfigPath) {
     errorAndExit(`Redocly config not found at: ${flags.redocly}`);
   }
-  const redocly = redocConfigPath
-    ? await loadConfig({ configPath: redocConfigPath })
-    : await createConfig({}, { extends: ["minimal"] });
+  const redocly = redocConfigPath ? await loadConfig({ configPath: redocConfigPath }) : await createConfig();
 
   // handle Redoc APIs
-  const hasRedoclyApis = Object.keys(redocly?.apis ?? {}).length > 0;
-  if (hasRedoclyApis) {
+  const apis = Object.entries(redocly.resolvedConfig.apis ?? {});
+  if (apis.length) {
     if (input) {
       warn("APIs are specified both in Redocly Config and CLI argument. Only using Redocly config.");
     }
+    const configRoot = redocConfigPath ? pathToFileURL(redocConfigPath) : CWD;
     await Promise.all(
-      Object.entries(redocly.apis).map(async ([name, api]) => {
-        let configRoot = CWD;
-
+      apis.map(async ([name, api]) => {
         const config = { ...flags, redocly };
-        if (redocly.configFile) {
-          // note: this will be absolute if --redoc is passed; otherwise, relative
-          configRoot = path.isAbsolute(redocly.configFile)
-            ? new URL(`file://${redocly.configFile}`)
-            : new URL(redocly.configFile, `file://${process.cwd()}/`);
-        }
         if (!api[REDOC_CONFIG_KEY]?.output) {
           errorAndExit(
             `API ${name} is missing an \`${REDOC_CONFIG_KEY}.output\` key. See https://openapi-ts.dev/cli/#multiple-schemas.`,
@@ -230,7 +231,10 @@ async function main() {
             }
           }
         }
-        const result = await generateSchema(new URL(api.root, configRoot), config);
+        const result = await generateSchema(
+          path.isAbsolute(api.root) ? pathToFileURL(api.root) : new URL(api.root, configRoot),
+          config,
+        );
 
         const outFile = new URL(api[REDOC_CONFIG_KEY].output, configRoot);
         checkStaleOutput(result, outFile);

@@ -1,5 +1,5 @@
-import { parseRef } from "@redocly/openapi-core/lib/ref-utils.js";
 import ts from "typescript";
+import { parseRefPointer } from "../lib/ref.js";
 import {
   addJSDocComment,
   BOOLEAN,
@@ -101,7 +101,7 @@ export function transformSchemaObjectWithComposition(
     if (!hasAdditionalProperties || (schemaObject.type === "string" && hasAdditionalProperties)) {
       // hoist enum to top level if string/number enum and option is enabled
       if (shouldTransformToTsEnum(options, schemaObject)) {
-        let enumName = parseRef(options.path ?? "").pointer.join("/");
+        let enumName = parseRefPointer(options.path ?? "").join("/");
         // allow #/components/schemas to have simpler names
         enumName = enumName.replace("components/schemas", "");
         const metadata = schemaObject.enum.map((_, i) => ({
@@ -143,8 +143,8 @@ export function transformSchemaObjectWithComposition(
 
       // hoist array with valid enum values to top level if string/number enum and option is enabled
       if (options.ctx.enumValues && schemaObject.enum.every((v) => typeof v === "string" || typeof v === "number")) {
-        const parsed = parseRef(options.path ?? "");
-        let enumValuesVariableName = parsed.pointer.join("/");
+        const pointer = parseRefPointer(options.path ?? "");
+        let enumValuesVariableName = pointer.join("/");
         // allow #/components/schemas to have simpler names
         enumValuesVariableName = enumValuesVariableName.replace("components/schemas", "");
         enumValuesVariableName = `${enumValuesVariableName}Values`;
@@ -160,18 +160,18 @@ export function transformSchemaObjectWithComposition(
         //   we still narrow at each level to handle nested unions correctly
         // This robust approach handles both simple and complex union structures.
         const extractProperties: string[] = [];
-        for (let i = 0; i < parsed.pointer.length; i++) {
+        for (let i = 0; i < pointer.length; i++) {
           // Example: #/paths/analytics/data/get/responses/400/content/application/json/anyOf/0/message
-          const segment = parsed.pointer[i];
-          if ((segment === "anyOf" || segment === "oneOf") && i < parsed.pointer.length - 1) {
-            const next = parsed.pointer[i + 1];
+          const segment = pointer[i];
+          if ((segment === "anyOf" || segment === "oneOf") && i < pointer.length - 1) {
+            const next = pointer[i + 1];
             if (/^\d+$/.test(next)) {
               // If we encounter something like "anyOf/0", we want to skip that part of the path
               i++;
               // Collect ALL remaining segments after the union index.
               // Each one will be wrapped with Extract<> to safely narrow the type
               // at each level, handling both top-level and nested union variants.
-              const remainingSegments = parsed.pointer.slice(i + 1);
+              const remainingSegments = pointer.slice(i + 1);
               for (const seg of remainingSegments) {
                 // Skip union keywords and indices, only add actual property names
                 if (seg !== "anyOf" && seg !== "oneOf" && !/^\d+$/.test(seg)) {

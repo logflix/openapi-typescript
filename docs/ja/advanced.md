@@ -85,7 +85,7 @@ TypeScript生成におけるエラーを減らすために、[Redocly config](ht
 | [operation-operationId-unique](https://redocly.com/docs/cli/rules/built-in-rules/#operations) |      `error`       | 無効なTS生成の防止               |
 | [operation-parameters-unique](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)  |      `error`       | パラメータの欠落防止             |
 | [path-not-include-query](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)       |      `error`       | パラメータの欠落防止             |
-| [spec](https://redocly.com/docs/cli/rules/built-in-rules/#special-rules)                      | `3.0` または `3.1` | より良いスキーマチェックの有効化 |
+| [struct](https://redocly.com/docs/cli/rules/common/struct)                      | `error` | より良いスキーマチェックの有効化 |
 
 ### JSでの`snake_case`のサポート
 

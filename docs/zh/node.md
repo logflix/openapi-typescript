@@ -52,7 +52,7 @@ fs.writeFileSync("./my-schema.ts", contents);
 
 ### Redoc 配置
 
-使用 openapi-typescript 不需要 Redoc 配置。默认情况下，它扩展了内置配置 `"minimal"`。但如果要修改默认设置，您需要向 Node API 提供完全初始化的 Redoc 配置。您可以使用 `@redocly/openapi-core` 中的辅助函数完成这个任务：
+Node.js API 默认会将重复的 operation ID 报告为错误。要自定义检查规则和引用解析，请将 `@redocly/openapi-core` 2.98.0 或更新的 2.x 版本返回的 `Config` 传给 `OpenAPITSOptions.redocly`。在内存中创建配置时，请将 `extends` 写在配置对象中。
 
 ::: code-group
 
@@ -61,20 +61,12 @@ import { createConfig, loadConfig } from "@redocly/openapi-core";
 import openapiTS from "@logflix/openapi-typescript";
 
 // 选项 1：在内存中创建配置
-const redoc = await createConfig(
-  {
-    apis: {
-      "core@v2": { … },
-      "external@v1": { … },
-    },
-  },
-  { extends: ["recommended"] },
-);
+const redocly = await createConfig({ extends: ["recommended"] });
 
 // 选项 2：从 redocly.yaml 文件加载
-const redoc = await loadConfig({ configPath: "redocly.yaml" });
+const redocly = await loadConfig({ configPath: "redocly.yaml" });
 
-const ast = await openapiTS(mySchema, { redoc });
+const ast = await openapiTS(mySchema, { redocly });
 ```
 
 :::

@@ -85,7 +85,7 @@ To reduce errors in TypeScript generation, the following built-in rules are reco
 | [operation-operationId-unique](https://redocly.com/docs/cli/rules/built-in-rules/#operations) |    `error`     | Prevents invalid TS generation |
 | [operation-parameters-unique](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)  |    `error`     | Prevents missing params        |
 | [path-not-include-query](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)       |    `error`     | Prevents missing params        |
-| [spec](https://redocly.com/docs/cli/rules/built-in-rules/#special-rules)                      | `3.0` or `3.1` | Enables better schema checks   |
+| [struct](https://redocly.com/docs/cli/rules/common/struct)                      | `error` | Enables better schema checks   |
 
 ### Embrace `snake_case` in JS
 

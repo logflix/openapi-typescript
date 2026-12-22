@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import os from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import stripAnsi from "strip-ansi";
@@ -146,6 +147,30 @@ describe("CLI", () => {
         await expect(fs.readFileSync(new URL(`./output/${schema}.ts`, cwd), "utf8")).toMatchFileSnapshot(
           fileURLToPath(new URL("../../../examples/simple-example.ts", cwd)),
         );
+      }
+    });
+
+    test("discovers a legacy config filename", async () => {
+      const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "openapi-typescript-"));
+      try {
+        const input = new URL("./examples/simple-example.yaml", root);
+        fs.writeFileSync(
+          path.join(fixture, ".redocly.yml"),
+          `apis:
+  example:
+    root: ${JSON.stringify(input.href)}
+    x-openapi-ts:
+      output: ./types.ts
+`,
+        );
+
+        await execa(process.execPath, [fileURLToPath(new URL(cmd, root))], { cwd: fixture });
+
+        expect(fs.readFileSync(path.join(fixture, "types.ts"), "utf8")).toBe(
+          fs.readFileSync(new URL("./examples/simple-example.ts", root), "utf8"),
+        );
+      } finally {
+        fs.rmSync(fixture, { recursive: true, force: true });
       }
     });
 
