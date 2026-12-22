@@ -71,10 +71,13 @@ importers:
 
   packages/openapi-fetch:
     dependencies:
-      openapi-typescript-helpers:
+      '@logflix/openapi-typescript-helpers':
         specifier: workspace:^
         version: link:../openapi-typescript-helpers
     devDependencies:
+      '@logflix/openapi-typescript':
+        specifier: workspace:^
+        version: link:../openapi-typescript
       axios:
         specifier: 1.16.0
         version: 1.16.0
@@ -90,9 +93,6 @@ importers:
       node-forge:
         specifier: 1.4.0
         version: 1.4.0
-      openapi-typescript:
-        specifier: workspace:^
-        version: link:../openapi-typescript
       openapi-typescript-codegen:
         specifier: 0.30.0
         version: 0.30.0(@types/json-schema@7.0.15)

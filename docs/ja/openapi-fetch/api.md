@@ -208,7 +208,7 @@ openapi-fetchは、[3.1仕様書に記載されている](https://swagger.io/doc
 ミドルウェアは、リクエストとレスポンスを監視および変更できる `onRequest()` と `onResponse()` のコールバックを持つオブジェクトです。
 
 ```ts
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 
 const myMiddleware: Middleware = {

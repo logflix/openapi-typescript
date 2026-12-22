@@ -17,7 +17,7 @@ openapi-typescript で生成された型は汎用性が高く、さまざまな�
 ::: code-group
 
 ```ts [test/my-project.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 
 const client = createClient<paths>({ baseUrl: "https://myapi.dev/v1/" });

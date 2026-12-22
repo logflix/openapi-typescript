@@ -39,7 +39,7 @@ To convert the TypeScript AST into a string, you can use `astToString()` helper 
 
 ```ts [src/my-project.ts]
 import fs from "node:fs";
-import openapiTS, { astToString } from "openapi-typescript";
+import openapiTS, { astToString } from "@logflix/openapi-typescript";
 
 const ast = await openapiTS(new URL("./my-schema.yaml", import.meta.url));
 const contents = astToString(ast);
@@ -58,7 +58,7 @@ A Redoc config isn’t required to use openapi-typescript. By default it extends
 
 ```ts [src/my-project.ts]
 import { createConfig, loadConfig } from "@redocly/openapi-core";
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 
 // option 1: create in-memory config
 const redocly = await createConfig(
@@ -115,7 +115,7 @@ By default, openapiTS will generate `updated_at?: string;` because it’s not su
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const DATE = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Date")); // `Date`
@@ -167,7 +167,7 @@ Use the same pattern to transform the types:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const BLOB = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Blob")); // `Blob`
@@ -220,7 +220,7 @@ Here we return an object with a schema property, which is the same as the above 
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const BLOB = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Blob")); // `Blob`
@@ -298,7 +298,7 @@ components:
 ```ts [src/my-project.ts]
 import fs from "node:fs";
 import ts from "typescript";
-import openapiTS, { astToString } from "openapi-typescript";
+import openapiTS, { astToString } from "@logflix/openapi-typescript";
 
 const ast = await openapiTS(mySchema, {
   transformProperty(property, schemaObject, options) {

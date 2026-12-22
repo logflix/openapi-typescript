@@ -34,7 +34,7 @@ npx openapi-typescript
 The input types have changed slightly in 7.x to be more predictable and versatile.
 
 ```ts
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 
 await openapiTS(input);
 ```

@@ -39,7 +39,7 @@ Node API 返回一个带有 TypeScript AST 的 `Promise`。然后，您可以按
 
 ```ts [src/my-project.ts]
 import fs from "node:fs";
-import openapiTS, { astToString } from "openapi-typescript";
+import openapiTS, { astToString } from "@logflix/openapi-typescript";
 
 const ast = await openapiTS(new URL("./my-schema.yaml", import.meta.url));
 const contents = astToString(ast);
@@ -58,7 +58,7 @@ fs.writeFileSync("./my-schema.ts", contents);
 
 ```ts [src/my-project.ts]
 import { createConfig, loadConfig } from "@redocly/openapi-core";
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 
 // 选项 1：在内存中创建配置
 const redoc = await createConfig(
@@ -118,7 +118,7 @@ properties:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const DATE = ts.factory.createIdentifier("Date"); // `Date`
@@ -170,7 +170,7 @@ Body_file_upload:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const BLOB = ts.factory.createIdentifier("Blob"); // `Blob`
@@ -223,7 +223,7 @@ Body_file_upload:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const BLOB = ts.factory.createIdentifier("Blob"); // `Blob`

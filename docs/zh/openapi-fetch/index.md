@@ -20,7 +20,7 @@ title: openapi-fetch
 ::: code-group
 
 ```ts [src/my-project.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // 由openapi-typescript生成
 
 const client = createClient<paths>({ baseUrl: "https://myapi.dev/v1/" });
@@ -67,8 +67,8 @@ await client.PUT("/blogposts", {
 安装此库以及 [openapi-typescript](/introduction)：
 
 ```bash
-npm i openapi-fetch
-npm i -D openapi-typescript typescript
+npm i @logflix/openapi-fetch
+npm i -D @logflix/openapi-typescript typescript
 ```
 
 ::: tip 强烈推荐
@@ -108,7 +108,7 @@ npx openapi-typescript ./path/to/api/v1.yaml -o ./src/lib/api/v1.d.ts
 ::: code-group
 
 ```ts [src/my-project.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // 由openapi-typescript生成
 
 const client = createClient<paths>({ baseUrl: "https://myapi.dev/v1/" });

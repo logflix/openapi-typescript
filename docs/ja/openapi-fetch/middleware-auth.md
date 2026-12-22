@@ -13,7 +13,7 @@ title: ミドルウェアと認証
 ::: code-group
 
 ```ts [src/my-project.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 
 const myMiddleware: Middleware = {
@@ -117,7 +117,7 @@ const myMiddleware: Middleware = {
 ::: code-group
 
 ```ts [src/my-project.ts]
-import createClient, { type Middleware } from "openapi-fetch";
+import createClient, { type Middleware } from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema";
 
 let accessToken: string | undefined = undefined;

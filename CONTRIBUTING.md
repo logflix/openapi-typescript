@@ -25,7 +25,7 @@ Again, Turborepo is there so that you don’t have to think about all the packag
 
 ## Structure
 
-This monorepo has 2 main sections: the `docs/` that deploy to `openapi-ts.dev`, and `packages/` which are all the npm packages. Each npm package has its own `CONTRIBUTING.md` doc that describes setup needed for that package.
+This monorepo has 2 main sections: the `docs/` that document the packages, and `packages/` which are all the npm packages. Each npm package has its own `CONTRIBUTING.md` doc that describes setup needed for that package.
 
 ```
 ┬── docs/

@@ -34,7 +34,7 @@ npx openapi-typescript
 7.x ではinputの型が調整され、より予測可能で汎用的になりました。
 
 ```ts
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 
 await openapiTS(input);
 ```

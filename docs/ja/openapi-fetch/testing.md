@@ -13,7 +13,7 @@ openapi-fetchのテストは、[Vitest](https://vitest.dev/) や Jest のよう�
 ::: code-group
 
 ```ts [src/my-project.test.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import { expect, test, vi } from "vitest";
 import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 
@@ -44,7 +44,7 @@ test("my request", async () => {
 ```ts [src/my-project.test.ts]
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import { afterEach, beforeAll, expect, test } from "vitest";
 import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 

@@ -1,5 +1,5 @@
 {
-  "name": "openapi-typescript",
+  "name": "@logflix/openapi-typescript",
   "description": "Convert OpenAPI 3.0 & 3.1 schemas to TypeScript",
   "version": "7.13.0",
   "author": {
@@ -21,10 +21,10 @@
     "./*.js": "./*.mjs",
     "./*": "./*"
   },
-  "homepage": "https://openapi-ts.dev",
+  "homepage": "https://github.com/logflix/openapi-typescript",
   "repository": {
     "type": "git",
-    "url": "https://github.com/openapi-ts/openapi-typescript",
+    "url": "git+https://github.com/logflix/openapi-typescript.git",
     "directory": "packages/openapi-typescript"
   },
   "keywords": [
@@ -39,7 +39,7 @@
     "node"
   ],
   "bugs": {
-    "url": "https://github.com/openapi-ts/openapi-typescript/issues"
+    "url": "https://github.com/logflix/openapi-typescript/issues"
   },
   "scripts": {
     "build": "unbuild",
@@ -55,7 +55,6 @@
     "test:exports": "pnpm run build && attw --pack .",
     "test:examples": "tsc -p tsconfig.examples.json --noEmit",
     "update:examples": "pnpm run build && pnpm run download:schemas && vite-node ./scripts/update-examples.ts",
-    "prepublish": "pnpm run build",
     "version": "pnpm run build"
   },
   "peerDependencies": {

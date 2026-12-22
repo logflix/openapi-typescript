@@ -161,7 +161,7 @@ openapi-fetch 支持根据你的 OpenAPI 架构中的具体格式自动进行[�
 中间件是具有 `onRequest()` 和 `onResponse()` 回调的对象，可以观察和修改请求和响应。
 
 ```ts
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // 由openapi-typescript生成
 
 const myMiddleware: Middleware = {

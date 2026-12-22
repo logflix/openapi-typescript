@@ -39,7 +39,7 @@ TypeScript ASTを文字列に変換するには、[TypeScriptのprinterのラッ
 
 ```ts [src/my-project.ts]
 import fs from "node:fs";
-import openapiTS, { astToString } from "openapi-typescript";
+import openapiTS, { astToString } from "@logflix/openapi-typescript";
 
 const ast = await openapiTS(new URL("./my-schema.yaml", import.meta.url));
 const contents = astToString(ast);
@@ -58,7 +58,7 @@ Redoc configはopenapi-typescriptを使用するために必須ではありま�
 
 ```ts [src/my-project.ts]
 import { createConfig, loadConfig } from "@redocly/openapi-core";
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 
 // オプション1： インメモリ設定を作成
 const redocly = await createConfig(
@@ -114,7 +114,7 @@ properties:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const DATE = ts.factory.createTypeReferenceNode(
@@ -168,7 +168,7 @@ Body_file_upload:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const BLOB = ts.factory.createTypeReferenceNode(
@@ -223,7 +223,7 @@ Body_file_upload:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "openapi-typescript";
+import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
 const BLOB = ts.factory.createTypeReferenceNode(

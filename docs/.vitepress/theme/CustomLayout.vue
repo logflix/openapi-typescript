@@ -1,8 +1,6 @@
 <script setup>
 import DefaultTheme from "vitepress/theme";
 
-import sponsors from "../../data/sponsors.json";
-
 const { Layout } = DefaultTheme;
 </script>
 
@@ -11,9 +9,9 @@ const { Layout } = DefaultTheme;
     <template #layout-top
       ><a
         class="banner"
-        href="https://github.com/openapi-ts/openapi-typescript/issues/2874"
+        href="https://github.com/logflix/openapi-typescript"
       >
-        ⚠️ OpenAPI TypeScript is in maintenance mode.
+        Logflix maintains this fork of OpenAPI TypeScript.
       </a></template
     >
 

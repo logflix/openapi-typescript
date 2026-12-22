@@ -13,7 +13,7 @@ title: 中间件 & 身份认证
 ::: code-group
 
 ```ts [src/my-project.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // 由openapi-typescript生成
 
 const myMiddleware: Middleware = {
@@ -117,7 +117,7 @@ const myMiddleware: Middleware = {
 这个基本示例使用中间件在每个请求时检索最新的令牌。在我们的示例中，访问令牌保存在JavaScript模块状态中，这对于客户端应用程序是安全的，但对于服务器应用程序应该避免。
 
 ```ts
-import createClient, { type Middleware } from "openapi-fetch";
+import createClient, { type Middleware } from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // 由openapi-typescript生成
 
 let accessToken: string | undefined = undefined;

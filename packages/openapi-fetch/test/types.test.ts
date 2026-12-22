@@ -1,4 +1,4 @@
-import type { ErrorResponse, GetResponseContent, OkStatus, SuccessResponse } from "openapi-typescript-helpers";
+import type { ErrorResponse, GetResponseContent, OkStatus, SuccessResponse } from "@logflix/openapi-typescript-helpers";
 import { assertType, describe, test } from "vitest";
 
 describe("types", () => {

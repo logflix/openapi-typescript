@@ -297,7 +297,7 @@ When used with [openapi-fetch](/openapi-fetch/), the `Readable<T>` and `Writable
 ::: code-group
 
 ```ts [src/my-project.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema";
 
 const client = createClient<paths>({ baseUrl: "https://api.example.com" });

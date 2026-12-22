@@ -22,7 +22,7 @@ _\* [ベンチマークはおおよそのものです](https://github.com/openap
 ::: code-group
 
 ```ts [src/my-project.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 
 const client = createClient<paths>({ baseUrl: "https://myapi.dev/v1/" });
@@ -63,8 +63,8 @@ await client.PUT("/blogposts", {
 このライブラリと [openapi-typescript](/ja/introduction) をインストールします：
 
 ```bash
-npm i openapi-fetch
-npm i -D openapi-typescript typescript
+npm i @logflix/openapi-fetch
+npm i -D @logflix/openapi-typescript typescript
 ```
 
 ::: tip 強く推奨
@@ -109,7 +109,7 @@ openapi-fetchを従来のコード生成ツールよりも使用する最大の�
 ::: code-group
 
 ```ts [src/my-project.ts]
-import createClient from "openapi-fetch";
+import createClient from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 
 const client = createClient<paths>({ baseUrl: "https://myapi.dev/v1/" });
@@ -176,7 +176,7 @@ const { data, error, response } = await client.GET("/url");
 パスをプロパティとして選択する方が好ましい場合は、パスベースのクライアントを作成できます：
 
 ```ts
-import { createPathBasedClient } from "openapi-fetch";
+import { createPathBasedClient } from "@logflix/openapi-fetch";
 import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 
 const client = createPathBasedClient<paths>({

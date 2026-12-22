@@ -8,7 +8,6 @@ const shared: UserConfig = {
   title: "OpenAPI TypeScript",
   cleanUrls: true,
   srcExclude: ["**/*/CONTRIBUTRING.md", "**/*/README.md"],
-  ignoreDeadLinks: [/CODE_OF_CONDUCT/],
   head: [
     ["link", { rel: "shortcut icon", href: "/favicon.svg", type: "image/svg" }],
     [

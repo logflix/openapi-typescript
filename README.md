@@ -1,24 +1,27 @@
 # openapi-typescript
 
-> [!WARNING]
-> This project is in maintenance mode and is no longer receiving future updates. Published versions will continue to work indefinitely.
+Logflix’s maintained fork of [openapi-typescript](https://github.com/openapi-ts/openapi-typescript),
+published under the `@logflix` npm scope. Upstream entered maintenance mode in November 2026;
+this fork carries the packages Logflix uses forward.
 
-Tools for consuming OpenAPI schemas in TypeScript.
+The original work is MIT-licensed © Drew Powers and contributors. See [LICENSE](./LICENSE).
 
 ## 📦 Packages
 
-<a href="./packages/openapi-typescript"><img src="./docs/public/assets/openapi-ts.svg" alt="openapi-typescript" width="200" height="40" /><br />
-Generate TypeScript types from static OpenAPI schemas
-</a>
+| Package                                                    | Description                                      |
+| :--------------------------------------------------------- | :----------------------------------------------- |
+| [`@logflix/openapi-typescript`](./packages/openapi-typescript) | Generate TypeScript types from OpenAPI 3 schemas |
+| [`@logflix/openapi-fetch`](./packages/openapi-fetch)           | Type-safe fetch client for those generated types  |
+| [`@logflix/openapi-typescript-helpers`](./packages/openapi-typescript-helpers) | Types consumed by the generated output  |
 
-<a href="./packages/openapi-fetch"><img src="./docs/public/assets/openapi-fetch.svg" alt="openapi-fetch" width="216" height="40" /><br />
-Ultra-fast fetching for TypeScript generated automatically from your OpenAPI schema.
-</a>
+The `openapi-typescript` CLI keeps its original binary name.
 
-## ♥️ Thanks
+## 🛠 Development
 
-- Thanks to [the Project Sponsors](#-sponsors) for keeping this project going!
-- Thanks to [dozens of lovely, smart contributors](https://github.com/openapi-ts/openapi-typescript/graphs/contributors) that made this library possible
-- Thanks to [Vitepress](https://vitepress.dev/) for the docs site
-- Thanks to [Cloudflare Pages](https://pages.cloudflare.com/) for docs site hosting
-- Thanks to [Algolia](https://www.algolia.com/) for the docs site search
+```sh
+pnpm i
+pnpm run build
+pnpm test
+```
+
+Tests run against the production build, so build before testing. See [CONTRIBUTING.md](./CONTRIBUTING.md).

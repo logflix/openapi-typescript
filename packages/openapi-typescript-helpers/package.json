@@ -1,5 +1,5 @@
 {
-  "name": "openapi-typescript-helpers",
+  "name": "@logflix/openapi-typescript-helpers",
   "description": "TypeScript helpers for consuming openapi-typescript types",
   "version": "0.1.0",
   "author": {
@@ -17,14 +17,14 @@
     },
     "./*": "./*"
   },
-  "homepage": "https://openapi-ts.dev",
+  "homepage": "https://github.com/logflix/openapi-typescript",
   "repository": {
     "type": "git",
-    "url": "https://github.com/openapi-ts/openapi-typescript",
-    "directory": "packages/openapi-fetch"
+    "url": "git+https://github.com/logflix/openapi-typescript.git",
+    "directory": "packages/openapi-typescript-helpers"
   },
   "bugs": {
-    "url": "https://github.com/openapi-ts/openapi-typescript/issues"
+    "url": "https://github.com/logflix/openapi-typescript/issues"
   },
   "scripts": {
     "build": "unbuild",
