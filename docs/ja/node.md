@@ -10,7 +10,7 @@ Node APIは、動的に生成されたスキーマを扱う場合や、より大
 ## セットアップ
 
 ```bash
-npm i --save-dev openapi-typescript typescript
+npm i --save-dev @logflix/openapi-typescript typescript@6
 ```
 
 ::: tip 推奨

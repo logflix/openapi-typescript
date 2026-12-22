@@ -33,7 +33,7 @@ _注: OpenAPI 2.xはバージョン `5.x` およびそれ以前でサポート�
 このライブラリを使用するには、最新バージョンの [Node.js](https://nodejs.org) がインストールされている必要があります（20.x 以上を推奨）。インストールしたら、以下のコマンドをプロジェクトで実行してください：
 
 ```bash
-npm i -D @logflix/openapi-typescript typescript
+npm i -D @logflix/openapi-typescript typescript@6
 ```
 
 次に、`tsconfig.json` ファイルに以下を追加して、型を正しく読み込めるようにします：
