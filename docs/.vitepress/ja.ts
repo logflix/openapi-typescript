@@ -1,4 +1,4 @@
-import { defineConfig, type DefaultTheme } from "vitepress";
+import { defineConfig } from "vitepress";
 
 export default defineConfig({
   lang: "ja",
@@ -52,50 +52,7 @@ export default defineConfig({
     returnToTopLabel: "最上部に戻る",
     footer: {
       message:
-        '<a href="https://github.com/openapi-ts/openapi-typescript/blob/main/packages/openapi-typescript/LICENSE">MITライセンス</a> に基づいて配布されています。',
+        '<a href="https://github.com/logflix/openapi-typescript/blob/main/LICENSE">MITライセンス</a> に基づいて配布されています。',
     },
   },
 });
-
-export const jaSearch: DefaultTheme.AlgoliaSearchOptions["locales"] = {
-  ja: {
-    placeholder: "ドキュメントを検索",
-    translations: {
-      button: {
-        buttonText: "検索",
-        buttonAriaLabel: "検索",
-      },
-      modal: {
-        searchBox: {
-          resetButtonTitle: "クエリをクリア",
-          resetButtonAriaLabel: "クエリをクリア",
-          cancelButtonText: "キャンセル",
-          cancelButtonAriaLabel: "キャンセル",
-        },
-        startScreen: {
-          recentSearchesTitle: "最近の検索",
-          noRecentSearchesText: "最近の検索履歴はありません",
-          saveRecentSearchButtonTitle: "最近の検索に保存",
-          removeRecentSearchButtonTitle: "最近の検索から削除",
-          favoriteSearchesTitle: "お気に入り",
-          removeFavoriteSearchButtonTitle: "お気に入りから削除",
-        },
-        errorScreen: {
-          titleText: "結果を取得できません",
-          helpText: "ネットワーク接続を確認してください",
-        },
-        footer: {
-          selectText: "選択",
-          navigateText: "移動",
-          closeText: "閉じる",
-        },
-        noResultsScreen: {
-          noResultsText: "関連する結果が見つかりません",
-          suggestedQueryText: "別のクエリを試してみてください",
-          reportMissingResultsText: "このクエリに結果があるべきだと思いますか？",
-          reportMissingResultsLinkText: "フィードバックを送信",
-        },
-      },
-    },
-  },
-};

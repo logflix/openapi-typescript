@@ -2,8 +2,6 @@
 
 Docs site powered by [Vitepress](https://vitepress.dev/), an ergonomic docs site template powered by Vite.
 
-Lives at [https://openapi-ts.dev](https://openapi-ts.dev).
-
 ## Setup
 
 Setup requires the latest version of [Node.js](https://nodejs.org/en) and [pnpm](https://pnpm.io/). With both installed, run:

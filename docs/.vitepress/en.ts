@@ -1,5 +1,4 @@
 import { defineConfig } from "vitepress";
-import sharedConfig from "./shared";
 
 export default defineConfig({
   description: "Consume OpenAPI 3.0 & 3.1 schemas in TypeScript",
@@ -67,23 +66,9 @@ export default defineConfig({
         { text: "About", link: "/about" },
       ],
     },
-    search: {
-      provider: "algolia",
-      options: {
-        appId: "NA92XVKBVS",
-        apiKey: "4f3ce9ca7edc3b83c209e6656ab29eb8",
-        indexName: "openapi-ts",
-      },
-    },
-    socialLinks: [
-      {
-        icon: "github",
-        link: "https://github.com/openapi-ts/openapi-typescript",
-      },
-    ],
     footer: {
       message:
-        'Released under the <a href="https://github.com/openapi-ts/openapi-typescript/blob/main/packages/openapi-typescript/LICENSE">MIT License</a>. Powered by <a href="https://netlify.com">Netlify</a>.',
+        'Released under the <a href="https://github.com/logflix/openapi-typescript/blob/main/LICENSE">MIT License</a>.',
     },
   },
 });

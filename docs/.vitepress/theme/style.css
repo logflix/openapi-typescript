@@ -174,14 +174,6 @@ code {
 }
 
 /**
- * Component: Algolia
- * -------------------------------------------------------------------------- */
-
-.DocSearch {
-  --docsearch-primary-color: var(--vp-c-brand-1) !important;
-}
-
-/**
  * Component: Homepage logos
  * -------------------------------------------------------------------------- */
 .home-logo-salad {
