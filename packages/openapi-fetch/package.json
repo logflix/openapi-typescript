@@ -63,16 +63,16 @@
   },
   "devDependencies": {
     "@logflix/openapi-typescript": "workspace:^",
-    "axios": "1.16.0",
+    "axios": "1.23.0",
     "execa": "catalog:",
-    "express": "5.2.1",
+    "express": "5.3.0",
     "feature-fetch": "0.0.55",
-    "node-forge": "1.4.0",
+    "node-forge": "1.4.5",
     "openapi-typescript-codegen": "0.30.0",
     "openapi-typescript-fetch": "2.2.1",
-    "superagent": "10.3.0",
+    "superagent": "10.4.2",
     "typescript": "catalog:",
-    "undici": "7.25.0",
+    "undici": "7.30.5",
     "vite": "catalog:"
   }
 }
