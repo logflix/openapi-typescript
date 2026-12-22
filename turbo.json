@@ -4,11 +4,7 @@
     "build": {
       "dependsOn": ["^build"]
     },
-    "format": {
-      "dependsOn": ["^format"]
-    },
-    "lint": {
-      "inputs": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.css", "**/biome.json"],
+    "typecheck": {
       "dependsOn": ["build"]
     },
     "size-limit": {

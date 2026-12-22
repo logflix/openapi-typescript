@@ -23,6 +23,7 @@ jobs:
         with:
           run_install: true
       - run: pnpm run lint
+      - run: pnpm run format:check
   test-node-versions:
     runs-on: ubuntu-latest
     strategy:

@@ -57,8 +57,8 @@ Node.js API はデフォルトで重複した operation ID をエラーとして
 ::: code-group
 
 ```ts [src/my-project.ts]
-import { createConfig, loadConfig } from "@redocly/openapi-core";
 import openapiTS from "@logflix/openapi-typescript";
+import { createConfig, loadConfig } from "@redocly/openapi-core";
 
 // オプション1： インメモリ設定を作成
 const redocly = await createConfig({ extends: ["recommended"] });
@@ -109,17 +109,13 @@ properties:
 import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
-const DATE = ts.factory.createTypeReferenceNode(
-  ts.factory.createIdentifier("Date")
-); // `Date`
+const DATE = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Date")); // `Date`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
 
 const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "date-time") {
-      return schemaObject.nullable
-        ? ts.factory.createUnionTypeNode([DATE, NULL])
-        : DATE;
+      return schemaObject.nullable ? ts.factory.createUnionTypeNode([DATE, NULL]) : DATE;
     }
   },
 });
@@ -163,17 +159,13 @@ Body_file_upload:
 import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
-const BLOB = ts.factory.createTypeReferenceNode(
-  ts.factory.createIdentifier("Blob")
-); // `Blob`
+const BLOB = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Blob")); // `Blob`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
 
 const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "binary") {
-      return schemaObject.nullable
-        ? ts.factory.createUnionTypeNode([BLOB, NULL])
-        : BLOB;
+      return schemaObject.nullable ? ts.factory.createUnionTypeNode([BLOB, NULL]) : BLOB;
     }
   },
 });
@@ -218,18 +210,14 @@ Body_file_upload:
 import openapiTS from "@logflix/openapi-typescript";
 import ts from "typescript";
 
-const BLOB = ts.factory.createTypeReferenceNode(
-  ts.factory.createIdentifier("Blob")
-); // `Blob`
+const BLOB = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Blob")); // `Blob`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
 
 const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "binary") {
       return {
-        schema: schemaObject.nullable
-          ? ts.factory.createUnionTypeNode([BLOB, NULL])
-          : BLOB,
+        schema: schemaObject.nullable ? ts.factory.createUnionTypeNode([BLOB, NULL]) : BLOB,
         questionToken: true,
       };
     }

@@ -34,9 +34,7 @@ const app = new Hono();
 app.get("/users", async (ctx) => {
   try {
     const users = db.get("SELECT * from users");
-    return ctx.json<
-      paths["/users"]["responses"][200]["content"]["application/json"]
-    >(users);
+    return ctx.json<paths["/users"]["responses"][200]["content"]["application/json"]>(users);
   } catch (err) {
     return ctx.json<components["schemas"]["Error"]>({
       status: 500,
@@ -156,19 +154,13 @@ type MockedResponse<T, Status extends keyof T = keyof T> =
  */
 export function mockResponses(responses: {
   [Path in keyof Partial<paths>]: {
-    [Method in keyof Partial<paths[Path]>]: MockedResponse<
-      PathResponses<paths[Path][Method]>
-    >;
+    [Method in keyof Partial<paths[Path]>]: MockedResponse<PathResponses<paths[Path][Method]>>;
   };
 }) {
   fetchMock.mockResponse((req) => {
-    const mockedPath = findPath(
-      req.url.replace(BASE_URL, ""),
-      Object.keys(responses)
-    )!;
+    const mockedPath = findPath(req.url.replace(BASE_URL, ""), Object.keys(responses))!;
     // 注意：这里的类型我们使用了懒惰的方式，因为推断是不好的，而且这有一个 `void` 返回签名。重要的是参数签名。
-    if (!mockedPath || !(responses as any)[mockedPath])
-      throw new Error(`No mocked response for ${req.url}`); // 如果未模拟响应，则抛出错误（如果希望有不同的行为，则删除或修改）
+    if (!mockedPath || !(responses as any)[mockedPath]) throw new Error(`No mocked response for ${req.url}`); // 如果未模拟响应，则抛出错误（如果希望有不同的行为，则删除或修改）
     const method = req.method.toLowerCase();
     if (!(responses as any)[mockedPath][method])
       throw new Error(`${req.method} called but not mocked on ${mockedPath}`); // 类似地，如果响应的其他部分没有模拟，则抛出错误
@@ -180,14 +172,8 @@ export function mockResponses(responses: {
   });
 }
 // 匹配实际 URL（/users/123）与 OpenAPI 路径（/users/{user_id} 的辅助函数）
-export function findPath(
-  actual: string,
-  testPaths: string[]
-): string | undefined {
-  const url = new URL(
-    actual,
-    actual.startsWith("http") ? undefined : "http://testapi.com"
-  );
+export function findPath(actual: string, testPaths: string[]): string | undefined {
+  const url = new URL(actual, actual.startsWith("http") ? undefined : "http://testapi.com");
   const actualParts = url.pathname.split("/");
   for (const p of testPaths) {
     let matched = true;
@@ -214,9 +200,7 @@ export function findPath(
 ```ts
 export function mockResponses(responses: {
   [Path in keyof Partial<paths>]: {
-    [Method in keyof Partial<paths[Path]>]: MockedResponse<
-      PathResponses<paths[Path][Method]>
-    >;
+    [Method in keyof Partial<paths[Path]>]: MockedResponse<PathResponses<paths[Path][Method]>>;
   };
 });
 ```

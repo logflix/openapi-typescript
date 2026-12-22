@@ -119,11 +119,7 @@ npx vitest
 
 ### Running linting
 
-Linting is handled via [Biome](https://biomejs.dev), a faster ESLint replacement. It was installed with `pnpm i` and can be run with:
-
-```sh
-pnpm run lint
-```
+See the [workspace lint and format commands](../../CONTRIBUTING.md#lint-and-format).
 
 ### Updating snapshot examples
 

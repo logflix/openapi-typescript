@@ -50,8 +50,7 @@ export default defineConfig({
     },
 
     footer: {
-      message:
-        '基于 <a href="https://github.com/logflix/openapi-typescript/blob/main/LICENSE">MIT</a> 许可发布',
+      message: '基于 <a href="https://github.com/logflix/openapi-typescript/blob/main/LICENSE">MIT</a> 许可发布',
     },
   },
 });

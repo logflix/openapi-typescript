@@ -104,16 +104,16 @@ CLI 支持以下参数：
 | `--help`                  |      |          | 显示内联帮助消息并退出                                                                            |
 | `--version`               |      |          | 显示此库的版本并退出                                                                              |
 | `--output [location]`     | `-o` | (stdout) | 应将输出文件保存在何处？                                                                          |
-| `--redocly [location]`      |      |          | `redocly.yaml` 文件的路径（参见 [多个模式](#multiple-schemas)）                                   |
+| `--redocly [location]`    |      |          | `redocly.yaml` 文件的路径（参见 [多个模式](#multiple-schemas)）                                   |
 | `--additional-properties` |      | `false`  | 允许所有模式对象使用 `additionalProperties: false` 之外的任意属性                                 |
 | `--alphabetize`           |      | `false`  | 按字母顺序排序类型                                                                                |
 | `--array-length`          |      | `false`  | 使用数组 `minItems` / `maxItems` 生成元组                                                         |
 | `--default-non-nullable`  |      | `false`  | 将带有默认值的模式对象视为非可空                                                                  |
 | `--empty-objects-unknown` |      | `false`  | 允许在未指定属性和未指定 `additionalProperties` 的情况下，为模式对象设置任意属性                  |
 | `--enum`                  |      | `false`  | 生成真实的 [TS 枚举](https://www.typescriptlang.org/docs/handbook/enums.html)，而不是字符串联合。 |
-| `--enum-values`            |      | `false`  | 将 enum 值导出为数组                                                                                                  |
-| `--dedupe-enums`            |      | `false`  | 将 enum 值导出为数组                                                                                                  |
-| `--check`            |      | `false`  | 当 --enum=true 时，去除重复定义的枚举类型                                                   |
+| `--enum-values`           |      | `false`  | 将 enum 值导出为数组                                                                              |
+| `--dedupe-enums`          |      | `false`  | 将 enum 值导出为数组                                                                              |
+| `--check`                 |      | `false`  | 当 --enum=true 时，去除重复定义的枚举类型                                                         |
 | `--exclude-deprecated`    |      | `false`  | 从类型中排除已弃用的字段                                                                          |
 | `--export-type`           | `-t` | `false`  | 导出 `type` 而不是 `interface`                                                                    |
 | `--immutable`             |      | `false`  | 生成不可变类型（只读属性和只读数组）                                                              |

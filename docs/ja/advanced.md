@@ -80,12 +80,12 @@ enum ErrorCode {
 
 TypeScript生成におけるエラーを減らすために、[Redocly config](https://redocly.com/docs/cli/rules/built-in-rules/) で次の組み込みルールを適用することをお勧めします：
 
-| ルール                                                                                        |        設定        | 理由                             |
-| :-------------------------------------------------------------------------------------------- | :----------------: | :------------------------------- |
-| [operation-operationId-unique](https://redocly.com/docs/cli/rules/built-in-rules/#operations) |      `error`       | 無効なTS生成の防止               |
-| [operation-parameters-unique](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)  |      `error`       | パラメータの欠落防止             |
-| [path-not-include-query](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)       |      `error`       | パラメータの欠落防止             |
-| [struct](https://redocly.com/docs/cli/rules/common/struct)                      | `error` | より良いスキーマチェックの有効化 |
+| ルール                                                                                        |  設定   | 理由                             |
+| :-------------------------------------------------------------------------------------------- | :-----: | :------------------------------- |
+| [operation-operationId-unique](https://redocly.com/docs/cli/rules/built-in-rules/#operations) | `error` | 無効なTS生成の防止               |
+| [operation-parameters-unique](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)  | `error` | パラメータの欠落防止             |
+| [path-not-include-query](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)       | `error` | パラメータの欠落防止             |
+| [struct](https://redocly.com/docs/cli/rules/common/struct)                                    | `error` | より良いスキーマチェックの有効化 |
 
 ### JSでの`snake_case`のサポート
 

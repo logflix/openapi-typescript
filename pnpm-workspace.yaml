@@ -11,9 +11,6 @@ ignoredBuiltDependencies:
   - esbuild
   - msw
 
-onlyBuiltDependencies:
-  - '@biomejs/biome'
-
 # The workspace build and export checks verify these tools with TypeScript 6.
 peerDependencyRules:
   allowedVersions:

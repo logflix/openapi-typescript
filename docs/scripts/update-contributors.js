@@ -315,7 +315,6 @@ async function main() {
     // skip profiles that have been updated within the past week
     const { lastFetch } = data[group]?.find((u) => u.username === username) ?? { lastFetch: 0 };
     if (Date.now() - lastFetch < FOUR_WEEKS) {
-      // biome-ignore lint/suspicious/noConsole: this is a script
       console.log(`[${i}/${CONTRIBUTORS.size}] (Skipped ${username})`);
       continue;
     }
@@ -330,13 +329,12 @@ async function main() {
         lastFetch: new Date().getTime(),
       };
       upsert(data[group], userData);
-      // biome-ignore lint/suspicious/noConsole: this is a script
+
       console.log(`[${i}/${CONTRIBUTORS.size}] Updated for ${username}`);
       await fs.writeFile(new URL("../data/contributors.json", import.meta.url), JSON.stringify(data)); // update file while fetching (sync happens safely in between fetches)
       await new Promise((resolve) => setTimeout(resolve, 1_000)); // GitHub 403s with too many rapid requests.
     } catch (err) {
       if (err instanceof UserFetchError && err.notFound) {
-        // biome-ignore lint/suspicious/noConsole: this is a script
         console.warn(`[${i}/${total}] (Skipped ${username}, not found)`);
         continue;
       }

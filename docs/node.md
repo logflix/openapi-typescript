@@ -57,8 +57,8 @@ The Node.js API reports duplicate operation IDs as errors by default. To customi
 ::: code-group
 
 ```ts [src/my-project.ts]
-import { createConfig, loadConfig } from "@redocly/openapi-core";
 import openapiTS from "@logflix/openapi-typescript";
+import { createConfig, loadConfig } from "@redocly/openapi-core";
 
 // option 1: create in-memory config
 const redocly = await createConfig({ extends: ["recommended"] });
@@ -75,14 +75,14 @@ const ast = await openapiTS(mySchema, { redocly });
 
 The Node API supports all the [CLI flags](/cli#flags) in `camelCase` format, plus the following additional options:
 
-| Name               |      Type       |     Default     | Description                                                                                  |
-| :----------------- | :-------------: | :-------------: | :------------------------------------------------------------------------------------------- |
-| `transform`        |   `Function`    |                 | Override the default Schema Object ➝ TypeScript transformer in certain scenarios             |
-| `postTransform`    |   `Function`    |                 | Same as `transform` but runs _after_ the TypeScript transformation                           |
-| `transformProperty`|   `Function`    |                 | Transform individual property signatures for Schema Object properties                        |
-| `silent`           |    `boolean`    |     `false`     | Silence warning messages (fatal errors will still show)                                      |
-| `cwd`              | `string \| URL` | `process.cwd()` | (optional) Provide the current working directory to help resolve remote `$ref`s (if needed). |
-| `inject`           |    `string`     |                 | Inject arbitrary TypeScript types into the start of the file                                 |
+| Name                |      Type       |     Default     | Description                                                                                  |
+| :------------------ | :-------------: | :-------------: | :------------------------------------------------------------------------------------------- |
+| `transform`         |   `Function`    |                 | Override the default Schema Object ➝ TypeScript transformer in certain scenarios             |
+| `postTransform`     |   `Function`    |                 | Same as `transform` but runs _after_ the TypeScript transformation                           |
+| `transformProperty` |   `Function`    |                 | Transform individual property signatures for Schema Object properties                        |
+| `silent`            |    `boolean`    |     `false`     | Silence warning messages (fatal errors will still show)                                      |
+| `cwd`               | `string \| URL` | `process.cwd()` | (optional) Provide the current working directory to help resolve remote `$ref`s (if needed). |
+| `inject`            |    `string`     |                 | Inject arbitrary TypeScript types into the start of the file                                 |
 
 ### transform / postTransform
 
@@ -116,9 +116,7 @@ const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null
 const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "date-time") {
-      return schemaObject.nullable
-        ? ts.factory.createUnionTypeNode([DATE, NULL])
-        : DATE;
+      return schemaObject.nullable ? ts.factory.createUnionTypeNode([DATE, NULL]) : DATE;
     }
   },
 });
@@ -168,9 +166,7 @@ const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null
 const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "binary") {
-      return schemaObject.nullable
-        ? ts.factory.createUnionTypeNode([BLOB, NULL])
-        : BLOB;
+      return schemaObject.nullable ? ts.factory.createUnionTypeNode([BLOB, NULL]) : BLOB;
     }
   },
 });
@@ -222,9 +218,7 @@ const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "binary") {
       return {
-        schema: schemaObject.nullable
-          ? ts.factory.createUnionTypeNode([BLOB, NULL])
-          : BLOB,
+        schema: schemaObject.nullable ? ts.factory.createUnionTypeNode([BLOB, NULL]) : BLOB,
         questionToken: true,
       };
     }
@@ -289,13 +283,13 @@ components:
 
 ```ts [src/my-project.ts]
 import fs from "node:fs";
-import ts from "typescript";
 import openapiTS, { astToString } from "@logflix/openapi-typescript";
+import ts from "typescript";
 
 const ast = await openapiTS(mySchema, {
   transformProperty(property, schemaObject, options) {
     const validationTags: string[] = [];
-    
+
     // Add validation JSDoc tags based on schema constraints
     if (schemaObject.minLength !== undefined) {
       validationTags.push(`@minLength ${schemaObject.minLength}`);
@@ -315,7 +309,7 @@ const ast = await openapiTS(mySchema, {
     if (schemaObject.format !== undefined) {
       validationTags.push(`@format ${schemaObject.format}`);
     }
-    
+
     // If we have validation tags, add them as JSDoc comments
     if (validationTags.length > 0) {
       // Create a new property signature
@@ -326,20 +320,15 @@ const ast = await openapiTS(mySchema, {
         property.questionToken,
         property.type,
       );
-      
+
       // Add JSDoc comment
-      const jsDocText = `*\n * ${validationTags.join('\n * ')}\n `;
-      
-      ts.addSyntheticLeadingComment(
-        newProperty,
-        ts.SyntaxKind.MultiLineCommentTrivia,
-        jsDocText,
-        true,
-      );
-      
+      const jsDocText = `*\n * ${validationTags.join("\n * ")}\n `;
+
+      ts.addSyntheticLeadingComment(newProperty, ts.SyntaxKind.MultiLineCommentTrivia, jsDocText, true);
+
       return newProperty;
     }
-    
+
     return property;
   },
 });
@@ -380,6 +369,7 @@ export interface components {
 :::
 
 The `transformProperty` function provides access to:
+
 - `property`: The TypeScript PropertySignature AST node
 - `schemaObject`: The original OpenAPI Schema Object for this property
 - `options`: Transformation context including path information and other utilities

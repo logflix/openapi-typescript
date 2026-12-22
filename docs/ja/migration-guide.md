@@ -42,8 +42,8 @@ await openapiTS(input);
 | Input         |       6.x       |   7.x    |
 | :------------ | :-------------: | :------: |
 | JSON (object) |    `Object`     | `Object` |
-| JSON (string) | (未サポート) | `string` |
-| YAML (string) | (未サポート) | `string` |
+| JSON (string) |  (未サポート)   | `string` |
+| YAML (string) |  (未サポート)   | `string` |
 | Local file    | `string \| URL` |  `URL`   |
 | Remote file   | `string \| URL` |  `URL`   |
 

@@ -28,10 +28,7 @@
   },
   "scripts": {
     "build": "unbuild",
-    "format": "biome format src --write",
-    "lint": "pnpm run lint:js && pnpm run lint:ts",
-    "lint:js": "biome check src",
-    "lint:ts": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "typescript": "catalog:"

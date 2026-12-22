@@ -7,10 +7,7 @@ const { Layout } = DefaultTheme;
 <template>
   <Layout>
     <template #layout-top
-      ><a
-        class="banner"
-        href="https://github.com/logflix/openapi-typescript"
-      >
+      ><a class="banner" href="https://github.com/logflix/openapi-typescript">
         Logflix maintains this fork of OpenAPI TypeScript.
       </a></template
     >
@@ -47,9 +44,7 @@ const { Layout } = DefaultTheme;
   --banner-gap: 1.5rem;
   --banner-height: 2.25rem;
   --banner-font-size: 0.875rem;
-  --vp-layout-top-height: var(
-    --banner-height
-  ); /* Vitepress’ variable that allows for banners */
+  --vp-layout-top-height: var(--banner-height); /* Vitepress’ variable that allows for banners */
 }
 
 @media (width >= 720px) {

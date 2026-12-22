@@ -65,11 +65,9 @@ if (args.includes("--redoc")) {
   errorAndExit(`The --redoc config flag has been renamed to "--redocly" (or -c as shorthand).`);
 }
 if (args.includes("--root-types-no-schema-prefix") && !args.includes("--root-types")) {
-  // biome-ignore lint/suspicious/noConsole: this is a CLI
   console.warn("--root-types-no-schema-prefix has no effect without --root-types flag");
 }
 if (args.includes("--root-types-keep-casing") && !args.includes("--root-types")) {
-  // biome-ignore lint/suspicious/noConsole: this is a CLI
   console.warn("--root-types-keep-casing has no effect without --root-types flag");
 }
 
@@ -154,7 +152,7 @@ function errorAndExit(message) {
 
 function done(input, output, time) {
   // final console output
-  // biome-ignore lint/suspicious/noConsole: this is a CLI
+
   console.log(`🚀 ${c.green(`${input} → ${c.bold(output)}`)} ${c.dim(`[${formatTime(time)}]`)}`);
 }
 
@@ -181,20 +179,17 @@ function findRedocConfigPath() {
 
 async function main() {
   if ("help" in flags) {
-    // biome-ignore lint/suspicious/noConsole: this is a CLI
     console.info(HELP);
     process.exit(0);
   }
   const packageJSON = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   if ("version" in flags) {
-    // biome-ignore lint/suspicious/noConsole: this is a CLI
     console.info(`v${packageJSON.version}`);
     process.exit(0);
   }
 
   const outputType = flags.output ? OUTPUT_FILE : OUTPUT_STDOUT; // FILE or STDOU
   if (outputType !== OUTPUT_STDOUT) {
-    // biome-ignore lint/suspicious/noConsole: this is a CLI
     console.info(`✨ ${c.bold(`openapi-typescript ${packageJSON.version}`)}`);
   }
 

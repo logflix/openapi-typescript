@@ -11,6 +11,18 @@ pnpm i
 pnpm run build
 ```
 
+## Lint and format
+
+Run these commands from the workspace root:
+
+```sh
+pnpm run lint          # Oxlint and TypeScript checks
+pnpm run format        # Apply Oxfmt
+pnpm run format:check  # Check formatting without writing files
+```
+
+Generated files and schema fixtures are excluded. The Oxc extension uses the same workspace configuration in VS Code.
+
 ## Workspace vs local commands
 
 The “workspace“ is the root `package.json`. Running commands here will run on all packages. For example, running `pnpm run build` in the workspace root will build all packages. But running `cd packages/openapi-typescript && pnpm run build` will only build that one package.

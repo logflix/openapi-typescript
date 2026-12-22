@@ -332,7 +332,9 @@ export function tsEnum(
     /* name      */ enumName,
     /* members   */ members.map((value, i) => tsEnumMember(value, metadata?.[i])),
   );
-  options?.shouldCache && enumCache.set(key, enumDeclaration);
+  if (options?.shouldCache) {
+    enumCache.set(key, enumDeclaration);
+  }
   return enumDeclaration;
 }
 

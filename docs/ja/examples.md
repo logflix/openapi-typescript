@@ -149,8 +149,8 @@ try {
 
 ```ts [test/my-project.ts]
 import { OpenApiAxios } from "@web-bee-ru/openapi-axios";
-import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 import Axios from "axios";
+import type { paths } from "./my-openapi-3-schema"; // openapi-typescriptで生成された型
 
 const axios = Axios.create({
   baseURL: "https://myapi.dev/v1",
@@ -242,9 +242,7 @@ const app = new Hono();
 app.get("/users", async (ctx) => {
   try {
     const users = db.get("SELECT * from users");
-    return ctx.json<
-      paths["/users"]["responses"][200]["content"]["application/json"]
-    >(users);
+    return ctx.json<paths["/users"]["responses"][200]["content"]["application/json"]>(users);
   } catch (err) {
     return ctx.json<components["schemas"]["Error"]>({
       status: 500,
@@ -275,11 +273,10 @@ TypeScriptの型はコンパイル時の安全性を保証しますが、実行�
 ::: code-group
 
 ```ts [src/router.ts]
-import { createHonoOpenApiRouter } from "openapi-ts-router";
 import { Hono } from "hono";
+import { createHonoOpenApiRouter } from "openapi-ts-router";
 import { zValidator } from "validation-adapters/zod";
 import * as z from "zod";
-
 import { paths } from "./gen/v1"; // openapi-typescriptで生成された型
 import { PetSchema } from "./schemas"; // 検証用の再利用可能なカスタムZodスキーマ
 
@@ -291,7 +288,7 @@ openApiRouter.get("/pet/{petId}", {
   pathValidator: zValidator(
     z.object({
       petId: z.number(), // petIdが数値であることを検証
-    })
+    }),
   ),
   handler: (c) => {
     const { petId } = c.req.valid("param"); // 検証済みのパラメータにアクセス
@@ -326,11 +323,10 @@ TypeScriptの型はコンパイル時の安全性を保証しますが、実行�
 ::: code-group
 
 ```ts [src/router.ts]
-import { createExpressOpenApiRouter } from "openapi-ts-router";
 import { Router } from "express";
+import { createExpressOpenApiRouter } from "openapi-ts-router";
 import * as v from "valibot";
 import { vValidator } from "validation-adapters/valibot";
-
 import { paths } from "./gen/v1"; // openapi-typescriptで生成された型
 import { PetSchema } from "./schemas"; // 検証用の再利用可能なカスタムZodスキーマ
 
@@ -342,7 +338,7 @@ openApiRouter.get("/pet/{petId}", {
   pathValidator: vValidator(
     v.object({
       petId: v.number(), // petIdが数値であることを検証
-    })
+    }),
   ),
   handler: (req, res) => {
     const { petId } = req.params; // 検証済みのパラメータにアクセス
@@ -471,19 +467,13 @@ type MockedResponse<T, Status extends keyof T = keyof T> =
  */
 export function mockResponses(responses: {
   [Path in keyof Partial<paths>]: {
-    [Method in keyof Partial<paths[Path]>]: MockedResponse<
-      PathResponses<paths[Path][Method]>
-    >;
+    [Method in keyof Partial<paths[Path]>]: MockedResponse<PathResponses<paths[Path][Method]>>;
   };
 }) {
   fetchMock.mockResponse((req) => {
-    const mockedPath = findPath(
-      req.url.replace(BASE_URL, ""),
-      Object.keys(responses)
-    )!;
+    const mockedPath = findPath(req.url.replace(BASE_URL, ""), Object.keys(responses))!;
     // 注意: ここでの型は省略されており、この関数は`void`を返すシグネチャを持っています。重要なのはパラメータのシグネチャです。
-    if (!mockedPath || (!responses as any)[mockedPath])
-      throw new Error(`No mocked response for ${req.url}`); // モックされていない応答の場合はエラーをスローします（必要に応じて動作を変更してください）
+    if (!mockedPath || (!responses as any)[mockedPath]) throw new Error(`No mocked response for ${req.url}`); // モックされていない応答の場合はエラーをスローします（必要に応じて動作を変更してください）
     const method = req.method.toLowerCase();
     if (!(responses as any)[mockedPath][method])
       throw new Error(`${req.method} called but not mocked on ${mockedPath}`); // 同様に、他の部分がモックされていない場合もエラーをスローします
@@ -496,14 +486,8 @@ export function mockResponses(responses: {
 }
 
 // 現実的なURL（/users/123）をOpenAPIパス（/users/{user_id}）にマッチさせるヘルパー関数
-export function findPath(
-  actual: string,
-  testPaths: string[]
-): string | undefined {
-  const url = new URL(
-    actual,
-    actual.startsWith("http") ? undefined : "http://testapi.com"
-  );
+export function findPath(actual: string, testPaths: string[]): string | undefined {
+  const url = new URL(actual, actual.startsWith("http") ? undefined : "http://testapi.com");
   const actualParts = url.pathname.split("/");
   for (const p of testPaths) {
     let matched = true;
@@ -532,9 +516,7 @@ export function findPath(
 ```ts
 export function mockResponses(responses: {
   [Path in keyof Partial<paths>]: {
-    [Method in keyof Partial<paths[Path]>]: MockedResponse<
-      PathResponses<paths[Path][Method]>
-    >;
+    [Method in keyof Partial<paths[Path]>]: MockedResponse<PathResponses<paths[Path][Method]>>;
   };
 });
 ```

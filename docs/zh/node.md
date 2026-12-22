@@ -57,8 +57,8 @@ Node.js API 默认会将重复的 operation ID 报告为错误。要自定义检
 ::: code-group
 
 ```ts [src/my-project.ts]
-import { createConfig, loadConfig } from "@redocly/openapi-core";
 import openapiTS from "@logflix/openapi-typescript";
+import { createConfig, loadConfig } from "@redocly/openapi-core";
 
 // 选项 1：在内存中创建配置
 const redocly = await createConfig({ extends: ["recommended"] });
@@ -81,7 +81,7 @@ Node API 支持所有 [CLI 参数](/zh/cli#命令行参数)（采用 `camelCase`
 | `postTransform` |   `Function`    |                 | 与 `transform` 相同，但在 TypeScript 转换之后运行               |
 | `silent`        |    `boolean`    |     `false`     | 静默警告消息（致命错误仍将显示）                                |
 | `cwd`           | `string \| URL` | `process.cwd()` | （可选）提供当前工作目录以帮助解析远程 `$ref`（如果需要的话）。 |
-| `inject`        |    `string`     |                 | 在文件开头注入任意的 TypeScript 类型   |
+| `inject`        |    `string`     |                 | 在文件开头注入任意的 TypeScript 类型                            |
 
 ### transform / postTransform
 
@@ -119,9 +119,7 @@ const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null
 const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "date-time") {
-      return schemaObject.nullable
-        ? ts.factory.createUnionTypeNode([DATE, NULL])
-        : DATE;
+      return schemaObject.nullable ? ts.factory.createUnionTypeNode([DATE, NULL]) : DATE;
     }
   },
 });
@@ -171,9 +169,7 @@ const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null
 const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "binary") {
-      return schemaObject.nullable
-        ? ts.factory.createUnionTypeNode([BLOB, NULL])
-        : BLOB;
+      return schemaObject.nullable ? ts.factory.createUnionTypeNode([BLOB, NULL]) : BLOB;
     }
   },
 });
@@ -225,9 +221,7 @@ const ast = await openapiTS(mySchema, {
   transform(schemaObject, metadata) {
     if (schemaObject.format === "binary") {
       return {
-        schema: schemaObject.nullable
-          ? ts.factory.createUnionTypeNode([BLOB, NULL])
-          : BLOB,
+        schema: schemaObject.nullable ? ts.factory.createUnionTypeNode([BLOB, NULL]) : BLOB,
         questionToken: true,
       };
     }

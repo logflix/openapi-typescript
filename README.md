@@ -8,11 +8,11 @@ The original work is MIT-licensed © Drew Powers and contributors. See [LICENSE]
 
 ## 📦 Packages
 
-| Package                                                    | Description                                      |
-| :--------------------------------------------------------- | :----------------------------------------------- |
-| [`@logflix/openapi-typescript`](./packages/openapi-typescript) | Generate TypeScript types from OpenAPI 3 schemas |
-| [`@logflix/openapi-fetch`](./packages/openapi-fetch)           | Type-safe fetch client for those generated types  |
-| [`@logflix/openapi-typescript-helpers`](./packages/openapi-typescript-helpers) | Types consumed by the generated output  |
+| Package                                                                        | Description                                      |
+| :----------------------------------------------------------------------------- | :----------------------------------------------- |
+| [`@logflix/openapi-typescript`](./packages/openapi-typescript)                 | Generate TypeScript types from OpenAPI 3 schemas |
+| [`@logflix/openapi-fetch`](./packages/openapi-fetch)                           | Type-safe fetch client for those generated types |
+| [`@logflix/openapi-typescript-helpers`](./packages/openapi-typescript-helpers) | Types consumed by the generated output           |
 
 The `openapi-typescript` CLI keeps its original binary name.
 

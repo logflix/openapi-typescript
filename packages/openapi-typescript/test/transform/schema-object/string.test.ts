@@ -56,7 +56,7 @@ describe("transformSchemaObject > string", () => {
     [
       "enum (quotes)",
       {
-        // prettier-ignore
+        // oxfmt-ignore
         given: { type: "string", enum: ['"', "'", '"', "`"] },
         want: `"\\"" | "'" | "\\"" | "\`"`,
       },

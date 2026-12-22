@@ -1,8 +1,8 @@
 import { defineConfig } from "vitepress";
 import en from "./en";
-import zh from "./zh";
 import ja from "./ja";
 import shared from "./shared";
+import zh from "./zh";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({

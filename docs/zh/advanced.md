@@ -70,12 +70,12 @@ enum ErrorCode {
 
 为了减少TypeScript生成中的错误，建议在[Redocly配置](https://redocly.com/docs/cli/rules/built-in-rules/)中强制执行以下内置规则：
 
-| 规则                                                         |      设置      | 原因               |
-| :----------------------------------------------------------- | :------------: | :----------------- |
-| [operation-operationId-unique](https://redocly.com/docs/cli/rules/built-in-rules/#operations) |    `error`     | 防止无效的TS生成   |
-| [operation-parameters-unique](https://redocly.com/docs/cli/rules/built-in-rules/#parameters) |    `error`     | 防止丢失参数       |
-| [path-not-include-query](https://redocly.com/docs/cli/rules/built-in-rules/#parameters) |    `error`     | 防止丢失参数       |
-| [struct](https://redocly.com/docs/cli/rules/common/struct) | `error` | 启用更好的模式检查 |
+| 规则                                                                                          |  设置   | 原因               |
+| :-------------------------------------------------------------------------------------------- | :-----: | :----------------- |
+| [operation-operationId-unique](https://redocly.com/docs/cli/rules/built-in-rules/#operations) | `error` | 防止无效的TS生成   |
+| [operation-parameters-unique](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)  | `error` | 防止丢失参数       |
+| [path-not-include-query](https://redocly.com/docs/cli/rules/built-in-rules/#parameters)       | `error` | 防止丢失参数       |
+| [struct](https://redocly.com/docs/cli/rules/common/struct)                                    | `error` | 启用更好的模式检查 |
 
 ### 支持在 JS 中使用 `snake_case`
 
@@ -120,7 +120,6 @@ openapi-typescript **永远不会生成 `any` 类型**。任何未在模式中�
         ❌ 不好
       </th>
       <td>
-
 
 ```yaml
 type: object
@@ -196,7 +195,6 @@ Record<string, string>;
         ❌ 不好
       </th>
       <td>
-
 
 ```yaml
 type: array

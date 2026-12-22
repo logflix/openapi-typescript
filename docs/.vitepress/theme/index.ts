@@ -8,7 +8,7 @@ import "./style.css";
 export default {
   extends: DefaultTheme,
   Layout: CustomLayout,
-  enhanceApp({ app, router, siteData }) {
+  enhanceApp({ app }) {
     app.component("SponsorList", SponsorList);
   },
 } satisfies Theme;

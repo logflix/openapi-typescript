@@ -287,7 +287,7 @@ client.use(myMiddleware);
 Each middleware callback receives the following `options` object with the following:
 
 | Name         | Type            | Description                                                      |
-| :----------- | :-------------- | :----------------------------------------------------------------|
+| :----------- | :-------------- | :--------------------------------------------------------------- |
 | `request`    | `Request`       | The current `Request` to be sent to the endpoint.                |
 | `schemaPath` | `string`        | The original OpenAPI path called (e.g. `/users/{user_id}`)       |
 | `params`     | `Object`        | The original `params` object passed to `GET()` / `POST()` / etc. |
@@ -296,15 +296,15 @@ Each middleware callback receives the following `options` object with the follow
 
 In addition to these, the `onResponse` callback receives an additional `response` property:
 
-| Name         | Type            | Description                                |
-| :----------- | :-------------- | :------------------------------------------|
-| `response`   | `Response`      | The `Response` returned from the endpoint. |
+| Name       | Type       | Description                                |
+| :--------- | :--------- | :----------------------------------------- |
+| `response` | `Response` | The `Response` returned from the endpoint. |
 
 And the `onError` callback receives an additional `error` property:
 
-| Name         | Type            | Description                                                              |
-| :----------- | :-------------- | :------------------------------------------------------------------------|
-| `error`      | `unknown`       | The error thrown by `fetch`, probably a `TypeError` or a `DOMException`. |
+| Name    | Type      | Description                                                              |
+| :------ | :-------- | :----------------------------------------------------------------------- |
+| `error` | `unknown` | The error thrown by `fetch`, probably a `TypeError` or a `DOMException`. |
 
 #### Response
 
