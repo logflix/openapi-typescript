@@ -31,7 +31,8 @@
     "turbo": "2.11.17",
     "typescript": "catalog:",
     "unbuild": "3.6.1",
-    "vitest": "4.1.12"
+    "vite": "catalog:",
+    "vitest": "5.1.2"
   },
   "size-limit": [
     {

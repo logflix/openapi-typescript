@@ -9,7 +9,6 @@
     "update-contributors": "node scripts/update-contributors.js"
   },
   "devDependencies": {
-    "vite": "catalog:",
     "vitepress": "^1.6.4"
   }
 }
