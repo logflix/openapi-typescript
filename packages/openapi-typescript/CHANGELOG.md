@@ -1,5 +1,25 @@
 # openapi-typescript
 
+## 8.0.0
+
+### Major Changes
+
+- [`36407db`](https://github.com/logflix/openapi-typescript/commit/36407dbc7b8f7567e61c4994580ab592b34391a3) Thanks [@ranisalt](https://github.com/ranisalt)! - Upgrade Redocly Core to 2.98.0. The CLI and Node.js API now require Node.js 22.13.0 or newer. CommonJS and ESM entry points remain available.
+
+  Callers passing `OpenAPITSOptions.redocly` must create or load their config with `@redocly/openapi-core` 2.98.0 or a newer 2.x version. For `createConfig`, put `extends` in the first argument alongside the other config settings. Review the [Redocly v2 migration guide](https://redocly.com/docs/cli/guides/migrate-to-v2) for changes to config, plugins, rules, and YAML parsing. The CLI continues to discover legacy Redocly config filenames.
+
+  Generated component keys can change when external references collide. Redocly v2 adds numeric suffixes such as `-2` to resolve these collisions.
+
+### Minor Changes
+
+- [`d24bc96`](https://github.com/logflix/openapi-typescript/commit/d24bc966809f9ee1744e88d8976b53a89253a9cb) Thanks [@ranisalt](https://github.com/ranisalt)! - Add support for TypeScript 6 as a compiler API peer while continuing to support TypeScript 5.
+
+- [#2646](https://github.com/openapi-ts/openapi-typescript/pull/2646) [`323e9a5`](https://github.com/logflix/openapi-typescript/commit/323e9a567c7ff3ddad7bc7a1bfa39b859e94b296) Thanks [@drwpow](https://github.com/drwpow)! - Add ability to set flags in redocly.yaml
+
+### Patch Changes
+
+- [#2415](https://github.com/openapi-ts/openapi-typescript/pull/2415) [`f55fb72`](https://github.com/logflix/openapi-typescript/commit/f55fb72f93ef4fe009278bcc1f62e5d16e4012e5) Thanks [@remy90](https://github.com/remy90)! - Support `additionalProperties: true` on string enums by generating a loose autocomplete union (`(enum literals) | (string & {})`), preserving editor suggestions while still accepting arbitrary string values.
+
 ## 7.13.0
 
 ### Minor Changes
@@ -271,6 +291,7 @@
   Also see [AST Explorer](https://astexplorer.net/)’s `typescript` parser to inspect how TypeScript is interpreted as an AST.
 
 - [`6d1eb32`](https://github.com/openapi-ts/openapi-typescript/commit/6d1eb32e610cb62effbd1a817ae8fc93337126a6) Thanks [@drwpow](https://github.com/drwpow)! - ⚠️ **Breaking**: Changing of several CLI flags and Node.js API options
+
   - The `--auth`, `--httpHeaders`, `--httpMethod`, and `fetch` (Node.js-only) options were all removed from the CLI and Node.js API
     - To migrate, you’ll need to create a [redocly.yaml config](https://redocly.com/docs/cli/configuration/) that specifies your auth options [in the http setting](https://redocly.com/docs/cli/configuration/#resolve-non-public-or-non-remote-urls)
     - You can also set your fetch client in redocly.yaml as well.
@@ -290,10 +311,12 @@
 ### Minor Changes
 
 - [`6d1eb32`](https://github.com/openapi-ts/openapi-typescript/commit/6d1eb32e610cb62effbd1a817ae8fc93337126a6) Thanks [@drwpow](https://github.com/drwpow)! - ✨ **Feature**: automatically validate schemas with Redocly CLI ([docs](https://redocly.com/docs/cli/)). No more need for external tools to report errors! 🎉
+
   - By default, it will only throw on actual schema errors (uses Redocly’s default settings)
   - For stricter linting or custom rules, you can create a [redocly.yaml config](https://redocly.com/docs/cli/configuration/)
 
 - [`312b7ba`](https://github.com/openapi-ts/openapi-typescript/commit/312b7ba03fc0334153d4eeb51d6159f3fc63934e) Thanks [@drwpow](https://github.com/drwpow)! - ✨ **Feature:** allow configuration of schemas via `apis` key in redocly.config.yaml. [See docs](https://openapi-ts.dev/cli/) for more info.
+
   - Any options passed into your [redocly.yaml config](https://redocly.com/docs/cli/configuration/) are respected
 
 - [`6d1eb32`](https://github.com/openapi-ts/openapi-typescript/commit/6d1eb32e610cb62effbd1a817ae8fc93337126a6) Thanks [@drwpow](https://github.com/drwpow)! - ✨ **Feature**: add `enum` option to export top-level enums from schemas
