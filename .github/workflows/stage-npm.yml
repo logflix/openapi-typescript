@@ -33,7 +33,7 @@ jobs:
       - run: npm install --global npm@11.21.3
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
-      - name: Pack and stage
+      - name: Pack
         env:
           PACKAGE: ${{ inputs.package }}
         run: |
@@ -41,6 +41,12 @@ jobs:
             openapi-typescript-helpers|openapi-typescript|openapi-fetch) ;;
             *) exit 1 ;;
           esac
-          pack_dir=$(mktemp -d)
-          pnpm --filter "@logflix/$PACKAGE" pack --pack-destination "$pack_dir"
-          npm stage publish "$pack_dir"/*.tgz --access public --registry https://registry.npmjs.org/
+          pnpm --filter "@logflix/$PACKAGE" pack --pack-destination "$RUNNER_TEMP/package"
+      # npm uses trusted publishing when the package has it set up. That requires the package to
+      # exist, so the first release falls back to NPM_TOKEN, a stage-only granular access token.
+      - name: Stage
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          echo '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > ~/.npmrc
+          npm stage publish "$RUNNER_TEMP"/package/*.tgz --access public --provenance --registry https://registry.npmjs.org/
