@@ -1,23 +1,16 @@
+import { styleText } from "node:util";
 import { escapePointerFragment } from "@redocly/openapi-core";
-import c from "ansi-colors";
-import supportsColor from "supports-color";
 import ts from "typescript";
 import type { DiscriminatorObject, OpenAPI3, OpenAPITSOptions, ReferenceObject, SchemaObject } from "../types.js";
 import { parseRefPointer } from "./ref.js";
 import { tsLiteral, tsModifiers, tsPropertyIndex } from "./ts.js";
 
-if (!supportsColor.stdout || supportsColor.stdout.hasBasic === false) {
-  c.enabled = false;
-}
-
-const DEBUG_GROUPS: Record<string, c.StyleFunction | undefined> = {
-  redoc: c.cyanBright,
-  lint: c.yellowBright,
-  bundle: c.magentaBright,
-  ts: c.blueBright,
+const DEBUG_GROUPS: Record<string, Parameters<typeof styleText>[0] | undefined> = {
+  redoc: "cyanBright",
+  lint: "yellowBright",
+  bundle: "magentaBright",
+  ts: "blueBright",
 };
-
-export { c };
 
 /** Given a discriminator object, get the property name */
 export function createDiscriminatorProperty(
@@ -74,21 +67,21 @@ export function debug(msg: string, group?: string, time?: number) {
       process.env.DEBUG === "openapi-ts:*" ||
       process.env.DEBUG.toLocaleLowerCase() === `openapi-ts:${group.toLocaleLowerCase()}`)
   ) {
-    const groupColor = (group && DEBUG_GROUPS[group]) || c.whiteBright;
-    const groupName = groupColor(`openapi-ts:${group ?? "info"}`);
+    const groupColor = (group && DEBUG_GROUPS[group]) || "whiteBright";
+    const groupName = styleText(groupColor, `openapi-ts:${group ?? "info"}`);
     let timeFormatted = "";
     if (typeof time === "number") {
-      timeFormatted = c.green(` ${formatTime(time)} `);
+      timeFormatted = styleText("green", ` ${formatTime(time)} `);
     }
     // oxlint-disable-next-line no-console -- CLI output
-    console.debug(`  ${c.bold(groupName)}${timeFormatted}${msg}`);
+    console.debug(`  ${styleText("bold", groupName)}${timeFormatted}${msg}`);
   }
 }
 
 /** Print error message */
 export function error(msg: string) {
   // oxlint-disable-next-line no-console -- CLI output
-  console.error(c.red(` ✘  ${msg}`));
+  console.error(styleText("red", ` ✘  ${msg}`, { stream: process.stderr }));
 }
 
 /** Format a performance log in a friendly format */
@@ -390,6 +383,6 @@ export function walk(
 export function warn(msg: string, silent = false) {
   if (!silent) {
     // oxlint-disable-next-line no-console -- CLI output
-    console.warn(c.yellow(` ⚠  ${msg}`));
+    console.warn(styleText("yellow", ` ⚠  ${msg}`, { stream: process.stderr }));
   }
 }

@@ -2,13 +2,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { execa } from "execa";
-import stripAnsi from "strip-ansi";
+import { stripVTControlCharacters } from "node:util";
+import { root, runCLI } from "./run-cli.js";
 import type { TestCase } from "./test-helpers.js";
 
-const root = new URL("../", import.meta.url);
-const cwd = os.platform() === "win32" ? fileURLToPath(root) : root; // execa bug: fileURLToPath required on Windows
-const cmd = "./bin/cli.js";
 const TIMEOUT = 90_000;
 
 describe("CLI", () => {
@@ -91,7 +88,7 @@ describe("CLI", () => {
     test.skipIf(ci?.skipIf)(
       testName,
       async () => {
-        const { stdout } = await execa(cmd, given, { cwd, stripFinalNewline: false });
+        const { stdout } = await runCLI(given);
         if (want instanceof URL) {
           await expect(stdout).toMatchFileSnapshot(fileURLToPath(want));
         } else {
@@ -106,7 +103,7 @@ describe("CLI", () => {
     "stdin",
     async () => {
       const input = fs.readFileSync(new URL("./examples/stripe-api.yaml", root));
-      const { stdout } = await execa(cmd, { input, cwd, stripFinalNewline: false });
+      const { stdout } = await runCLI([], { input });
       await expect(stdout).toMatchFileSnapshot(fileURLToPath(new URL("./examples/stripe-api.ts", root)));
     },
     TIMEOUT,
@@ -114,35 +111,93 @@ describe("CLI", () => {
 
   describe("flags", () => {
     test("--help", async () => {
-      const { stdout } = await execa(cmd, ["--help"], { cwd });
+      const { stdout } = await runCLI(["--help"]);
       expect(stdout).toEqual(expect.stringMatching(/^Usage\n\s+\$ openapi-typescript \[input\] \[options\]/));
     });
 
     test("--version", async () => {
-      const { stdout } = await execa(cmd, ["--version"], { cwd });
-      expect(stdout).toEqual(expect.stringMatching(/^v[\d.]+(-.*)?$/));
+      const { stdout } = await runCLI(["--version"]);
+      expect(stdout.trimEnd()).toEqual(expect.stringMatching(/^v[\d.]+(-.*)?$/));
     });
 
     test(
       "--properties-required-by-default",
       async () => {
-        const { stdout } = await execa(cmd, ["--properties-required-by-default=true", "./examples/github-api.yaml"], {
-          cwd,
-          stripFinalNewline: false,
-        });
+        const { stdout } = await runCLI(["--properties-required-by-default=true", "./examples/github-api.yaml"]);
         await expect(stdout).toMatchFileSnapshot(fileURLToPath(new URL("./examples/github-api-required.ts", root)));
       },
       TIMEOUT,
     );
   });
 
+  describe("flag parsing", () => {
+    const schema = JSON.stringify({
+      openapi: "3.1.0",
+      info: { title: "Test", version: "1.0.0" },
+      servers: [{ url: "https://example.com" }],
+      paths: {},
+      components: {
+        schemas: { Color: { type: "string", enum: ["red"] }, Pet: { type: "object", properties: {} } },
+      },
+    });
+    const generate = async (...args: string[]) => (await runCLI(args, { input: schema })).stdout;
+
+    test.each([["--enum"], ["--enum=true"], ["--enum", "true"], ["--no-enum", "--enum"]])(
+      "boolean flags on: %s %s",
+      async (...args) => {
+        expect(await generate(...args.filter(Boolean))).toContain("export enum");
+      },
+    );
+
+    test.each([["--enum=false"], ["--enum", "false"], ["--no-enum"]])("boolean flags off: %s %s", async (...args) => {
+      expect(await generate(...args.filter(Boolean))).not.toContain("export enum");
+    });
+
+    test("camelCase flags", async () => {
+      expect(await generate("--exportType")).toContain("export type components");
+    });
+
+    test("short flags", async () => {
+      expect(await generate("-t")).toContain("export type components");
+      expect(await generate("-t=false")).toContain("export interface components");
+    });
+
+    test("flag before the input file", async () => {
+      const { stdout } = await runCLI(["--root-types-no-schema-prefix", "./examples/simple-example.yaml"]);
+      expect(stdout).toContain("export interface components");
+    });
+
+    test.each([[["-o", "types.ts"]], [["-o=types.ts"]], [["--output=types.ts"]], [["--output", "types.ts"]]])(
+      "output: %j",
+      async (args) => {
+        const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "openapi-typescript-"));
+        try {
+          await runCLI(args, { cwd, input: schema });
+          expect(fs.readFileSync(path.join(cwd, "types.ts"), "utf8")).toContain("export interface components");
+        } finally {
+          fs.rmSync(cwd, { recursive: true, force: true });
+        }
+      },
+    );
+
+    test("string flag followed by another flag", async () => {
+      await expect(generate("--output", "--enum")).rejects.toThrow("--output expects a value");
+    });
+  });
+
+  test("color output follows FORCE_COLOR and NO_COLOR", async () => {
+    const run = (env: NodeJS.ProcessEnv) =>
+      runCLI(["-o", "-"], { env: { FORCE_COLOR: undefined, NO_COLOR: undefined, ...env } }).catch((err) => err.stderr);
+    const escape = String.fromCharCode(27);
+    expect(await run({ FORCE_COLOR: "1" })).toContain(`${escape}[31m`);
+    expect(await run({ NO_COLOR: "1" })).not.toContain(escape);
+  });
+
   describe("Redocly config", () => {
     test.skipIf(os.platform() === "win32")("automatic config", async () => {
       const cwd = new URL("./fixtures/redocly/", import.meta.url);
 
-      await execa("../../../bin/cli.js", {
-        cwd: fileURLToPath(cwd),
-      });
+      await runCLI([], { cwd });
       for (const schema of ["a", "b", "c"]) {
         await expect(fs.readFileSync(new URL(`./output/${schema}.ts`, cwd), "utf8")).toMatchFileSnapshot(
           fileURLToPath(new URL("../../../examples/simple-example.ts", cwd)),
@@ -164,7 +219,7 @@ describe("CLI", () => {
 `,
         );
 
-        await execa(process.execPath, [fileURLToPath(new URL(cmd, root))], { cwd: fixture });
+        await runCLI([], { cwd: fixture });
 
         expect(fs.readFileSync(path.join(fixture, "types.ts"), "utf8")).toBe(
           fs.readFileSync(new URL("./examples/simple-example.ts", root), "utf8"),
@@ -175,9 +230,7 @@ describe("CLI", () => {
     });
 
     test("--redocly config", async () => {
-      await execa(cmd, ["--redocly", "test/fixtures/redocly-flag/redocly.yaml"], {
-        cwd,
-      });
+      await runCLI(["--redocly", "test/fixtures/redocly-flag/redocly.yaml"]);
       for (const schema of ["a", "b", "c"]) {
         await expect(
           fs.readFileSync(new URL(`./test/fixtures/redocly-flag/output/${schema}.ts`, root), "utf8"),
@@ -189,9 +242,7 @@ describe("CLI", () => {
       const altOutput = new URL("./test/fixtures/redocly-flag/output-alt/", root);
       fs.rmSync(altOutput, { recursive: true, force: true });
 
-      await execa(cmd, ["--redocly", "test/fixtures/redocly-flag/redocly.alt.yaml"], {
-        cwd,
-      });
+      await runCLI(["--redocly", "test/fixtures/redocly-flag/redocly.alt.yaml"]);
 
       for (const schema of ["a", "b", "c"]) {
         await expect(
@@ -204,12 +255,10 @@ describe("CLI", () => {
       const cwd = new URL("./fixtures/redocly-lint-error", import.meta.url);
 
       try {
-        await execa("../../../bin/cli.js", {
-          cwd: fileURLToPath(cwd),
-        });
+        await runCLI([], { cwd });
         throw new Error("Linting should have thrown an error");
       } catch (err) {
-        expect(stripAnsi(String(err))).toMatch(/✘ {2}Servers must be present/);
+        expect(stripVTControlCharacters(String(err))).toMatch(/✘ {2}Servers must be present/);
       }
     });
   });

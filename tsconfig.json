@@ -8,6 +8,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "removeComments": true,
+    "rewriteRelativeImportExtensions": true,
     "sourceMap": true,
     "strict": true,
     "target": "ESNext",

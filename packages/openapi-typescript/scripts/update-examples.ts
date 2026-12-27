@@ -1,10 +1,14 @@
+import { execFile } from "node:child_process";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { execa } from "execa";
-import { multiFile, singleFile } from "./schemas.js";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { multiFile, singleFile } from "./schemas.ts";
+
+const execFileAsync = promisify(execFile);
 
 async function generateSchemas() {
-  const rootCWD = new URL("../", import.meta.url);
+  const cwd = fileURLToPath(new URL("../", import.meta.url));
   const singleFileSchemas = Object.entries(singleFile);
   const multiFileSchemas = Object.entries(multiFile);
 
@@ -13,11 +17,6 @@ async function generateSchemas() {
 
   const updateSchema = async (name: string, ext: string) => {
     const start = performance.now();
-    const cwd =
-      process.platform === "win32"
-        ? // execa/cross-spawn can not handle URL objects on Windows, so convert it to string and cut away the protocol
-          rootCWD.toString().slice("file:///".length)
-        : rootCWD;
 
     try {
       const args: string[][] = [[`./examples/${name}${ext}`, "-o", `./examples/${name}.ts`]];
@@ -41,7 +40,7 @@ async function generateSchemas() {
         args.push([`./examples/${name}${ext}`, "--root-types", "-o", `./examples/${name}-root-types.ts`]);
       }
 
-      await Promise.all(args.map((a) => execa("./bin/cli.js", a, { cwd })));
+      await Promise.all(args.map((a) => execFileAsync(process.execPath, ["./bin/cli.js", ...a], { cwd })));
 
       schemasDoneCount++;
       const timeMs = Math.round(performance.now() - start);

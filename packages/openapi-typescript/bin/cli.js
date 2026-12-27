@@ -4,10 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
+import { parseArgs, styleText } from "node:util";
 import { createConfig, loadConfig } from "@redocly/openapi-core";
-import { kebabCase } from "scule";
-import parser from "yargs-parser";
-import openapiTS, { astToString, COMMENT_HEADER, c, error, formatTime, warn } from "../dist/index.mjs";
+import openapiTS, { astToString, COMMENT_HEADER, error, formatTime, warn } from "../dist/index.mjs";
 
 const HELP = `Usage
   $ openapi-typescript [input] [options]
@@ -97,15 +96,78 @@ const BOOLEAN_FLAGS = [
   "rootTypesNoSchemaPrefix",
 ];
 
-const flags = parser(args, {
-  boolean: BOOLEAN_FLAGS,
-  string: ["output", "redocly"],
-  alias: {
-    redocly: ["c"],
-    exportType: ["t"],
-    output: ["o"],
-  },
-});
+const STRING_FLAGS = ["output", "redocly"];
+
+const { flags, input } = parseFlags(args);
+
+function camelCase(name) {
+  return name.replace(/-+([a-z])/g, (_, letter) => letter.toUpperCase());
+}
+
+function kebabCase(name) {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+/**
+ * Parse CLI arguments. On top of util.parseArgs(), booleans accept an explicit value (`--enum=false`,
+ * `--enum false`) or a `--no-` prefix, and flags may be written in kebab-case or camelCase.
+ * @param {string[]} args
+ * @returns {{ flags: Record<string, string | boolean>, input: string | undefined }}
+ */
+function parseFlags(args) {
+  const { tokens } = parseArgs({
+    // parseArgs() doesn’t support `=` after short flags
+    args: args.flatMap((arg) => (/^-[a-z]=/.test(arg) ? [arg.slice(0, 2), arg.slice(3)] : arg)),
+    options: {
+      "export-type": { type: "boolean", short: "t" },
+      output: { type: "string", short: "o" },
+      redocly: { type: "string", short: "c" },
+    },
+    allowPositionals: true,
+    strict: false,
+    tokens: true,
+  });
+
+  const flags = {};
+  const positionals = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.kind === "positional") {
+      positionals.push(token.value);
+    }
+    if (token.kind !== "option") {
+      continue;
+    }
+
+    const name = camelCase(token.name);
+    if (STRING_FLAGS.includes(name)) {
+      if (!token.inlineValue && token.value?.startsWith("-")) {
+        errorAndExit(`${token.rawName} expects a value, but got the flag "${token.value}".`);
+      }
+      flags[name] = token.value ?? "";
+      continue;
+    }
+
+    let value = token.value;
+    const next = tokens[i + 1];
+    if (
+      value === undefined &&
+      BOOLEAN_FLAGS.includes(name) &&
+      next?.kind === "positional" &&
+      (next.value === "true" || next.value === "false")
+    ) {
+      value = next.value;
+      i++;
+    }
+    if (token.name.startsWith("no-")) {
+      flags[camelCase(token.name.slice("no-".length))] = false;
+    } else {
+      flags[name] = value === undefined || value === "true" ? true : value === "false" ? false : value;
+    }
+  }
+
+  return { flags, input: positionals[0] };
+}
 
 /**
  * Normalize the output path into a file URL.
@@ -153,7 +215,8 @@ function errorAndExit(message) {
 function done(input, output, time) {
   // final console output
 
-  console.log(`🚀 ${c.green(`${input} → ${c.bold(output)}`)} ${c.dim(`[${formatTime(time)}]`)}`);
+  const message = styleText("green", `${input} → ${styleText("bold", output)}`);
+  console.log(`🚀 ${message} ${styleText("dim", `[${formatTime(time)}]`)}`);
 }
 
 function findRedocConfigPath() {
@@ -190,10 +253,8 @@ async function main() {
 
   const outputType = flags.output ? OUTPUT_FILE : OUTPUT_STDOUT; // FILE or STDOU
   if (outputType !== OUTPUT_STDOUT) {
-    console.info(`✨ ${c.bold(`openapi-typescript ${packageJSON.version}`)}`);
+    console.info(`✨ ${styleText("bold", `openapi-typescript ${packageJSON.version}`)}`);
   }
-
-  const input = flags._[0];
 
   const redocConfigPath = findRedocConfigPath();
   if (flags.redocly && !redocConfigPath) {
