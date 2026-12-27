@@ -233,6 +233,11 @@ export function transformSchemaObjectWithComposition(
   function collectAllOfCompositions(items: (SchemaObject | ReferenceObject)[], required?: string[]): ts.TypeNode[] {
     const output: ts.TypeNode[] = [];
     for (const item of items) {
+      // this only makes properties of the other types required, which `required` already includes
+      if (isRequiredOnly("$ref" in item ? options.ctx.resolve<SchemaObject>(item.$ref) : item)) {
+        continue;
+      }
+
       let itemType: ts.TypeNode;
       // if this is a $ref, use WithRequired<X, Y> if parent specifies required properties
       // (but only for valid keys)
@@ -250,7 +255,10 @@ export function transformSchemaObjectWithComposition(
           !options.ctx.discriminators.refsHandled.includes(item.$ref)
         ) {
           // add WithRequired<X, Y> if necessary
-          const validRequired = (required ?? []).filter((key) => !!resolved.properties?.[key]);
+          const validRequired = (required ?? []).filter((key) => {
+            const property = resolved.properties?.[key];
+            return !!property && !(options.ctx.excludeDeprecated && isDeprecated(property, options));
+          });
           if (validRequired.length) {
             itemType = tsWithRequired(itemType, validRequired, options.ctx.injectFooter);
           }
@@ -280,8 +288,15 @@ export function transformSchemaObjectWithComposition(
   let finalType: ts.TypeNode | undefined;
 
   // core + allOf: intersect
-  const coreObjectType = transformSchemaObjectCore(schemaObject, options);
-  const allOfType = collectAllOfCompositions(schemaObject.allOf ?? [], schemaObject.required);
+  const required = collectRequired(schemaObject, options);
+  const coreObjectType = transformSchemaObjectCore(
+    // if `required` is missing, `propertiesRequiredByDefault` already makes everything required
+    required === schemaObject.required || (!schemaObject.required && options.ctx.propertiesRequiredByDefault)
+      ? schemaObject
+      : { ...schemaObject, required },
+    options,
+  );
+  const allOfType = collectAllOfCompositions(schemaObject.allOf ?? [], required);
   if (coreObjectType || allOfType.length) {
     const allOf: ts.TypeNode | undefined = allOfType.length ? tsIntersection(allOfType) : undefined;
     finalType = tsIntersection([...(coreObjectType ? [coreObjectType] : []), ...(allOf ? [allOf] : [])]);
@@ -324,6 +339,56 @@ export function transformSchemaObjectWithComposition(
   }
 
   return finalType;
+}
+
+/** Keywords that don’t change the type of a schema that only has `required` */
+const REQUIRED_ONLY_KEYWORDS = new Set([
+  "$comment",
+  "deprecated",
+  "description",
+  "example",
+  "examples",
+  "required",
+  "title",
+  "type",
+]);
+
+/** Does this schema only make properties required, without describing them? */
+function isRequiredOnly(schemaObject: SchemaObject | undefined): boolean {
+  return (
+    !!schemaObject &&
+    typeof schemaObject === "object" &&
+    Array.isArray(schemaObject.required) &&
+    schemaObject.required.length > 0 &&
+    (schemaObject.type === undefined || schemaObject.type === "object") &&
+    Object.keys(schemaObject).every((key) => REQUIRED_ONLY_KEYWORDS.has(key))
+  );
+}
+
+/**
+ * Combine `required` with the `required` of allOf members, for properties that the member doesn’t have itself.
+ * They must be described by another member, or next to allOf.
+ */
+function collectRequired(schemaObject: SchemaObject, options: TransformNodeOptions): string[] | undefined {
+  const required = new Set<string>(schemaObject.required);
+  const initialSize = required.size;
+  for (const item of schemaObject.allOf ?? []) {
+    const resolved = "$ref" in item ? options.ctx.resolve<SchemaObject>(item.$ref) : item;
+    if (!Array.isArray(resolved?.required)) {
+      continue;
+    }
+    for (const key of resolved.required) {
+      if (!hasKey(resolved, "properties") || !hasKey(resolved.properties, key)) {
+        required.add(key);
+      }
+    }
+  }
+  return required.size === initialSize ? schemaObject.required : [...required];
+}
+
+function isDeprecated(schemaObject: SchemaObject | ReferenceObject, options: TransformNodeOptions): boolean {
+  const resolved = "$ref" in schemaObject ? options.ctx.resolve<SchemaObject>(schemaObject.$ref) : schemaObject;
+  return !!resolved?.deprecated;
 }
 
 /**
