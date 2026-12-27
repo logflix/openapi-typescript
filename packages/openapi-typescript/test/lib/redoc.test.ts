@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
 import { createConfig } from "@redocly/openapi-core";
 import openapiTS, { astToString } from "../../src/index.js";
@@ -97,6 +98,15 @@ describe("local $refs", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(openapiTS(createSchema({ $ref }), { cwd })).rejects.toThrow("isn’t allowed");
     await expect(openapiTS(JSON.stringify(createSchema({ $ref })), { cwd })).rejects.toThrow("isn’t allowed");
+  });
+
+  test.each([
+    ["Readable", (url: string) => Readable.from([url])],
+    ["Buffer", (url: string) => Buffer.from(url)],
+  ])("a URL in a %s is not loaded", async (_, createSource) => {
+    const root = pathToFileURL(path.join(parent, "openapi.json"));
+    fs.writeFileSync(root, JSON.stringify(createSchema({ $ref: "./secret.yaml" })));
+    await expect(openapiTS(createSource(root.href), { cwd })).rejects.toThrow("Unsupported schema format");
   });
 
   test("a local file can reference files in a parent folder", async () => {
