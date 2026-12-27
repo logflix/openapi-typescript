@@ -51,11 +51,15 @@ export default async function openapiTS(
 
   const redoc =
     options.redocly ??
-    (await createConfig({
-      rules: {
-        "operation-operationId-unique": { severity: "error" }, // throw error on duplicate operationIDs
+    (await createConfig(
+      {
+        rules: {
+          "operation-operationId-unique": { severity: "error" }, // throw error on duplicate operationIDs
+        },
       },
-    }));
+      // Redocly runs `@theme/plugin.js` from the config’s folder, so don’t let that default to the working directory
+      { configPath: import.meta.filename },
+    ));
 
   const schema = await validateAndBundle(source, {
     redoc,

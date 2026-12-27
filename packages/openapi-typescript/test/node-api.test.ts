@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import openapiTS, { astToString, COMMENT_HEADER } from "../src/index.js";
@@ -1819,4 +1822,18 @@ export type operations = Record<string, never>;`,
       ci?.timeout || 5000,
     );
   }
+
+  test("doesn’t run a plugin file from the working directory", async () => {
+    const previous = process.cwd();
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "openapi-typescript-"));
+    try {
+      fs.mkdirSync(path.join(cwd, "@theme"));
+      fs.writeFileSync(path.join(cwd, "@theme", "plugin.js"), 'throw new Error("plugin was run")');
+      process.chdir(cwd);
+      await openapiTS({ openapi: "3.1.0", info: { title: "test", version: "1.0" }, paths: {} });
+    } finally {
+      process.chdir(previous);
+      fs.rmSync(cwd, { recursive: true, force: true });
+    }
+  });
 });

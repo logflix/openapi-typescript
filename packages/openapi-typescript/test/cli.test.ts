@@ -268,6 +268,17 @@ describe("CLI", () => {
       }
     });
 
+    test("doesn’t run a plugin file without a config", async () => {
+      const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "openapi-typescript-"));
+      try {
+        fs.mkdirSync(path.join(cwd, "@theme"));
+        fs.writeFileSync(path.join(cwd, "@theme", "plugin.js"), 'throw new Error("plugin was run")');
+        await runCLI([fileURLToPath(new URL("./examples/simple-example.yaml", root))], { cwd });
+      } finally {
+        fs.rmSync(cwd, { recursive: true, force: true });
+      }
+    });
+
     test("--redocly config", async () => {
       await runCLI(["--redocly", "test/fixtures/redocly-flag/redocly.yaml"]);
       for (const schema of ["a", "b", "c"]) {
