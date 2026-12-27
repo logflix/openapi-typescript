@@ -28,6 +28,14 @@ interface ParseSchemaOptions {
   resolver: BaseResolver;
 }
 
+class RefResolver extends BaseResolver {
+  /** Normalize URLs, because `resolve.http.headers` patterns are matched against the text of the URL */
+  override resolveExternalRef(base: string | null, ref: string): string {
+    const absoluteRef = super.resolveExternalRef(base, ref);
+    return /^https?:/.test(absoluteRef) && URL.canParse(absoluteRef) ? new URL(absoluteRef).href : absoluteRef;
+  }
+}
+
 export async function parseSchema(schema: unknown, { absoluteRef, resolver }: ParseSchemaOptions): Promise<Document> {
   if (!schema) {
     throw new Error("Can’t parse empty schema");
@@ -102,7 +110,7 @@ export async function validateAndBundle(
 ): Promise<OpenAPI3> {
   const redocParseT = performance.now();
   const absoluteRef = fileURLToPath(options.cwd ?? new URL(`file://${process.cwd()}/`));
-  const resolver = new BaseResolver(options.redoc.resolve);
+  const resolver = new RefResolver(options.redoc.resolve);
   let document = await parseSchema(source, {
     absoluteRef,
     resolver,
@@ -143,6 +151,7 @@ export async function validateAndBundle(
     config: options.redoc,
     dereference: false,
     doc: document,
+    externalRefResolver: new RefResolver(options.redoc.resolve),
   });
   _processProblems(bundled.problems, options);
   debug("Bundled schema", "bundle", performance.now() - redocBundleT);
