@@ -58,6 +58,11 @@ export function createRef(parts: (number | string | undefined | null)[]): string
   return pointer;
 }
 
+/** Escape control characters, because text from a schema could otherwise control the terminal or add lines to a log */
+export function escapeControlChars(msg: string): string {
+  return msg.replace(/\p{Cc}/gu, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`);
+}
+
 /** Print debug message (cribbed from the `debug` package, but without all the bells & whistles */
 export function debug(msg: string, group?: string, time?: number): void {
   if (
@@ -74,14 +79,14 @@ export function debug(msg: string, group?: string, time?: number): void {
       timeFormatted = styleText("green", ` ${formatTime(time)} `);
     }
     // oxlint-disable-next-line no-console -- CLI output
-    console.debug(`  ${styleText("bold", groupName)}${timeFormatted}${msg}`);
+    console.debug(`  ${styleText("bold", groupName)}${timeFormatted}${escapeControlChars(msg)}`);
   }
 }
 
 /** Print error message */
 export function error(msg: string): void {
   // oxlint-disable-next-line no-console -- CLI output
-  console.error(styleText("red", ` ✘  ${msg}`, { stream: process.stderr }));
+  console.error(styleText("red", ` ✘  ${escapeControlChars(msg)}`, { stream: process.stderr }));
 }
 
 /** Format a performance log in a friendly format */
@@ -386,6 +391,6 @@ export function walk(
 export function warn(msg: string, silent = false): void {
   if (!silent) {
     // oxlint-disable-next-line no-console -- CLI output
-    console.warn(styleText("yellow", ` ⚠  ${msg}`, { stream: process.stderr }));
+    console.warn(styleText("yellow", ` ⚠  ${escapeControlChars(msg)}`, { stream: process.stderr }));
   }
 }

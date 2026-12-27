@@ -1,4 +1,4 @@
-import { createRef, getEntries, scanDiscriminators } from "../../src/lib/utils.js";
+import { createRef, debug, error, getEntries, scanDiscriminators, warn } from "../../src/lib/utils.js";
 
 describe("getEntries", () => {
   test("operates like Object.entries()", () => {
@@ -71,6 +71,28 @@ describe("scanDiscriminators", () => {
       expect(Object.keys(objects)).toEqual(["#/example"]);
     } finally {
       delete (Object.prototype as any).inferred;
+    }
+  });
+});
+
+describe("terminal output", () => {
+  test("control characters are escaped", () => {
+    const message = "a\u001b]0;title\u0007\r\n::error::b\u009b2J é";
+    const escaped = "a\\x1b]0;title\\x07\\x0d\\x0a::error::b\\x9b2J é";
+    vi.stubEnv("DEBUG", "*");
+    try {
+      for (const [method, print] of [
+        ["error", error],
+        ["warn", warn],
+        ["debug", debug],
+      ] as const) {
+        const spy = vi.spyOn(console, method).mockImplementation(() => {});
+        print(message);
+        expect(spy).toHaveBeenCalledWith(expect.stringContaining(escaped));
+        spy.mockRestore();
+      }
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 });
