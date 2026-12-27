@@ -1,5 +1,3 @@
-import { lookup } from "node:dns/promises";
-import { BlockList } from "node:net";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { Readable } from "node:stream";
@@ -31,87 +29,24 @@ interface ParseSchemaOptions {
   resolver: BaseResolver;
 }
 
-/** Link-local addresses, which serve the metadata and credentials of cloud hosts */
-const LINK_LOCAL = new BlockList();
-/** Addresses that can’t be reached from the internet */
-const INTERNAL = new BlockList();
-for (const list of [LINK_LOCAL, INTERNAL]) {
-  list.addSubnet("169.254.0.0", 16);
-  list.addSubnet("fe80::", 10, "ipv6");
-}
-INTERNAL.addSubnet("0.0.0.0", 8);
-INTERNAL.addSubnet("10.0.0.0", 8);
-INTERNAL.addSubnet("100.64.0.0", 10);
-INTERNAL.addSubnet("127.0.0.0", 8);
-INTERNAL.addSubnet("172.16.0.0", 12);
-INTERNAL.addSubnet("192.168.0.0", 16);
-INTERNAL.addSubnet("::", 127, "ipv6"); // :: and ::1
-INTERNAL.addSubnet("fc00::", 7, "ipv6");
-
-async function isHostIn(list: BlockList, url: string): Promise<boolean> {
-  const hostname = new URL(url).hostname.replace(/^\[|\]$/g, "");
-  const addresses = await lookup(hostname, { all: true }).catch(() => []); // if unknown, let the request itself fail
-  return addresses.some(({ address, family }) => list.check(address, family === 6 ? "ipv6" : "ipv4"));
-}
-
-/** What the $refs of a schema can load */
-interface RefAccess {
-  /** Folders whose files can be referenced, except for hidden files */
-  dirs: string[];
-  /** Can YAML and JSON files outside of `dirs` be referenced? */
-  allowOutside: boolean;
-  blockedHosts: BlockList;
-}
-
 class RefResolver extends BaseResolver {
-  /** No limits if undefined, to load the schema itself */
-  access?: RefAccess;
+  /** Folder that local files have to be in, if limited */
+  dir?: string;
 
-  constructor(config: RedoclyConfig["resolve"], access?: RefAccess) {
-    super(config);
-    this.access = access;
-    const customFetch = config.http.customFetch ?? fetch;
-    this.config = { ...config, http: { ...config.http, customFetch: this.#createFetch(customFetch) } };
+  constructor(config: RedoclyConfig["resolve"], dir?: string) {
+    super({ ...config, http: { ...config.http, customFetch: createFetch(config.http.customFetch ?? fetch) } });
+    this.dir = dir;
   }
 
   override async loadExternalRef(absoluteRef: string): Promise<Source> {
-    if (this.access && !/^(https?|data):/.test(absoluteRef)) {
+    if (this.dir && !/^(https?|data):/.test(absoluteRef)) {
       const file = absoluteRef.startsWith("file:") ? fileURLToPath(absoluteRef) : absoluteRef;
-      const isInDirs = this.access.dirs.some((dir) => {
-        const relative = path.relative(dir, file);
-        return !path.isAbsolute(relative) && !/(^|[\\/])\./.test(relative); // starts with ".." if outside
-      });
-      const isText = !/\.(ya?ml|json)$/i.test(file); // copied into the output as is
-      if (this.access.allowOutside ? isText && !isInDirs : isText || !isInDirs) {
+      const relative = path.relative(this.dir, file);
+      if (path.isAbsolute(relative) || /^\.\.([\\/]|$)/.test(relative)) {
         throw new ResolveError(new Error(`access to the local file ${absoluteRef} isn’t allowed`));
       }
     }
     return super.loadExternalRef(absoluteRef);
-  }
-
-  /** Follow redirects one by one, to check the host of each */
-  #createFetch(customFetch: Function) {
-    return async (url: string, init: RequestInit): Promise<Response> => {
-      if (!this.access) {
-        return customFetch(url, init);
-      }
-      for (let redirects = 0; redirects <= 20; redirects++) {
-        if (/^https?:/.test(url) && (await isHostIn(this.access.blockedHosts, url))) {
-          throw new Error(`access to the internal address ${url} isn’t allowed`);
-        }
-        const response: Response = await customFetch(url, { ...init, redirect: "manual" });
-        const location = response.status >= 300 && response.status < 400 && response.headers.get("Location");
-        if (!location) {
-          return response;
-        }
-        const nextURL = new URL(location, url);
-        if (nextURL.origin !== new URL(url).origin) {
-          init = {}; // headers are only meant for the first host
-        }
-        url = nextURL.href;
-      }
-      throw new Error("too many redirects");
-    };
   }
 
   /** Normalize URLs, because `resolve.http.headers` patterns are matched against the text of the URL */
@@ -119,6 +54,28 @@ class RefResolver extends BaseResolver {
     const absoluteRef = super.resolveExternalRef(base, ref);
     return /^https?:/.test(absoluteRef) && URL.canParse(absoluteRef) ? new URL(absoluteRef).href : absoluteRef;
   }
+}
+
+/** Don’t send `resolve.http.headers` along when redirected to another origin */
+function createFetch(customFetch: Function) {
+  return async (url: string, init: RequestInit): Promise<Response> => {
+    for (let redirects = 0; redirects <= 20; redirects++) {
+      if (Object.keys(init.headers ?? {}).length === 0) {
+        return customFetch(url, init);
+      }
+      const response: Response = await customFetch(url, { ...init, redirect: "manual" });
+      const location = response.status >= 300 && response.status < 400 && response.headers.get("Location");
+      if (!location) {
+        return response;
+      }
+      const nextURL = new URL(location, url);
+      if (nextURL.origin !== new URL(url).origin) {
+        init = { ...init, headers: {} };
+      }
+      url = nextURL.href;
+    }
+    throw new Error("too many redirects");
+  };
 }
 
 export async function parseSchema(schema: unknown, { absoluteRef, resolver }: ParseSchemaOptions): Promise<Document> {
@@ -200,15 +157,10 @@ export async function validateAndBundle(
     absoluteRef,
     resolver,
   });
-  // only a URL is loaded by the resolver, other sources have no location
-  const isInline = resolver.getFiles().size === 0;
-  const rootRef = document.source.absoluteRef;
-  const isPublic = isInline || (/^https?:/.test(rootRef) && !(await isHostIn(INTERNAL, rootRef)));
-  resolver.access = {
-    dirs: isInline ? [path.dirname(rootRef)] : [path.dirname(rootRef), absoluteRef],
-    allowOutside: !isInline,
-    blockedHosts: isPublic ? INTERNAL : LINK_LOCAL,
-  };
+  // only a URL is loaded by the resolver. Other schemas have no location, so limit the files they can reference
+  if (resolver.getFiles().size === 0) {
+    resolver.dir = path.dirname(document.source.absoluteRef);
+  }
   debug("Parsed schema", "redoc", performance.now() - redocParseT);
 
   // 1. check for OpenAPI 3 or greater
@@ -245,7 +197,7 @@ export async function validateAndBundle(
     config: options.redoc,
     dereference: false,
     doc: document,
-    externalRefResolver: new RefResolver(options.redoc.resolve, resolver.access),
+    externalRefResolver: new RefResolver(options.redoc.resolve, resolver.dir),
   });
   _processProblems(bundled.problems, options);
   debug("Bundled schema", "bundle", performance.now() - redocBundleT);
