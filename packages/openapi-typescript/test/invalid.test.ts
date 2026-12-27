@@ -60,5 +60,8 @@ describe("Invalid schemas", () => {
       }),
     ).rejects.toThrowError("a\\x1b[2Jb");
     expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining("a\\x1b[2Jb"));
+    await expect(() =>
+      openapiTS({ openapi: "4\u001b[2J", info: { title: "test", version: "1.0" } }),
+    ).rejects.toThrowError("4\\x1b[2J");
   });
 });
