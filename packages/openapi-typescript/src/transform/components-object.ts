@@ -101,7 +101,10 @@ export default function transformComponentsObject(componentsObject: ComponentsOb
 
           if (!shouldSkipEnumSchema) {
             const componentKey = pascalCase(singularizeComponentKey(key));
-            const componentName = ctx.rootTypesKeepCasing && key === "schemas" ? name : pascalCase(name);
+            const componentName =
+              ctx.rootTypesKeepCasing && key === "schemas"
+                ? name.replace(/[^\p{ID_Continue}$]/gu, "_")
+                : pascalCase(name);
             let aliasName = `${componentKey}${componentName}`;
 
             // Add counter suffix (e.g. "_2") if conflict in name
@@ -111,7 +114,12 @@ export default function transformComponentsObject(componentsObject: ComponentsOb
               conflictCounter++;
               aliasName = `${componentKey}${componentName}_${conflictCounter}`;
             }
-            const ref = ts.factory.createTypeReferenceNode(`components['${key}']['${name}']`);
+            // the reference is printed as is, so escape anything that could end the string
+            const escapedName = name.replace(
+              /['\\\r\n\u2028\u2029]/g,
+              (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+            );
+            const ref = ts.factory.createTypeReferenceNode(`components['${key}']['${escapedName}']`);
             if (ctx.rootTypesNoSchemaPrefix && key === "schemas") {
               aliasName = aliasName.replace(componentKey, "");
             }
