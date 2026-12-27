@@ -1,4 +1,7 @@
 // settings & const
+/** Separators (and prefixes, except for "simple") of the path styles */
+const JOINERS = { simple: ",", label: ".", matrix: ";" };
+const METHODS = ["GET", "PUT", "POST", "DELETE", "OPTIONS", "HEAD", "PATCH", "TRACE"];
 const PATH_PARAM_RE = /\{[^{}]+\}/g;
 /** Leading "//" (makes the next segment the host), or a "." or ".." segment (removed by the URL parser) */
 const UNSAFE_PATH_RE = /^\/\/|(?:^|\/)\.\.?(?![^/?#])/;
@@ -145,64 +148,49 @@ export default function createClient(clientOptions) {
         pathSerializer,
       });
       for (const m of finalMiddlewares) {
-        if (m && typeof m === "object" && typeof m.onRequest === "function") {
-          const result = await m.onRequest({
-            request,
-            schemaPath,
-            params,
-            options,
-            id,
-          });
-          if (result) {
-            if (result instanceof Request) {
-              request = result;
-            } else if (result instanceof Response) {
-              response = result;
-              break;
-            } else {
-              throw new Error("onRequest: must return new Request() or Response() when modifying the request");
-            }
+        const result = await callHook(m, "onRequest", { request, schemaPath, params, options, id });
+        if (result) {
+          if (result instanceof Request) {
+            request = result;
+          } else if (result instanceof Response) {
+            response = result;
+            break;
+          } else {
+            throw new Error("onRequest: must return new Request() or Response() when modifying the request");
           }
         }
       }
     }
 
     if (!response) {
+      // execute in reverse-array order (first priority gets last transform)
+      finalMiddlewares.reverse();
       // fetch!
       try {
         response = await fetch(request, requestInitExt);
       } catch (error) {
         let errorAfterMiddleware = error;
         // middleware (error)
-        // execute in reverse-array order (first priority gets last transform)
-        if (finalMiddlewares.length) {
-          for (let i = finalMiddlewares.length - 1; i >= 0; i--) {
-            const m = finalMiddlewares[i];
-            if (m && typeof m === "object" && typeof m.onError === "function") {
-              const result = await m.onError({
-                request,
-                error: errorAfterMiddleware,
-                schemaPath,
-                params,
-                options,
-                id,
-              });
-              if (result) {
-                // if error is handled by returning a response, skip remaining middleware
-                if (result instanceof Response) {
-                  errorAfterMiddleware = undefined;
-                  response = result;
-                  break;
-                }
-
-                if (result instanceof Error) {
-                  errorAfterMiddleware = result;
-                  continue;
-                }
-
-                throw new Error("onError: must return new Response() or instance of Error");
-              }
+        for (const m of finalMiddlewares) {
+          const result = await callHook(m, "onError", {
+            request,
+            error: errorAfterMiddleware,
+            schemaPath,
+            params,
+            options,
+            id,
+          });
+          if (result) {
+            // if error is handled by returning a response, skip remaining middleware
+            if (result instanceof Response) {
+              errorAfterMiddleware = undefined;
+              response = result;
+              break;
             }
+            if (!(result instanceof Error)) {
+              throw new Error("onError: must return new Response() or instance of Error");
+            }
+            errorAfterMiddleware = result;
           }
         }
 
@@ -213,26 +201,13 @@ export default function createClient(clientOptions) {
       }
 
       // middleware (response)
-      // execute in reverse-array order (first priority gets last transform)
-      if (finalMiddlewares.length) {
-        for (let i = finalMiddlewares.length - 1; i >= 0; i--) {
-          const m = finalMiddlewares[i];
-          if (m && typeof m === "object" && typeof m.onResponse === "function") {
-            const result = await m.onResponse({
-              request,
-              response,
-              schemaPath,
-              params,
-              options,
-              id,
-            });
-            if (result) {
-              if (!(result instanceof Response)) {
-                throw new Error("onResponse: must return new Response() when modifying the response");
-              }
-              response = result;
-            }
+      for (const m of finalMiddlewares) {
+        const result = await callHook(m, "onResponse", { request, response, schemaPath, params, options, id });
+        if (result) {
+          if (!(result instanceof Response)) {
+            throw new Error("onResponse: must return new Response() when modifying the response");
           }
+          response = result;
         }
       }
     }
@@ -249,21 +224,16 @@ export default function createClient(clientOptions) {
 
     // parse response (falling back to .text() when necessary)
     if (response.ok) {
-      const getResponseData = async () => {
-        // if "stream", skip parsing entirely
-        if (parseAs === "stream") {
-          return response.body;
-        }
-
-        if (parseAs === "json" && !contentLength) {
-          // use text() when no content-length is provided to avoid errors parsing empty bodies (200 with no content)
-          const raw = await response.text();
-          return raw ? JSON.parse(raw) : undefined;
-        }
-
-        return await response[parseAs]();
-      };
-      return { data: await getResponseData(), response };
+      // if "stream", skip parsing entirely
+      if (parseAs === "stream") {
+        return { data: response.body, response };
+      }
+      if (parseAs === "json" && !contentLength) {
+        // use text() when no content-length is provided to avoid errors parsing empty bodies (200 with no content)
+        const raw = await response.text();
+        return { data: raw ? JSON.parse(raw) : undefined, response };
+      }
+      return { data: await response[parseAs](), response };
     }
 
     // handle errors (use text() when no content-length to safely handle empty bodies from proxies)
@@ -285,38 +255,8 @@ export default function createClient(clientOptions) {
     request(method, url, init) {
       return coreFetch(url, { ...init, method: method.toUpperCase() });
     },
-    /** Call a GET endpoint */
-    GET(url, init) {
-      return coreFetch(url, { ...init, method: "GET" });
-    },
-    /** Call a PUT endpoint */
-    PUT(url, init) {
-      return coreFetch(url, { ...init, method: "PUT" });
-    },
-    /** Call a POST endpoint */
-    POST(url, init) {
-      return coreFetch(url, { ...init, method: "POST" });
-    },
-    /** Call a DELETE endpoint */
-    DELETE(url, init) {
-      return coreFetch(url, { ...init, method: "DELETE" });
-    },
-    /** Call a OPTIONS endpoint */
-    OPTIONS(url, init) {
-      return coreFetch(url, { ...init, method: "OPTIONS" });
-    },
-    /** Call a HEAD endpoint */
-    HEAD(url, init) {
-      return coreFetch(url, { ...init, method: "HEAD" });
-    },
-    /** Call a PATCH endpoint */
-    PATCH(url, init) {
-      return coreFetch(url, { ...init, method: "PATCH" });
-    },
-    /** Call a TRACE endpoint */
-    TRACE(url, init) {
-      return coreFetch(url, { ...init, method: "TRACE" });
-    },
+    /** Call an endpoint with GET(), PUT(), etc. */
+    ...Object.fromEntries(METHODS.map((method) => [method, (url, init) => coreFetch(url, { ...init, method })])),
     /** Register middleware */
     use(...middleware) {
       for (const m of middleware) {
@@ -341,73 +281,25 @@ export default function createClient(clientOptions) {
   };
 }
 
-class PathCallForwarder {
-  constructor(client, url) {
-    this.client = client;
-    this.url = url;
-  }
-
-  GET = (init) => {
-    return this.client.GET(this.url, init);
-  };
-  PUT = (init) => {
-    return this.client.PUT(this.url, init);
-  };
-  POST = (init) => {
-    return this.client.POST(this.url, init);
-  };
-  DELETE = (init) => {
-    return this.client.DELETE(this.url, init);
-  };
-  OPTIONS = (init) => {
-    return this.client.OPTIONS(this.url, init);
-  };
-  HEAD = (init) => {
-    return this.client.HEAD(this.url, init);
-  };
-  PATCH = (init) => {
-    return this.client.PATCH(this.url, init);
-  };
-  TRACE = (init) => {
-    return this.client.TRACE(this.url, init);
-  };
-}
-
-class PathClientProxyHandler {
-  constructor() {
-    this.client = null;
-  }
-
-  // Assume the property is an URL.
-  get(coreClient, url) {
-    const forwarder = new PathCallForwarder(coreClient, url);
-    this.client[url] = forwarder;
-    return forwarder;
-  }
-}
-
 /**
  * Wrap openapi-fetch client to support a path based API.
  * @type {import("./index.js").wrapAsPathBasedClient}
  */
 export function wrapAsPathBasedClient(coreClient) {
-  const handler = new PathClientProxyHandler();
-  const proxy = new Proxy(coreClient, handler);
-
-  // Put the proxy on the prototype chain of the actual client.
-  // This means if we do not have a memoized PathCallForwarder,
-  // we fall back to the proxy to synthesize it.
-  // However, the proxy itself is not on the hot-path (if we fetch the same
-  // endpoint multiple times, only the first call will hit the proxy).
-  function Client() {}
-  Client.prototype = proxy;
-
-  const client = new Client();
-
-  // Feed the client back to the proxy handler so it can store the generated
-  // PathCallForwarder.
-  handler.client = client;
-
+  // Synthesize the methods of a path the first time it is used, and memoize them on the client, which has the proxy as
+  // its prototype. This way, the proxy itself is not on the hot path.
+  const client = Object.create(
+    new Proxy(coreClient, {
+      get(_, url) {
+        const forwarder = {};
+        for (const method of METHODS) {
+          forwarder[method] = (init) => coreClient[method](url, init);
+        }
+        client[url] = forwarder;
+        return forwarder;
+      },
+    }),
+  );
   return client;
 }
 
@@ -421,6 +313,13 @@ export function createPathBasedClient(clientOptions) {
 }
 
 // utils
+
+/** Call a middleware hook, if there is one */
+function callHook(middleware, hook, context) {
+  if (middleware && typeof middleware === "object" && typeof middleware[hook] === "function") {
+    return middleware[hook](context);
+  }
+}
 
 /** Encode characters in a param name or key that would change the structure of the URL */
 function encodeKey(key) {
@@ -451,44 +350,28 @@ export function serializeObjectParam(name, value, options) {
   if (!value || typeof value !== "object") {
     return "";
   }
+  const { style, explode, allowReserved } = options;
+  const isDeepObject = style === "deepObject";
   const values = [];
-  const joiner =
-    {
-      simple: ",",
-      label: ".",
-      matrix: ";",
-    }[options.style] || "&";
-
-  // explode: false
-  if (options.style !== "deepObject" && options.explode === false) {
-    for (const k in value) {
-      values.push(encodeKey(k), options.allowReserved === true ? value[k] : encodeURIComponent(value[k]));
-    }
-    const final = values.join(","); // note: values are always joined by comma in explode: false (but joiner can prefix)
-    switch (options.style) {
-      case "form": {
-        return `${name}=${final}`;
-      }
-      case "label": {
-        return `.${final}`;
-      }
-      case "matrix": {
-        return `;${name}=${final}`;
-      }
-      default: {
-        return final;
-      }
-    }
-  }
-
-  // explode: true
   for (const k in value) {
     const key = encodeKey(k);
-    const finalName = options.style === "deepObject" ? `${name}[${key}]` : key;
-    values.push(serializePrimitiveParam(finalName, value[k], options));
+    if (explode === false && !isDeepObject) {
+      values.push(key, allowReserved === true ? value[k] : encodeURIComponent(value[k]));
+    } else {
+      values.push(serializePrimitiveParam(isDeepObject ? `${name}[${key}]` : key, value[k], options));
+    }
   }
-  const final = values.join(joiner);
-  return options.style === "label" || options.style === "matrix" ? `${joiner}${final}` : final;
+  if (explode === false && !isDeepObject) {
+    // note: values are always joined by comma in explode: false (but joiner can prefix)
+    return addPrefix(name, values.join(","), style, style === "form");
+  }
+  const joiner = JOINERS[style] || "&";
+  return (style === "label" || style === "matrix" ? joiner : "") + values.join(joiner);
+}
+
+/** Add what comes before the values of a non-exploded param */
+function addPrefix(name, final, style, isNamed) {
+  return (style === "label" ? "." : style === "matrix" ? `;${name}=` : isNamed ? `${name}=` : "") + final;
 }
 
 /**
@@ -500,41 +383,27 @@ export function serializeArrayParam(name, value, options) {
     return "";
   }
 
-  // explode: false
-  if (options.explode === false) {
-    const joiner = { form: ",", spaceDelimited: "%20", pipeDelimited: "|" }[options.style] || ","; // note: for arrays, joiners vary wildly based on style + explode behavior
-    const final = (options.allowReserved === true ? value : value.map((v) => encodeURIComponent(v))).join(joiner);
-    switch (options.style) {
-      case "simple": {
-        return final;
-      }
-      case "label": {
-        return `.${final}`;
-      }
-      case "matrix": {
-        return `;${name}=${final}`;
-      }
-      // case "spaceDelimited":
-      // case "pipeDelimited":
-      default: {
-        return `${name}=${final}`;
-      }
-    }
+  const { style, explode, allowReserved } = options;
+  const isUnnamed = style === "simple" || style === "label";
+  // spreading turns the holes of sparse arrays into undefined
+  const values = (explode === false ? value : [...value]).map((v) =>
+    explode !== false && !isUnnamed
+      ? serializePrimitiveParam(name, v, options)
+      : allowReserved === true
+        ? v
+        : encodeURIComponent(v),
+  );
+  if (explode === false) {
+    // note: for arrays, joiners vary wildly based on style + explode behavior
+    return addPrefix(
+      name,
+      values.join({ spaceDelimited: "%20", pipeDelimited: "|" }[style] || ","),
+      style,
+      style !== "simple",
+    );
   }
-
-  // explode: true
-  const joiner = { simple: ",", label: ".", matrix: ";" }[options.style] || "&";
-  const values = [];
-  for (const v of value) {
-    if (options.style === "simple" || options.style === "label") {
-      values.push(options.allowReserved === true ? v : encodeURIComponent(v));
-    } else {
-      values.push(serializePrimitiveParam(name, v, options));
-    }
-  }
-  return options.style === "label" || options.style === "matrix"
-    ? `${joiner}${values.join(joiner)}`
-    : values.join(joiner);
+  const joiner = JOINERS[style] || "&";
+  return (style === "label" || style === "matrix" ? joiner : "") + values.join(joiner);
 }
 
 /**
@@ -551,32 +420,25 @@ export function createQuerySerializer(options) {
         if (value === undefined || value === null) {
           continue;
         }
+        const { allowReserved = false } = options ?? {};
         if (Array.isArray(value)) {
-          if (value.length === 0) {
-            continue;
+          if (value.length) {
+            search.push(
+              serializeArrayParam(name, value, { style: "form", explode: true, ...options?.array, allowReserved }),
+            );
           }
-          search.push(
-            serializeArrayParam(name, value, {
-              style: "form",
-              explode: true,
-              ...options?.array,
-              allowReserved: options?.allowReserved || false,
-            }),
-          );
-          continue;
-        }
-        if (typeof value === "object") {
+        } else if (typeof value === "object") {
           search.push(
             serializeObjectParam(name, value, {
               style: "deepObject",
               explode: true,
               ...options?.object,
-              allowReserved: options?.allowReserved || false,
+              allowReserved,
             }),
           );
-          continue;
+        } else {
+          search.push(serializePrimitiveParam(name, value, options));
         }
-        search.push(serializePrimitiveParam(name, value, options));
       }
     }
     return search.join("&");
@@ -605,23 +467,18 @@ export function defaultPathSerializer(pathname, pathParams) {
       style = "matrix";
       name = name.substring(1);
     }
-    if (!pathParams || pathParams[name] === undefined || pathParams[name] === null) {
+    const value = pathParams?.[name];
+    if (value === undefined || value === null) {
       continue;
     }
-    const value = pathParams[name];
-    if (Array.isArray(value)) {
-      nextURL = nextURL.replace(match, serializeArrayParam(name, value, { style, explode }));
-      continue;
-    }
-    if (typeof value === "object") {
-      nextURL = nextURL.replace(match, () => serializeObjectParam(name, value, { style, explode })); // keys may contain "$"
-      continue;
-    }
-    if (style === "matrix") {
-      nextURL = nextURL.replace(match, `;${serializePrimitiveParam(name, value)}`);
-      continue;
-    }
-    nextURL = nextURL.replace(match, style === "label" ? `.${encodeURIComponent(value)}` : encodeURIComponent(value));
+    nextURL = nextURL.replace(
+      match,
+      Array.isArray(value)
+        ? serializeArrayParam(name, value, { style, explode })
+        : typeof value === "object"
+          ? () => serializeObjectParam(name, value, { style, explode }) // keys may contain "$"
+          : addPrefix(name, encodeURIComponent(value), style),
+    );
   }
   // compare with the original, because the base URL and path may contain these on purpose
   if (nextURL.split(UNSAFE_PATH_RE).length > pathname.split(UNSAFE_PATH_RE).length) {

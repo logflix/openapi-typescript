@@ -542,3 +542,12 @@ test("add middleware at the request level", async () => {
 
   expect(response).toBe(customResponse);
 });
+
+test("skips hooks that aren’t functions", async () => {
+  const client = createObservedClient<paths>({}, async () => Response.json({ success: true }));
+  client.use({ onRequest: "nope", onResponse: {}, onError: 1 } as unknown as Middleware);
+
+  const { data } = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
+
+  expect(data).toEqual({ success: true });
+});
