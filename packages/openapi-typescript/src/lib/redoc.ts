@@ -16,7 +16,7 @@ import {
   YamlParseError,
 } from "@redocly/openapi-core";
 import type { OpenAPI3 } from "../types.js";
-import { debug, error, warn } from "./utils.js";
+import { debug, error, escapeControlChars, warn } from "./utils.js";
 
 export interface ValidateAndBundleOptions {
   redoc: RedoclyConfig;
@@ -138,7 +138,7 @@ function _processProblems(problems: NormalizedProblem[], options: { silent: bool
       }
     }
     if (errorMessage) {
-      throw new Error(errorMessage);
+      throw new Error(escapeControlChars(errorMessage));
     }
   }
 }
@@ -173,7 +173,7 @@ export async function validateAndBundle(
   }
   const openapiVersion = Number.parseFloat(openapi);
   if (Number.isNaN(openapiVersion) || openapiVersion < 3 || openapiVersion >= 4) {
-    throw new Error(`Unsupported OpenAPI version: ${openapi}`);
+    throw new Error(escapeControlChars(`Unsupported OpenAPI version: ${openapi}`));
   }
 
   // Redocly 2 requires a patch version. Keep accepting the shorthand supported by the generator.

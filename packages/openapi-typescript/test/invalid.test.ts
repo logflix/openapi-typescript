@@ -49,4 +49,19 @@ describe("Invalid schemas", () => {
       expect.stringContaining("Can't resolve $ref at #/components/schemas/Pet/properties/type"),
     );
   });
+
+  test("Error messages don’t contain control characters", async () => {
+    const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(() =>
+      openapiTS({
+        openapi: "3.1",
+        info: { title: "test", version: "1.0" },
+        components: { schemas: { "a\u001b[2Jb": { $ref: "#/components/schemas/Missing" } as any } },
+      }),
+    ).rejects.toThrowError("a\\x1b[2Jb");
+    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining("a\\x1b[2Jb"));
+    await expect(() =>
+      openapiTS({ openapi: "4\u001b[2J", info: { title: "test", version: "1.0" } }),
+    ).rejects.toThrowError("4\\x1b[2J");
+  });
 });
