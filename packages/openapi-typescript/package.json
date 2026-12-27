@@ -42,15 +42,15 @@
     "url": "https://github.com/logflix/openapi-typescript/issues"
   },
   "scripts": {
-    "build": "unbuild",
-    "dev": "tsc -p tsconfig.build.json --watch",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
     "download:schemas": "node ./scripts/download-schemas.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "prepack": "pnpm run build",
     "test": "pnpm run test:js && pnpm run test:examples && pnpm run test:exports",
     "test:js": "vitest run",
     "test:exports": "pnpm run build && attw --pack .",
-    "test:examples": "tsc -p tsconfig.examples.json --noEmit",
+    "test:examples": "tsrs -p tsconfig.examples.json --noEmit",
     "update:examples": "pnpm run build && pnpm run download:schemas && node ./scripts/update-examples.ts",
     "version": "pnpm run build"
   },
@@ -66,6 +66,6 @@
   },
   "devDependencies": {
     "degit": "3.10.1",
-    "typescript": "catalog:"
+    "typescript": "6.0.3"
   }
 }

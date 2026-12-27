@@ -40,8 +40,8 @@
     "svelte"
   ],
   "scripts": {
-    "build": "unbuild",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test/no-strict-null-checks/tsconfig.json",
+    "build": "tsdown",
+    "typecheck": "tsrs --noEmit && tsrs --noEmit -p test/no-strict-null-checks/tsconfig.json",
     "generate-types": "openapi-typescript -c test/redocly.yaml",
     "prepack": "pnpm run build",
     "pretest": "pnpm run generate-types",
@@ -63,7 +63,6 @@
     "feature-fetch": "0.1.2",
     "openapi-typescript-fetch": "2.2.1",
     "superagent": "10.4.2",
-    "typescript": "catalog:",
     "undici": "8.14.1",
     "vite": "catalog:"
   }

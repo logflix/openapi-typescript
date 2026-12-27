@@ -99,7 +99,7 @@ function _processProblems(problems: NormalizedProblem[], options: { silent: bool
 export async function validateAndBundle(
   source: string | URL | OpenAPI3 | Readable | Buffer,
   options: ValidateAndBundleOptions,
-) {
+): Promise<OpenAPI3> {
   const redocParseT = performance.now();
   const absoluteRef = fileURLToPath(options.cwd ?? new URL(`file://${process.cwd()}/`));
   const resolver = new BaseResolver(options.redoc.resolve);

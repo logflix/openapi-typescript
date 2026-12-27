@@ -3,24 +3,38 @@ import ts, { type LiteralTypeNode, type TypeLiteralNode } from "typescript";
 import type { ParameterObject } from "../types.js";
 import { parseRefPointer } from "./ref.js";
 
-export const JS_PROPERTY_INDEX_RE = /^[A-Za-z_$][A-Za-z_$0-9]*$/;
-export const JS_ENUM_INVALID_CHARS_RE = /[^A-Za-z_$0-9]+(.)?/g;
-export const JS_PROPERTY_INDEX_INVALID_CHARS_RE = /[^A-Za-z_$0-9]+/g;
+export const JS_PROPERTY_INDEX_RE: RegExp = /^[A-Za-z_$][A-Za-z_$0-9]*$/;
+export const JS_ENUM_INVALID_CHARS_RE: RegExp = /[^A-Za-z_$0-9]+(.)?/g;
+export const JS_PROPERTY_INDEX_INVALID_CHARS_RE: RegExp = /[^A-Za-z_$0-9]+/g;
 export const SPECIAL_CHARACTER_MAP: Record<string, string> = {
   "+": "Plus",
   // Add more mappings as needed
 };
 
-export const BOOLEAN = ts.factory.createKeywordTypeNode(ts.SyntaxKind.BooleanKeyword);
-export const FALSE = ts.factory.createLiteralTypeNode(ts.factory.createFalse());
-export const NEVER = ts.factory.createKeywordTypeNode(ts.SyntaxKind.NeverKeyword);
-export const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull());
-export const NUMBER = ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword);
-export const QUESTION_TOKEN = ts.factory.createToken(ts.SyntaxKind.QuestionToken);
-export const STRING = ts.factory.createKeywordTypeNode(ts.SyntaxKind.StringKeyword);
-export const TRUE = ts.factory.createLiteralTypeNode(ts.factory.createTrue());
-export const UNDEFINED = ts.factory.createKeywordTypeNode(ts.SyntaxKind.UndefinedKeyword);
-export const UNKNOWN = ts.factory.createKeywordTypeNode(ts.SyntaxKind.UnknownKeyword);
+export const BOOLEAN: ts.KeywordTypeNode<ts.SyntaxKind.BooleanKeyword> = ts.factory.createKeywordTypeNode(
+  ts.SyntaxKind.BooleanKeyword,
+);
+export const FALSE: LiteralTypeNode = ts.factory.createLiteralTypeNode(ts.factory.createFalse());
+export const NEVER: ts.KeywordTypeNode<ts.SyntaxKind.NeverKeyword> = ts.factory.createKeywordTypeNode(
+  ts.SyntaxKind.NeverKeyword,
+);
+export const NULL: LiteralTypeNode = ts.factory.createLiteralTypeNode(ts.factory.createNull());
+export const NUMBER: ts.KeywordTypeNode<ts.SyntaxKind.NumberKeyword> = ts.factory.createKeywordTypeNode(
+  ts.SyntaxKind.NumberKeyword,
+);
+export const QUESTION_TOKEN: ts.PunctuationToken<ts.SyntaxKind.QuestionToken> = ts.factory.createToken(
+  ts.SyntaxKind.QuestionToken,
+);
+export const STRING: ts.KeywordTypeNode<ts.SyntaxKind.StringKeyword> = ts.factory.createKeywordTypeNode(
+  ts.SyntaxKind.StringKeyword,
+);
+export const TRUE: LiteralTypeNode = ts.factory.createLiteralTypeNode(ts.factory.createTrue());
+export const UNDEFINED: ts.KeywordTypeNode<ts.SyntaxKind.UndefinedKeyword> = ts.factory.createKeywordTypeNode(
+  ts.SyntaxKind.UndefinedKeyword,
+);
+export const UNKNOWN: ts.KeywordTypeNode<ts.SyntaxKind.UnknownKeyword> = ts.factory.createKeywordTypeNode(
+  ts.SyntaxKind.UnknownKeyword,
+);
 
 const LB_RE = /\r?\n/g;
 const COMMENT_RE = /\*\//g;
@@ -303,7 +317,7 @@ export function tsDedupe(types: ts.TypeNode[]): ts.TypeNode[] {
   return filteredTypes;
 }
 
-export const enumCache = new Map<string, ts.EnumDeclaration>();
+export const enumCache: Map<string, ts.EnumDeclaration> = new Map();
 
 /** Create a TS enum (with sanitized name and members) */
 export function tsEnum(
@@ -311,7 +325,7 @@ export function tsEnum(
   members: (string | number)[],
   metadata?: { name?: string; description?: string | null }[],
   options?: { export?: boolean; shouldCache?: boolean },
-) {
+): ts.EnumDeclaration {
   let enumName = sanitizeMemberName(name);
   enumName = `${enumName[0].toUpperCase()}${enumName.substring(1)}`;
   let key = "";
@@ -344,7 +358,7 @@ export function tsArrayLiteralExpression(
   elementType: ts.TypeNode,
   values: (string | number)[],
   options?: { export?: boolean; readonly?: boolean; injectFooter?: ts.Node[] },
-) {
+): ts.VariableStatement {
   let variableName = sanitizeMemberName(name);
   variableName = `${variableName[0].toLowerCase()}${variableName.substring(1)}`;
 
@@ -407,7 +421,10 @@ function sanitizeMemberName(name: string) {
 }
 
 /** Sanitize TS enum member expression */
-export function tsEnumMember(value: string | number, metadata: { name?: string; description?: string | null } = {}) {
+export function tsEnumMember(
+  value: string | number,
+  metadata: { name?: string; description?: string | null } = {},
+): ts.EnumMember {
   let name = metadata.name ?? String(value);
   if (!JS_PROPERTY_INDEX_RE.test(name)) {
     if (Number(name[0]) >= 0) {
@@ -549,12 +566,12 @@ export function tsOmit(type: ts.TypeNode, keys: string[]): ts.TypeNode {
 }
 
 /** Create a TS Record<X, Y> type */
-export function tsRecord(key: ts.TypeNode, value: ts.TypeNode) {
+export function tsRecord(key: ts.TypeNode, value: ts.TypeNode): ts.TypeReferenceNode {
   return ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Record"), [key, value]);
 }
 
 /** Create a valid property index */
-export function tsPropertyIndex(index: string | number) {
+export function tsPropertyIndex(index: string | number): ts.Identifier | ts.NumericLiteral | ts.StringLiteral {
   if (
     (typeof index === "number" && !(index < 0)) ||
     (typeof index === "string" && String(Number(index)) === index && index[0] !== "-")
