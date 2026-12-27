@@ -1,5 +1,5 @@
 import { assertType, describe, expect, test } from "vitest";
-import type { QuerySerializerOptions } from "../../src/index.js";
+import { defaultPathSerializer, type QuerySerializerOptions } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
 import type { components, paths } from "./schemas/common.js";
 
@@ -176,6 +176,27 @@ describe("params", () => {
 
       // expect post_id to stay unchanged
       expect(actualPathname).toBe(`/path-params/${value}`);
+    });
+
+    test.each([
+      ["/users/{id}", { id: ".." }],
+      ["/users/{id}/posts", { id: "." }],
+      ["/users/{id}?a=1", { id: ".." }],
+      ["/users/{id}", { id: [".."] }],
+      ["/users/{.id}", { id: "." }],
+      ["/files/{name}{ext}", { name: ".", ext: "." }],
+      ["/{owner}/{repo}/settings", { owner: "", repo: "other.example" }],
+    ])("rejects params that change the path: %s %j", (pathname, params) => {
+      expect(() => defaultPathSerializer(pathname, params)).toThrow("Unsafe path params");
+    });
+
+    test.each([
+      ["../api/{id}", { id: "1..2" }, "../api/1..2"],
+      ["//cdn.example/{id}", { id: "..." }, "//cdn.example/..."],
+      ["/users/{id}/posts", { id: "" }, "/users//posts"],
+      ["https://api.example/{id}/", { id: "%2e%2e" }, "https://api.example/%252e%252e/"],
+    ])("keeps the rest of the path: %s %j", (pathname, params, want) => {
+      expect(defaultPathSerializer(pathname, params)).toBe(want);
     });
 
     test("allows UTF-8 characters", async () => {
