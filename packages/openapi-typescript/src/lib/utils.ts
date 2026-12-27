@@ -250,7 +250,7 @@ export function scanDiscriminators(
     }
 
     const oneOf: (SchemaObject | ReferenceObject)[] = obj.oneOf;
-    const mapping: InternalDiscriminatorMapping = {};
+    const mapping: InternalDiscriminatorMapping = Object.create(null); // keys come from the schema
 
     // the mapping can be inferred from the oneOf refs next to the discriminator object
     for (const item of oneOf) {

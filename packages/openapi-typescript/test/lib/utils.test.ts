@@ -1,4 +1,4 @@
-import { createRef, getEntries } from "../../src/lib/utils.js";
+import { createRef, getEntries, scanDiscriminators } from "../../src/lib/utils.js";
 
 describe("getEntries", () => {
   test("operates like Object.entries()", () => {
@@ -51,5 +51,23 @@ describe("createRef", () => {
     expect(createRef(["#/paths/~1foo~1{bar}", "parameters", "query", "page"])).toBe(
       "#/paths/~1foo~1{bar}/parameters/query/page",
     );
+  });
+});
+
+describe("scanDiscriminators", () => {
+  test("a $ref can’t change the prototype of objects", () => {
+    try {
+      scanDiscriminators(
+        {
+          openapi: "3.1",
+          info: { title: "Test", version: "1.0" },
+          example: { discriminator: { propertyName: "type" }, oneOf: [{ $ref: "__proto__" }] },
+        } as any,
+        { silent: true },
+      );
+      expect("inferred" in {}).toBe(false);
+    } finally {
+      delete (Object.prototype as any).inferred;
+    }
   });
 });
