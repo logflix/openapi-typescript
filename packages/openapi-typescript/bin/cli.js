@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 
 import fs from "node:fs";
+import { enableCompileCache } from "node:module";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 import { parseArgs, styleText } from "node:util";
-import { createConfig, loadConfig } from "@redocly/openapi-core";
-import openapiTS, { astToString, COMMENT_HEADER, error, formatTime, warn } from "../dist/index.mjs";
 
 const HELP = `Usage
   $ openapi-typescript [input] [options]
@@ -99,6 +98,23 @@ const BOOLEAN_FLAGS = [
 const STRING_FLAGS = ["output", "redocly"];
 
 const { flags, input } = parseFlags(args);
+
+const packageJSON = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
+if ("help" in flags) {
+  console.info(HELP);
+  process.exit(0);
+}
+if ("version" in flags) {
+  console.info(`v${packageJSON.version}`);
+  process.exit(0);
+}
+
+// TypeScript and Redocly are slow to load, so only load them once there is something to generate, and let
+// Node.js reuse their compiled code in later runs. This must be enabled before they are imported.
+enableCompileCache();
+const { createConfig, loadConfig } = await import("@redocly/openapi-core");
+const { default: openapiTS, astToString, COMMENT_HEADER, formatTime, warn } = await import("../dist/index.mjs");
 
 function camelCase(name) {
   return name.replace(/-+([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -206,6 +222,11 @@ async function generateSchema(schema, config) {
   return `${COMMENT_HEADER}${astToString(await openapiTS(schema, config))}`;
 }
 
+/** Print error message (not imported from the generator, so that flags can be checked before loading it) */
+function error(message) {
+  console.error(styleText("red", ` ✘  ${message}`, { stream: process.stderr }));
+}
+
 /** pretty-format error message but also throw */
 function errorAndExit(message) {
   error(message);
@@ -241,16 +262,6 @@ function findRedocConfigPath() {
 }
 
 async function main() {
-  if ("help" in flags) {
-    console.info(HELP);
-    process.exit(0);
-  }
-  const packageJSON = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  if ("version" in flags) {
-    console.info(`v${packageJSON.version}`);
-    process.exit(0);
-  }
-
   const outputType = flags.output ? OUTPUT_FILE : OUTPUT_STDOUT; // FILE or STDOU
   if (outputType !== OUTPUT_STDOUT) {
     console.info(`✨ ${styleText("bold", `openapi-typescript ${packageJSON.version}`)}`);
