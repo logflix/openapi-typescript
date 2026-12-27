@@ -1,5 +1,32 @@
 # openapi-fetch
 
+## 0.18.0
+
+### Minor Changes
+
+- [#16](https://github.com/logflix/openapi-typescript/pull/16) [`3d0c4fe`](https://github.com/logflix/openapi-typescript/commit/3d0c4feb0c5b1172a329ce21e389b97337198772) Thanks [@ranisalt](https://github.com/ranisalt)! - Encode query parameter names and object keys when they contain characters that change the structure of a URL, such as `&`, `=`, `#`, `/`, and `?`. Before, a key could add or remove other parameters, or change the path. If you encoded names yourself, pass them unencoded now.
+
+- [#2](https://github.com/logflix/openapi-typescript/pull/2) [`76b4613`](https://github.com/logflix/openapi-typescript/commit/76b461323ea3625f8af7057daedb88c801c8a2f3) Thanks [@ranisalt](https://github.com/ranisalt)! - **Breaking:** publish ES modules only.
+  
+  - `require()` still works in Node.js 20.19, 22.12, and later, because they can load ES modules with `require()`. Use the `default` property to get `createClient`.
+  - CommonJS TypeScript projects need `module` set to `nodenext` or `node20`. The `node16` and `node18` settings report an error.
+  - Jest needs extra configuration to load ES modules from `node_modules`. See the [migration guide](https://openapi-ts.dev/migration-guide).
+  - The `dist/index.cjs`, `dist/index.d.cts` and `dist/index.d.ts` files are no longer published.
+
+- [#15](https://github.com/logflix/openapi-typescript/pull/15) [`8e2aa79`](https://github.com/logflix/openapi-typescript/commit/8e2aa791c9a1b05d2d3a9cfe03571ea7e87939c0) Thanks [@ranisalt](https://github.com/ranisalt)! - Throw when a path parameter would send the request to another endpoint or host: when it makes a path segment `.` or `..`, or leaves the first segment empty so that the URL starts with `//`. Custom `pathSerializer` functions aren’t affected.
+
+### Patch Changes
+
+- [#2605](https://github.com/openapi-ts/openapi-typescript/pull/2605) [`b775891`](https://github.com/logflix/openapi-typescript/commit/b775891e2ac748aeab4cb3106c1df44a0b7ddf30) Thanks [@kaigritun](https://github.com/kaigritun)! - fix(openapi-fetch): handle empty error responses when Content-Length header is stripped
+
+- [#20](https://github.com/logflix/openapi-typescript/pull/20) [`30c0676`](https://github.com/logflix/openapi-typescript/commit/30c0676476824249bcf2e4393f2b2027a44e894e) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix `Readable` and `Writable`, which openapi-fetch uses for responses and request bodies, changing types that have no `readOnly` or `writeOnly` properties. Tuples, readonly arrays, branded primitives, properties that can only be `null`, and built-in objects such as `Date` and `Blob` keep their type.
+
+- [#21](https://github.com/logflix/openapi-typescript/pull/21) [`dfeb121`](https://github.com/logflix/openapi-typescript/commit/dfeb121175bcb03813e0c0caa771cf2a6df748fb) Thanks [@ranisalt](https://github.com/ranisalt)! - Reduce the minified size of the client by about 16%, without changes to its behavior.
+
+- [#22](https://github.com/logflix/openapi-typescript/pull/22) [`024ec9e`](https://github.com/logflix/openapi-typescript/commit/024ec9e90b9de6d75791a1379ac5b827f5f51f62) Thanks [@ranisalt](https://github.com/ranisalt)! - Leave the changelog and contributing guide out of the npm packages. Both are still available on GitHub.
+- Updated dependencies [[`7fa0ce0`](https://github.com/logflix/openapi-typescript/commit/7fa0ce05898a679d239ec52fb315e4c8d44e03ca), [`76b4613`](https://github.com/logflix/openapi-typescript/commit/76b461323ea3625f8af7057daedb88c801c8a2f3), [`30c0676`](https://github.com/logflix/openapi-typescript/commit/30c0676476824249bcf2e4393f2b2027a44e894e), [`024ec9e`](https://github.com/logflix/openapi-typescript/commit/024ec9e90b9de6d75791a1379ac5b827f5f51f62)]:
+  - @logflix/openapi-typescript-helpers@0.2.0
+
 ## 0.17.0
 
 ### Minor Changes

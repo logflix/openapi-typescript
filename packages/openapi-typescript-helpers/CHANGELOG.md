@@ -1,5 +1,24 @@
 # openapi-typescript-helpers
 
+## 0.2.0
+
+### Minor Changes
+
+- [#2](https://github.com/logflix/openapi-typescript/pull/2) [`76b4613`](https://github.com/logflix/openapi-typescript/commit/76b461323ea3625f8af7057daedb88c801c8a2f3) Thanks [@ranisalt](https://github.com/ranisalt)! - **Breaking:** publish ES modules only.
+  
+  - `require()` still works in Node.js 20.19, 22.12, and later, because they can load ES modules with `require()`. Use the `default` property to get `createClient`.
+  - CommonJS TypeScript projects need `module` set to `nodenext` or `node20`. The `node16` and `node18` settings report an error.
+  - Jest needs extra configuration to load ES modules from `node_modules`. See the [migration guide](https://openapi-ts.dev/migration-guide).
+  - The `dist/index.cjs`, `dist/index.d.cts` and `dist/index.d.ts` files are no longer published.
+
+### Patch Changes
+
+- [#1](https://github.com/logflix/openapi-typescript/pull/1) [`7fa0ce0`](https://github.com/logflix/openapi-typescript/commit/7fa0ce05898a679d239ec52fb315e4c8d44e03ca) Thanks [@ranisalt](https://github.com/ranisalt)! - Include JSDoc comments in the published type declarations, so editors show documentation and deprecation notices.
+
+- [#20](https://github.com/logflix/openapi-typescript/pull/20) [`30c0676`](https://github.com/logflix/openapi-typescript/commit/30c0676476824249bcf2e4393f2b2027a44e894e) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix `Readable` and `Writable`, which openapi-fetch uses for responses and request bodies, changing types that have no `readOnly` or `writeOnly` properties. Tuples, readonly arrays, branded primitives, properties that can only be `null`, and built-in objects such as `Date` and `Blob` keep their type.
+
+- [#22](https://github.com/logflix/openapi-typescript/pull/22) [`024ec9e`](https://github.com/logflix/openapi-typescript/commit/024ec9e90b9de6d75791a1379ac5b827f5f51f62) Thanks [@ranisalt](https://github.com/ranisalt)! - Leave the changelog and contributing guide out of the npm packages. Both are still available on GitHub.
+
 ## 0.1.0
 
 ### Minor Changes
