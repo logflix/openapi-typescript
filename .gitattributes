@@ -1,0 +1,2 @@
+# Check out text files with LF on every system: generated output uses LF, and tests compare it with files in the repository
+* text=auto eol=lf
