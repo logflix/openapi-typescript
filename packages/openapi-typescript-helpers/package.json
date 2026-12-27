@@ -10,11 +10,7 @@
   "type": "module",
   "main": "./dist/index.mjs",
   "exports": {
-    ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs",
-      "default": "./dist/index.mjs"
-    },
+    ".": "./dist/index.mjs",
     "./*": "./*"
   },
   "homepage": "https://github.com/logflix/openapi-typescript",
