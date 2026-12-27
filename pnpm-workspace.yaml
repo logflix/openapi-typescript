@@ -5,6 +5,6 @@ packages:
 catalog:
   vite: ^8.4.6
 
-ignoredBuiltDependencies:
-  - esbuild
-  - msw
+allowBuilds:
+  esbuild: false
+  msw: false
