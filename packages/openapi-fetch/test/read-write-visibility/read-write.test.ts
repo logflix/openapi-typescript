@@ -1,5 +1,7 @@
+import type * as Helpers from "@logflix/openapi-typescript-helpers";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import { createObservedClient } from "../helpers.js";
+import type * as Generated from "./schemas/read-write.js";
 import type { paths } from "./schemas/read-write.js";
 
 describe("readOnly/writeOnly", () => {
@@ -108,6 +110,82 @@ describe("readOnly/writeOnly", () => {
       // No error - name (normal) is available everywhere
       const name: string | undefined = data?.name;
       expect(name).toBe("Alice");
+    });
+  });
+
+  describe("Helpers types", () => {
+    type UserId = string & { __brand: "UserId" };
+    type Item = { id: Helpers.$Read<number>; secret: Helpers.$Write<string>; name: string };
+
+    test("keep tuples", () => {
+      expectTypeOf<Helpers.Readable<[string, number]>>().toEqualTypeOf<[string, number]>();
+      expectTypeOf<Helpers.Writable<[string, number]>>().toEqualTypeOf<[string, number]>();
+    });
+
+    test("keep readonly arrays", () => {
+      expectTypeOf<Helpers.Readable<readonly string[]>>().toEqualTypeOf<readonly string[]>();
+      expectTypeOf<Helpers.Writable<readonly string[]>>().toEqualTypeOf<readonly string[]>();
+    });
+
+    test("resolve markers inside arrays and tuples", () => {
+      expectTypeOf<Helpers.Readable<readonly Item[]>[number]>().toEqualTypeOf<{ id: number; name: string }>();
+      expectTypeOf<Helpers.Readable<[Item]>[0]>().toEqualTypeOf<{ id: number; name: string }>();
+      expectTypeOf<Helpers.Writable<[Item]>[0]["secret"]>().toEqualTypeOf<string>();
+      expectTypeOf<Helpers.Writable<[Item]>[0]["id"]>().toEqualTypeOf<undefined>();
+    });
+
+    test("keep branded primitives", () => {
+      expectTypeOf<Helpers.Readable<{ id: UserId }>["id"]>().toEqualTypeOf<UserId>();
+      expectTypeOf<Helpers.Writable<{ id: UserId }>["id"]>().toEqualTypeOf<UserId>();
+    });
+
+    test("keep properties that are only null", () => {
+      expectTypeOf<Helpers.Readable<{ x?: null }>>().toEqualTypeOf<{ x?: null }>();
+      expectTypeOf<Helpers.Writable<{ x?: null }>["x"]>().toEqualTypeOf<null | undefined>();
+    });
+
+    test("keep built-in objects", () => {
+      expectTypeOf<Helpers.Readable<{ at: Date; file: Blob }>>().toEqualTypeOf<{ at: Date; file: Blob }>();
+      expectTypeOf<Helpers.Writable<{ at: Date; file: Blob }>["at"]>().toMatchTypeOf<Date>();
+      expectTypeOf<Helpers.Writable<{ at: Date; file: Blob }>["file"]>().toMatchTypeOf<Blob>();
+    });
+  });
+
+  describe("Generated types", () => {
+    type UserId = string & { __brand: "UserId" };
+    type Item = { id: Generated.$Read<number>; secret: Generated.$Write<string>; name: string };
+
+    test("keep tuples", () => {
+      expectTypeOf<Generated.Readable<[string, number]>>().toEqualTypeOf<[string, number]>();
+      expectTypeOf<Generated.Writable<[string, number]>>().toEqualTypeOf<[string, number]>();
+    });
+
+    test("keep readonly arrays", () => {
+      expectTypeOf<Generated.Readable<readonly string[]>>().toEqualTypeOf<readonly string[]>();
+      expectTypeOf<Generated.Writable<readonly string[]>>().toEqualTypeOf<readonly string[]>();
+    });
+
+    test("resolve markers inside arrays and tuples", () => {
+      expectTypeOf<Generated.Readable<readonly Item[]>[number]>().toEqualTypeOf<{ id: number; name: string }>();
+      expectTypeOf<Generated.Readable<[Item]>[0]>().toEqualTypeOf<{ id: number; name: string }>();
+      expectTypeOf<Generated.Writable<[Item]>[0]["secret"]>().toEqualTypeOf<string>();
+      expectTypeOf<Generated.Writable<[Item]>[0]["id"]>().toEqualTypeOf<undefined>();
+    });
+
+    test("keep branded primitives", () => {
+      expectTypeOf<Generated.Readable<{ id: UserId }>["id"]>().toEqualTypeOf<UserId>();
+      expectTypeOf<Generated.Writable<{ id: UserId }>["id"]>().toEqualTypeOf<UserId>();
+    });
+
+    test("keep properties that are only null", () => {
+      expectTypeOf<Generated.Readable<{ x?: null }>>().toEqualTypeOf<{ x?: null }>();
+      expectTypeOf<Generated.Writable<{ x?: null }>["x"]>().toEqualTypeOf<null | undefined>();
+    });
+
+    test("keep built-in objects", () => {
+      expectTypeOf<Generated.Readable<{ at: Date; file: Blob }>>().toEqualTypeOf<{ at: Date; file: Blob }>();
+      expectTypeOf<Generated.Writable<{ at: Date; file: Blob }>["at"]>().toMatchTypeOf<Date>();
+      expectTypeOf<Generated.Writable<{ at: Date; file: Blob }>["file"]>().toMatchTypeOf<Blob>();
     });
   });
 });

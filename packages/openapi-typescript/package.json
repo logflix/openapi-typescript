@@ -53,14 +53,11 @@
   "engines": {
     "node": ">=26.0.0"
   },
-  "peerDependencies": {
-    "typescript": "^5.0.0 || ^6.0.0"
-  },
   "dependencies": {
-    "@redocly/openapi-core": "^2.98.0"
+    "@redocly/openapi-core": "^2.98.0",
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "degit": "3.10.1",
-    "typescript": "6.0.3"
+    "degit": "3.10.1"
   }
 }

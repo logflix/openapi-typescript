@@ -8,6 +8,15 @@ const DEFAULT_OPTIONS = {
   ctx: { ...DEFAULT_CTX },
 };
 
+const refs: Record<string, any> = {
+  "#/components/schemas/User": {
+    type: "object",
+    properties: { name: { type: "string" }, old: { type: "string", deprecated: true } },
+  },
+  "#/components/schemas/NameRequired": { type: "object", required: ["name"] },
+};
+const resolveUser = ($ref: string) => refs[$ref];
+
 describe("composition", () => {
   const tests: TestCase[] = [
     [
@@ -581,6 +590,119 @@ describe("composition", () => {
       },
     ],
     [
+      "allOf > required-only member applies to $ref",
+      {
+        given: { allOf: [{ $ref: "#/components/schemas/User" }, { required: ["name"] }] },
+        want: `WithRequired<components["schemas"]["User"], "name">`,
+        options: {
+          path: "#/components/schemas/schema-object",
+          ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser },
+        },
+      },
+    ],
+    [
+      "allOf > typed required-only member applies to $ref",
+      {
+        given: {
+          allOf: [{ $ref: "#/components/schemas/User" }, { type: "object", description: "x", required: ["name"] }],
+        },
+        want: `WithRequired<components["schemas"]["User"], "name">`,
+        options: {
+          path: "#/components/schemas/schema-object",
+          ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser },
+        },
+      },
+    ],
+    [
+      "allOf > $ref to required-only schema applies to $ref",
+      {
+        given: { allOf: [{ $ref: "#/components/schemas/User" }, { $ref: "#/components/schemas/NameRequired" }] },
+        want: `WithRequired<components["schemas"]["User"], "name">`,
+        options: {
+          path: "#/components/schemas/schema-object",
+          ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser },
+        },
+      },
+    ],
+    [
+      "allOf > required-only member applies to inline member",
+      {
+        given: {
+          allOf: [
+            { type: "object", properties: { a: { type: "string" } } },
+            { type: "object", required: ["a"] },
+          ],
+        },
+        want: `{
+    a: string;
+}`,
+        options: {
+          path: "#/components/schemas/schema-object",
+          ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser },
+        },
+      },
+    ],
+    [
+      "allOf > required-only member applies to sibling properties",
+      {
+        given: { type: "object", properties: { a: { type: "string" } }, allOf: [{ type: "object", required: ["a"] }] },
+        want: `{
+    a: string;
+}`,
+        options: {
+          path: "#/components/schemas/schema-object",
+          ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser },
+        },
+      },
+    ],
+    [
+      "allOf > member with properties can require properties of other members",
+      {
+        given: {
+          allOf: [
+            { $ref: "#/components/schemas/User" },
+            { type: "object", properties: { a: { type: "string" } }, required: ["name"] },
+          ],
+        },
+        want: `WithRequired<components["schemas"]["User"], "name"> & {
+    a?: string;
+}`,
+        options: {
+          path: "#/components/schemas/schema-object",
+          ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser },
+        },
+      },
+    ],
+    [
+      "allOf > required-only member keeps propertiesRequiredByDefault",
+      {
+        given: {
+          type: "object",
+          properties: { a: { type: "string" }, b: { type: "string" } },
+          allOf: [{ type: "object", required: ["a"] }],
+        },
+        want: `{
+    a: string;
+    b: string;
+}`,
+        options: {
+          path: "#/components/schemas/schema-object",
+          ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser, propertiesRequiredByDefault: true },
+        },
+      },
+    ],
+    [
+      "allOf > required-only member skips excluded deprecated properties",
+      {
+        given: { allOf: [{ $ref: "#/components/schemas/User" }, { type: "object", required: ["old"] }] },
+        want: `components["schemas"]["User"]`,
+        options: {
+          path: "#/components/schemas/schema-object",
+          ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser, excludeDeprecated: true },
+        },
+      },
+    ],
+    [
       "anyOf > basic",
       {
         given: {
@@ -628,4 +750,18 @@ describe("composition", () => {
       ci?.timeout,
     );
   }
+
+  test("allOf > required-only member doesn’t change the source schema", () => {
+    const given = {
+      type: "object" as const,
+      required: ["a"],
+      allOf: [{ $ref: "#/components/schemas/User" }, { type: "object" as const, required: ["name"] }],
+    };
+    const before = structuredClone(given);
+    transformSchemaObject(given, {
+      ...DEFAULT_OPTIONS,
+      ctx: { ...DEFAULT_CTX, injectFooter: [], resolve: resolveUser },
+    });
+    expect(given).toEqual(before);
+  });
 });

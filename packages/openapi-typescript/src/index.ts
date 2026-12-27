@@ -7,6 +7,8 @@ import { debug, resolveRef, scanDiscriminators } from "./lib/utils.js";
 import transformSchema from "./transform/index.js";
 import type { GlobalContext, OpenAPI3, OpenAPITSOptions } from "./types.js";
 
+/** The TypeScript version that the generator uses. AST nodes must be created with the same version. */
+export { default as ts } from "typescript";
 export * from "./lib/ts.js";
 export * from "./lib/utils.js";
 export { default as transformComponentsObject } from "./transform/components-object.js";
