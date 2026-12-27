@@ -9,13 +9,22 @@ export type $Read<T> = {
 export type $Write<T> = {
     readonly $write: T;
 };
-export type Readable<T> = T extends $Write<any> ? never : T extends $Read<infer U> ? Readable<U> : T extends (infer E)[] ? Readable<E>[] : T extends object ? {
-    [K in keyof T as NonNullable<T[K]> extends $Write<any> ? never : K]: Readable<T[K]>;
+type IsMarked<T, Marker> = [
+    NonNullable<T>
+] extends [
+    never
+] ? false : NonNullable<T> extends Marker ? true : false;
+export type Readable<T> = T extends $Write<any> ? never : T extends $Read<infer U> ? Readable<U> : T extends string | number | boolean | bigint | symbol | ((...args: any) => any) ? T : T extends readonly any[] ? {
+    [K in keyof T]: Readable<T[K]>;
+} : T extends object ? {
+    [K in keyof T as IsMarked<T[K], $Write<any>> extends true ? never : K]: Readable<T[K]>;
 } : T;
-export type Writable<T> = T extends $Read<any> ? never : T extends $Write<infer U> ? Writable<U> : T extends (infer E)[] ? Writable<E>[] : T extends object ? {
-    [K in keyof T as NonNullable<T[K]> extends $Read<any> ? never : K]: Writable<T[K]>;
+export type Writable<T> = T extends $Read<any> ? never : T extends $Write<infer U> ? Writable<U> : T extends string | number | boolean | bigint | symbol | ((...args: any) => any) ? T : T extends readonly any[] ? {
+    [K in keyof T]: Writable<T[K]>;
+} : T extends object ? {
+    [K in keyof T as IsMarked<T[K], $Read<any>> extends true ? never : K]: Writable<T[K]>;
 } & {
-    [K in keyof T as NonNullable<T[K]> extends $Read<any> ? K : never]?: never;
+    [K in keyof T as IsMarked<T[K], $Read<any>> extends true ? K : never]?: never;
 } : T;
 export interface paths {
     "/users": {

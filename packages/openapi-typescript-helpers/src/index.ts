@@ -209,10 +209,14 @@ export type $Read<T> = { readonly $read: T };
 /** Marker type for writeOnly properties (excluded from response bodies) */
 export type $Write<T> = { readonly $write: T };
 
+/** Types to return as is. Branded primitives and functions also extend `object`, so they must be matched first. */
+type Unmapped = string | number | boolean | bigint | symbol | ((...args: any) => any);
+
 /**
  * Resolve type for reading (responses): strips $Write properties, unwraps $Read
  * - $Read<T> → T (readable), continues recursion
  * - $Write<T> → never (excluded from response)
+ * - array, tuple → resolve every element
  * - object → recursively resolve
  */
 export type Readable<T> =
@@ -220,16 +224,19 @@ export type Readable<T> =
     ? never
     : T extends $Read<infer U>
       ? Readable<U>
-      : T extends (infer E)[]
-        ? Readable<E>[]
-        : T extends object
-          ? { [K in keyof T as NonNullable<T[K]> extends $Write<any> ? never : K]: Readable<T[K]> }
-          : T;
+      : T extends Unmapped
+        ? T
+        : T extends readonly any[]
+          ? { [K in keyof T]: Readable<T[K]> }
+          : T extends object
+            ? { [K in keyof T as IsMarked<T[K], $Write<any>> extends true ? never : K]: Readable<T[K]> }
+            : T;
 
 /**
  * Resolve type for writing (requests): strips $Read properties, unwraps $Write
  * - $Write<T> → T (writable), continues recursion
  * - $Read<T> → never (excluded from request)
+ * - array, tuple → resolve every element
  * - object → recursively resolve
  */
 export type Writable<T> =
@@ -237,10 +244,15 @@ export type Writable<T> =
     ? never
     : T extends $Write<infer U>
       ? Writable<U>
-      : T extends (infer E)[]
-        ? Writable<E>[]
-        : T extends object
-          ? { [K in keyof T as NonNullable<T[K]> extends $Read<any> ? never : K]: Writable<T[K]> } & {
-              [K in keyof T as NonNullable<T[K]> extends $Read<any> ? K : never]?: never;
-            }
-          : T;
+      : T extends Unmapped
+        ? T
+        : T extends readonly any[]
+          ? { [K in keyof T]: Writable<T[K]> }
+          : T extends object
+            ? { [K in keyof T as IsMarked<T[K], $Read<any>> extends true ? never : K]: Writable<T[K]> } & {
+                [K in keyof T as IsMarked<T[K], $Read<any>> extends true ? K : never]?: never;
+              }
+            : T;
+
+/** Does a property have this marker? If it can only be null or undefined, NonNullable<T> is `never`, which extends everything. */
+type IsMarked<T, Marker> = [NonNullable<T>] extends [never] ? false : NonNullable<T> extends Marker ? true : false;
