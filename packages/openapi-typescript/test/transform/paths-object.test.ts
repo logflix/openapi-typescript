@@ -377,6 +377,16 @@ describe("transformPathsObject", () => {
     ],
   ];
 
+  test("options > pathParamsAsTypes: the path can’t end the template literal", () => {
+    const result = astToString(
+      transformPathsObject(
+        { "/{a}` + second() + `/\\{b`}/${/$x": {} },
+        { ...DEFAULT_OPTIONS, pathParamsAsTypes: true },
+      ),
+    );
+    expect(result).toContain("[path: `/${string}\\` + second() + \\`/\\\\${string}/\\${/$x`]:");
+  });
+
   for (const [testName, { given, want, options = DEFAULT_OPTIONS, ci }] of tests) {
     test.skipIf(ci?.skipIf)(
       testName,
