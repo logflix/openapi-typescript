@@ -65,8 +65,7 @@
     "change-case": "^5.4.4"
   },
   "devDependencies": {
-    "@types/degit": "2.8.6",
-    "degit": "2.8.6",
+    "degit": "3.10.1",
     "typescript": "catalog:"
   }
 }
