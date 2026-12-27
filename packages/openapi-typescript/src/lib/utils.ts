@@ -58,9 +58,9 @@ export function createRef(parts: (number | string | undefined | null)[]): string
   return pointer;
 }
 
-/** Escape control characters, because text from a schema could otherwise control the terminal or add lines to a log */
+/** Escape control characters except for \n and \t, because text from a schema could otherwise control the terminal */
 export function escapeControlChars(msg: string): string {
-  return msg.replace(/\p{Cc}/gu, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`);
+  return msg.replace(/[^\P{Cc}\n\t]/gu, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`);
 }
 
 /** Print debug message (cribbed from the `debug` package, but without all the bells & whistles */
@@ -230,8 +230,8 @@ export function scanDiscriminators(
   schema: OpenAPI3,
   options: OpenAPITSOptions,
 ): { objects: Record<string, DiscriminatorObject>; refsHandled: string[] } {
-  // all discriminator objects found in the schema (without a prototype, because keys come from the schema)
-  const objects: Record<string, DiscriminatorObject> = Object.create(null);
+  // all discriminator objects found in the schema
+  const objects: Record<string, DiscriminatorObject> = {};
 
   // refs of all mapped schema objects we have successfully handled to infer the discriminator enum value
   const refsHandled: string[] = [];
@@ -255,7 +255,7 @@ export function scanDiscriminators(
     }
 
     const oneOf: (SchemaObject | ReferenceObject)[] = obj.oneOf;
-    const mapping: InternalDiscriminatorMapping = Object.create(null);
+    const mapping: InternalDiscriminatorMapping = Object.create(null); // keys come from the schema
 
     // the mapping can be inferred from the oneOf refs next to the discriminator object
     for (const item of oneOf) {
