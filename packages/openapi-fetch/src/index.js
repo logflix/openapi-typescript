@@ -1,5 +1,7 @@
 // settings & const
 const PATH_PARAM_RE = /\{[^{}]+\}/g;
+/** Leading "//" (makes the next segment the host), or a "." or ".." segment (removed by the URL parser) */
+const UNSAFE_PATH_RE = /^\/\/|(?:^|\/)\.\.?(?![^/?#])/;
 
 const supportsRequestInitExt = () => {
   return (
@@ -613,6 +615,10 @@ export function defaultPathSerializer(pathname, pathParams) {
       continue;
     }
     nextURL = nextURL.replace(match, style === "label" ? `.${encodeURIComponent(value)}` : encodeURIComponent(value));
+  }
+  // compare with the original, because the base URL and path may contain these on purpose
+  if (nextURL.split(UNSAFE_PATH_RE).length > pathname.split(UNSAFE_PATH_RE).length) {
+    throw new Error("Unsafe path params");
   }
   return nextURL;
 }
