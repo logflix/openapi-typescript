@@ -61,8 +61,7 @@
     "typescript": "^5.0.0 || ^6.0.0"
   },
   "dependencies": {
-    "@redocly/openapi-core": "^2.98.0",
-    "change-case": "^5.4.4"
+    "@redocly/openapi-core": "^2.98.0"
   },
   "devDependencies": {
     "degit": "3.10.1",
