@@ -33,11 +33,7 @@ It also accepts `Readable` streams and `Buffer` types that are resolved and trea
 
 ::: warning Schemas you don’t control
 
-A `$ref` can load other files and URLs, and their content can end up in the generated types. These limits apply:
-
-- Schemas passed as a string, object, `Buffer`, or stream can only reference YAML and JSON files in the parent folder of `cwd` and below, except for hidden files. That is the folder their relative `$ref`s are resolved from.
-- Those schemas, and schemas loaded from a public URL, can’t reference loopback or private network addresses. Load the schema from a local file or an internal URL if it needs them.
-- Schemas loaded from a local file can reference any YAML or JSON file. Other files are copied as text, and have to be in the folder of the schema or in `cwd` (or below), and not hidden.
+A `$ref` can load other files and URLs, and their content can end up in the generated types. Schemas passed as a string, object, `Buffer`, or stream can only reference local files in the parent folder of `cwd` and below, which is where their relative `$ref`s are resolved from. URLs aren’t limited, so restrict network access if you generate types from schemas you don’t trust.
 
 :::
 
