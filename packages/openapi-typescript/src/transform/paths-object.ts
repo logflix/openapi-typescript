@@ -47,7 +47,8 @@ export default function transformPathsObject(pathsObject: PathsObject, ctx: Glob
       if (ctx.pathParamsAsTypes && url.includes("{")) {
         const pathParams = extractPathParams(pathItemObject, ctx);
         const matches = url.match(PATH_PARAM_RE);
-        let rawPath = `\`${url}\``;
+        // escape everything outside of the params, which are replaced below
+        let rawPath = `\`${url.replace(/(\{[^}]+\})|[\\`]|\$(?=\{)/g, (char, param) => param ?? `\\${char}`)}\``;
         if (matches) {
           for (const match of matches) {
             const paramName = match.slice(1, -1);
