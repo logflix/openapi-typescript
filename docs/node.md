@@ -31,6 +31,12 @@ The Node.js API accepts either a `URL`, `string`, or JSON object as input:
 
 It also accepts `Readable` streams and `Buffer` types that are resolved and treated as strings (validation, bundling, and type generation can’t really happen without the whole document).
 
+::: warning Schemas you don’t control
+
+A `$ref` can load other files and URLs, and their content can end up in the generated types. Schemas passed as a string, object, `Buffer`, or stream can only reference local files in the parent folder of `cwd` and below, which is where their relative `$ref`s are resolved from. URLs aren’t limited, so restrict network access if you generate types from schemas you don’t trust.
+
+:::
+
 The Node API returns a `Promise` with a TypeScript AST. You can then traverse / manipulate / modify the AST as you see fit.
 
 To convert the TypeScript AST into a string, you can use `astToString()` helper which is a thin wrapper around [TypeScript’s printer](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API#re-printing-sections-of-a-typescript-file):

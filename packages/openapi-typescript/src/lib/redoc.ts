@@ -1,3 +1,4 @@
+import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { Readable } from "node:stream";
 import { text } from "node:stream/consumers";
@@ -29,11 +30,52 @@ interface ParseSchemaOptions {
 }
 
 class RefResolver extends BaseResolver {
+  /** Folder that local files have to be in, if limited */
+  dir?: string;
+
+  constructor(config: RedoclyConfig["resolve"], dir?: string) {
+    super({ ...config, http: { ...config.http, customFetch: createFetch(config.http.customFetch ?? fetch) } });
+    this.dir = dir;
+  }
+
+  override async loadExternalRef(absoluteRef: string): Promise<Source> {
+    if (this.dir && !/^(https?|data):/.test(absoluteRef)) {
+      const file = absoluteRef.startsWith("file:") ? fileURLToPath(absoluteRef) : absoluteRef;
+      const relative = path.relative(this.dir, file);
+      if (path.isAbsolute(relative) || /^\.\.([\\/]|$)/.test(relative)) {
+        throw new ResolveError(new Error(`access to the local file ${absoluteRef} isn’t allowed`));
+      }
+    }
+    return super.loadExternalRef(absoluteRef);
+  }
+
   /** Normalize URLs, because `resolve.http.headers` patterns are matched against the text of the URL */
   override resolveExternalRef(base: string | null, ref: string): string {
     const absoluteRef = super.resolveExternalRef(base, ref);
     return /^https?:/.test(absoluteRef) && URL.canParse(absoluteRef) ? new URL(absoluteRef).href : absoluteRef;
   }
+}
+
+/** Don’t send `resolve.http.headers` along when redirected to another origin */
+function createFetch(customFetch: Function) {
+  return async (url: string, init: RequestInit): Promise<Response> => {
+    for (let redirects = 0; redirects <= 20; redirects++) {
+      if (Object.keys(init.headers ?? {}).length === 0) {
+        return customFetch(url, init);
+      }
+      const response: Response = await customFetch(url, { ...init, redirect: "manual" });
+      const location = response.status >= 300 && response.status < 400 && response.headers.get("Location");
+      if (!location) {
+        return response;
+      }
+      const nextURL = new URL(location, url);
+      if (nextURL.origin !== new URL(url).origin) {
+        init = { ...init, headers: {} };
+      }
+      url = nextURL.href;
+    }
+    throw new Error("too many redirects");
+  };
 }
 
 export async function parseSchema(schema: unknown, { absoluteRef, resolver }: ParseSchemaOptions): Promise<Document> {
@@ -115,6 +157,10 @@ export async function validateAndBundle(
     absoluteRef,
     resolver,
   });
+  // only a URL is loaded by the resolver. Other schemas have no location, so limit the files they can reference
+  if (resolver.getFiles().size === 0) {
+    resolver.dir = path.dirname(document.source.absoluteRef);
+  }
   debug("Parsed schema", "redoc", performance.now() - redocParseT);
 
   // 1. check for OpenAPI 3 or greater
@@ -151,7 +197,7 @@ export async function validateAndBundle(
     config: options.redoc,
     dereference: false,
     doc: document,
-    externalRefResolver: new RefResolver(options.redoc.resolve),
+    externalRefResolver: new RefResolver(options.redoc.resolve, resolver.dir),
   });
   _processProblems(bundled.problems, options);
   debug("Bundled schema", "bundle", performance.now() - redocBundleT);
