@@ -912,6 +912,19 @@ export type ItemDTO = components['schemas']['ItemDTO'];
       ci?.timeout,
     );
   }
+
+  test("options > rootTypes: component names are escaped", () => {
+    const result = astToString(
+      transformComponentsObject(
+        { schemas: { "it's; \\ a\nname": { type: "string" }, Größe: { type: "string" } } },
+        { ...DEFAULT_OPTIONS, rootTypes: true, rootTypesKeepCasing: true },
+      ),
+    );
+    expect(result).toContain(
+      "export type Schemait_s____a_name = components['schemas']['it\\u0027s; \\u005c a\\u000aname'];\n",
+    );
+    expect(result).toContain("export type SchemaGröße = components['schemas']['Größe'];\n");
+  });
 });
 
 describe("isEnumSchema", () => {
