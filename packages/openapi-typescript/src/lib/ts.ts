@@ -412,10 +412,10 @@ export function tsArrayLiteralExpression(
 function sanitizeMemberName(name: string) {
   let sanitizedName = name.replace(JS_ENUM_INVALID_CHARS_RE, (c) => {
     const last = c[c.length - 1];
-    return JS_PROPERTY_INDEX_INVALID_CHARS_RE.test(last) ? "" : last.toUpperCase();
+    return /[A-Za-z_$0-9]/.test(last) ? last.toUpperCase() : "";
   });
-  if (Number(name[0]) >= 0) {
-    sanitizedName = `Value${name}`;
+  if (!JS_PROPERTY_INDEX_RE.test(sanitizedName)) {
+    sanitizedName = `Value${sanitizedName}`; // empty, or starts with a number
   }
   return sanitizedName;
 }
@@ -436,7 +436,7 @@ export function tsEnumMember(
     const invalidCharMatch = name.match(JS_PROPERTY_INDEX_INVALID_CHARS_RE);
     if (invalidCharMatch) {
       if (invalidCharMatch[0] === name) {
-        name = `"${name}"`;
+        name = JSON.stringify(name);
       } else {
         name = name.replace(JS_PROPERTY_INDEX_INVALID_CHARS_RE, (s) => {
           return s in SPECIAL_CHARACTER_MAP ? SPECIAL_CHARACTER_MAP[s] : "_";
@@ -460,7 +460,8 @@ export function tsEnumMember(
     member = ts.factory.createEnumMember(name, ts.factory.createStringLiteral(value));
   }
 
-  const trimmedDescription = metadata.description?.trim();
+  // a line break would end the comment
+  const trimmedDescription = metadata.description?.trim().replace(/[\r\n\u2028\u2029]+/g, " ");
   if (trimmedDescription === undefined || trimmedDescription === null || trimmedDescription === "") {
     return member;
   }

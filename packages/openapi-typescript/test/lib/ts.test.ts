@@ -332,6 +332,32 @@ describe("tsEnum", () => {
     Etc_GMT_1 = "Etc/GMT-1"
 }`);
   });
+
+  test.each(["\n", "\r", "\r\n", "\u2028", "\u2029"])(
+    "x-enum-descriptions stay in the comment (line break %j)",
+    (lineBreak) => {
+      expect(astToString(tsEnum("Status", ["a"], [{ description: `First${lineBreak}second();` }])).trim())
+        .toBe(`enum Status {
+    // First second();
+    a = "a"
+}`);
+    },
+  );
+
+  test("member names without valid characters are escaped", () => {
+    expect(astToString(tsEnum("Status", ['"};{//', "\\", "…"])).trim()).toBe(`enum Status {
+    "\\"};{//" = "\\"};{//",
+    "\\\\" = "\\\\",
+    "…" = "\\u2026"
+}`);
+  });
+
+  test("names never keep invalid characters", () => {
+    // the 2nd call used to depend on the state left behind by the 1st one
+    expect(astToString(tsEnum("/Foo`", ["a"]))).toContain("enum Foo {");
+    expect(astToString(tsEnum("/`", ["a"]))).toContain("enum Value {");
+    expect(astToString(tsEnum("1foo`bar", ["a"]))).toContain("enum Value1fooBar {");
+  });
 });
 
 describe("tsArrayLiteralExpression", () => {
