@@ -171,7 +171,7 @@ function wrapWithExtract(type: ts.TypeNode, propertyName: string): ts.TypeNode {
     ts.factory.createTypeLiteralNode([
       ts.factory.createPropertySignature(
         /* modifiers     */ undefined,
-        /* name          */ ts.factory.createIdentifier(propertyName),
+        /* name          */ tsPropertyIndex(propertyName),
         /* questionToken */ undefined,
         /* type          */ ts.factory.createKeywordTypeNode(ts.SyntaxKind.UnknownKeyword),
       ),
@@ -208,7 +208,8 @@ export interface OapiRefOptions {
  **/
 export function oapiRef(path: string, resolved?: OapiRefResolved, options: OapiRefOptions = {}): ts.TypeNode {
   const pointer = parseRefPointer(path);
-  if (pointer.length === 0) {
+  // the first segment is printed as is, so only allow names (including extensions, like "x-name")
+  if (pointer.length === 0 || !/^[\p{ID_Continue}$.-]+$/u.test(pointer[0])) {
     throw new Error(`Error parsing $ref: ${path}. Is this a valid $ref?`);
   }
 

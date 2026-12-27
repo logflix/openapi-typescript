@@ -183,6 +183,18 @@ describe("oapiRef", () => {
       ).trim(),
     ).toBe('paths["/endpoint"]["get"]["parameters"]["query"]["boop"]');
   });
+
+  test("first segment must be a name", () => {
+    expect(() => oapiRef("#/never;}%20second();%20interface%20x%20{/a/b")).toThrow("Error parsing $ref");
+    expect(() => oapiRef("#/never>;second();/a/b", undefined, { deep: true })).toThrow("Error parsing $ref");
+  });
+
+  test("extracted property names are quoted", () => {
+    expect(astToString(oapiRef("#/components/schemas/Foo/a:b}>;", undefined, { extractProperties: ["a:b}>;"] })).trim())
+      .toBe(`Extract<components["schemas"]["Foo"], {
+    "a:b}>;": unknown;
+}>["a:b}>;"]`);
+  });
 });
 
 describe("tsEnum", () => {
