@@ -10,7 +10,7 @@ Node.js API 对于处理动态创建的模式或在较大应用程序上下文�
 ## 安装
 
 ```bash
-npm i --save-dev @logflix/openapi-typescript typescript@6
+npm i --save-dev @logflix/openapi-typescript
 ```
 
 ::: tip 推荐
@@ -110,8 +110,7 @@ properties:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const DATE = ts.factory.createIdentifier("Date"); // `Date`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
@@ -160,8 +159,7 @@ Body_file_upload:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const BLOB = ts.factory.createIdentifier("Blob"); // `Blob`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
@@ -211,8 +209,7 @@ Body_file_upload:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const BLOB = ts.factory.createIdentifier("Blob"); // `Blob`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`

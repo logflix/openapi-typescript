@@ -10,8 +10,10 @@ The Node API may be useful if dealing with dynamically-created schemas, or youâ€
 ## Setup
 
 ```bash
-npm i --save-dev @logflix/openapi-typescript typescript@6
+npm i --save-dev @logflix/openapi-typescript
 ```
+
+To create or change AST nodes, import `ts` from `@logflix/openapi-typescript` instead of `typescript`. Nodes from another TypeScript version may not work, because the numbers that identify them differ between versions.
 
 ::: tip Recommended
 
@@ -113,8 +115,7 @@ By default, openapiTS will generate `updated_at?: string;` because itâ€™s not su
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const DATE = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Date")); // `Date`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
@@ -163,8 +164,7 @@ Use the same pattern to transform the types:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const BLOB = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Blob")); // `Blob`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
@@ -214,8 +214,7 @@ Here we return an object with a schema property, which is the same as the above 
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const BLOB = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Blob")); // `Blob`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
@@ -289,8 +288,7 @@ components:
 
 ```ts [src/my-project.ts]
 import fs from "node:fs";
-import openapiTS, { astToString } from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { astToString, ts } from "@logflix/openapi-typescript";
 
 const ast = await openapiTS(mySchema, {
   transformProperty(property, schemaObject, options) {

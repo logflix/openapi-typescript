@@ -10,7 +10,7 @@ Node APIは、動的に生成されたスキーマを扱う場合や、より大
 ## セットアップ
 
 ```bash
-npm i --save-dev @logflix/openapi-typescript typescript@6
+npm i --save-dev @logflix/openapi-typescript
 ```
 
 ::: tip 推奨
@@ -106,8 +106,7 @@ properties:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const DATE = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Date")); // `Date`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
@@ -156,8 +155,7 @@ Body_file_upload:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const BLOB = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Blob")); // `Blob`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`
@@ -207,8 +205,7 @@ Body_file_upload:
 ::: code-group
 
 ```ts [src/my-project.ts]
-import openapiTS from "@logflix/openapi-typescript";
-import ts from "typescript";
+import openapiTS, { ts } from "@logflix/openapi-typescript";
 
 const BLOB = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("Blob")); // `Blob`
 const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull()); // `null`

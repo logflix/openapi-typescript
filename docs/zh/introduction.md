@@ -33,7 +33,7 @@ _注意：OpenAPI 2.x 在版本 `5.x` 及更早版本中受支持_
 此库需要 [Node.js](https://nodejs.org) 26 或更高版本。请在项目中运行以下命令：
 
 ```bash
-npm i -D @logflix/openapi-typescript typescript@6
+npm i -D @logflix/openapi-typescript typescript
 ```
 
 ::: tip 强烈推荐

@@ -33,10 +33,10 @@ _Note: OpenAPI 2.x is supported with versions `5.x` and previous_
 This library requires [Node.js](https://nodejs.org) 26 or later. Run the following in your project:
 
 ```bash
-npm i -D @logflix/openapi-typescript typescript@6
+npm i -D @logflix/openapi-typescript typescript
 ```
 
-The generator supports TypeScript 5 and 6. Its runtime uses the TypeScript compiler API provided by your installed `typescript` package.
+Your project can use any version of TypeScript, including 7. The generator installs its own copy of TypeScript 6, because it needs a compiler API that TypeScript 7 doesn’t have.
 
 And in your `tsconfig.json`, to load the types properly:
 
