@@ -200,6 +200,30 @@ describe("CLI", () => {
     }
   });
 
+  test("keeps compiled code out of the shared temp folder", async () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "openapi-ts-home-"));
+    const temp = path.join(home, "temp");
+    fs.mkdirSync(temp);
+    try {
+      await runCLI(["./examples/simple-example.yaml"], {
+        env: {
+          HOME: home,
+          USERPROFILE: home,
+          TMPDIR: temp,
+          TEMP: temp,
+          TMP: temp,
+          XDG_CACHE_HOME: undefined,
+          NODE_COMPILE_CACHE: undefined,
+          NODE_DISABLE_COMPILE_CACHE: undefined,
+        },
+      });
+      expect(fs.readdirSync(temp)).toHaveLength(0);
+      expect(fs.readdirSync(path.join(home, ".cache", "openapi-typescript"))).not.toHaveLength(0);
+    } finally {
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  });
+
   test("color output follows FORCE_COLOR and NO_COLOR", async () => {
     const run = (env: NodeJS.ProcessEnv) =>
       runCLI(["-o", "-"], { env: { FORCE_COLOR: undefined, NO_COLOR: undefined, ...env } }).catch((err) => err.stderr);

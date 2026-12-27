@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import { enableCompileCache } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
@@ -112,7 +113,8 @@ if ("version" in flags) {
 
 // TypeScript and Redocly are slow to load, so only load them once there is something to generate, and let
 // Node.js reuse their compiled code in later runs. This must be enabled before they are imported.
-enableCompileCache();
+// The default folder is shared between users (in the system temp folder), so another user could write to it.
+enableCompileCache(path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "openapi-typescript"));
 const { createConfig, loadConfig } = await import("@redocly/openapi-core");
 const { default: openapiTS, astToString, COMMENT_HEADER, formatTime, warn } = await import("../dist/index.mjs");
 
