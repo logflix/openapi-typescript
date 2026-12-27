@@ -8,3 +8,7 @@ catalog:
 allowBuilds:
   esbuild: false
   msw: false
+
+permissions:
+  tsdown:
+    skills: true
