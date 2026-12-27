@@ -26,7 +26,7 @@ export type Readable<T> = T extends $Write<any> ? never : T extends $Read<infer 
 export type Writable<T> = T extends $Read<any> ? never : T extends $Write<infer U> ? Writable<U> : T extends (infer E)[] ? Writable<E>[] : T extends object ? { [K in keyof T as NonNullable<T[K]> extends $Read<any> ? never : K]: Writable<T[K]> } & { [K in keyof T as NonNullable<T[K]> extends $Read<any> ? K : never]?: never } : T;
 `;
 
-export default function transformSchema(schema: OpenAPI3, ctx: GlobalContext) {
+export default function transformSchema(schema: OpenAPI3, ctx: GlobalContext): ts.Node[] {
   const type: ts.Node[] = [];
 
   // Add inline helper types for readOnly/writeOnly markers

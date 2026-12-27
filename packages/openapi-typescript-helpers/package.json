@@ -27,10 +27,7 @@
     "url": "https://github.com/logflix/openapi-typescript/issues"
   },
   "scripts": {
-    "build": "unbuild",
-    "typecheck": "tsc --noEmit"
-  },
-  "devDependencies": {
-    "typescript": "catalog:"
+    "build": "tsdown",
+    "typecheck": "tsrs --noEmit"
   }
 }

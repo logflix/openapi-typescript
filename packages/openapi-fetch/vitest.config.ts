@@ -6,6 +6,7 @@ export default defineConfig({
     globals: true,
     typecheck: {
       enabled: true,
+      checker: "tsrs",
       tsconfig: "./tsconfig.json",
     },
     restoreMocks: true,

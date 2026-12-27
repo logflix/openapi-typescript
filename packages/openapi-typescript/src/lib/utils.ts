@@ -59,7 +59,7 @@ export function createRef(parts: (number | string | undefined | null)[]): string
 }
 
 /** Print debug message (cribbed from the `debug` package, but without all the bells & whistles */
-export function debug(msg: string, group?: string, time?: number) {
+export function debug(msg: string, group?: string, time?: number): void {
   if (
     process.env.DEBUG &&
     (!group ||
@@ -79,13 +79,13 @@ export function debug(msg: string, group?: string, time?: number) {
 }
 
 /** Print error message */
-export function error(msg: string) {
+export function error(msg: string): void {
   // oxlint-disable-next-line no-console -- CLI output
   console.error(styleText("red", ` ✘  ${msg}`, { stream: process.stderr }));
 }
 
 /** Format a performance log in a friendly format */
-export function formatTime(t: number) {
+export function formatTime(t: number): string {
   if (typeof t === "number") {
     if (t < 1000) {
       return `${Math.round(10 * t) / 10}ms`;
@@ -105,7 +105,7 @@ export function getEntries<T>(
     alphabetize?: boolean;
     excludeDeprecated?: boolean;
   },
-) {
+): [string, T][] {
   let entries = Object.entries(obj);
   if (options?.alphabetize) {
     entries.sort(([a], [b]) => a.localeCompare(b, "en-us", { numeric: true }));
@@ -221,7 +221,10 @@ function patchDiscriminatorEnum(
 type InternalDiscriminatorMapping = Record<string, { inferred?: string; defined?: string[] }>;
 
 /** Return a key–value map of discriminator objects found in a schema */
-export function scanDiscriminators(schema: OpenAPI3, options: OpenAPITSOptions) {
+export function scanDiscriminators(
+  schema: OpenAPI3,
+  options: OpenAPITSOptions,
+): { objects: Record<string, DiscriminatorObject>; refsHandled: string[] } {
   // all discriminator objects found in the schema
   const objects: Record<string, DiscriminatorObject> = {};
 
@@ -380,7 +383,7 @@ export function walk(
 }
 
 /** Print warning message */
-export function warn(msg: string, silent = false) {
+export function warn(msg: string, silent = false): void {
   if (!silent) {
     // oxlint-disable-next-line no-console -- CLI output
     console.warn(styleText("yellow", ` ⚠  ${msg}`, { stream: process.stderr }));
