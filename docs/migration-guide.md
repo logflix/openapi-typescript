@@ -7,9 +7,21 @@ description: Migrating between openapi-typescript versions
 
 ## Node.js 26 and ESM
 
-The CLI and Node.js API require Node.js 26 or later. On older Node.js versions, stay on 7.x. The package is also ESM-only now. `require("@logflix/openapi-typescript")` still works, because Node.js can load ES modules with `require()`. Use the `default` property to get the main function.
+The openapi-typescript CLI and Node.js API require Node.js 26 or later. On older Node.js versions, stay on 7.x.
 
-If you import it from a CommonJS TypeScript project, set `module` to `nodenext` or `node20`. The `node16` and `node18` settings report an error. Deep imports of `dist/*.cjs` files no longer work; use the `.mjs` files instead.
+All packages, including openapi-fetch, are now ESM-only. `require()` still works, because Node.js can load ES modules with it (since 20.19 and 22.12, for projects that only use openapi-fetch). Use the `default` property to get the main function.
+
+If you import a package from a CommonJS TypeScript project, set `module` to `nodenext` or `node20`. The `node16` and `node18` settings report an error. Deep imports of `dist/*.cjs` files no longer work; use the `.mjs` files instead.
+
+Jest doesn’t load ES modules from `node_modules` by default, and fails with “Must use import to load ES Module”. Either run it with `NODE_OPTIONS=--experimental-vm-modules`, or let Babel transform the packages:
+
+```js
+// jest.config.js
+module.exports = {
+  transform: { "\\.m?js$": "babel-jest" },
+  transformIgnorePatterns: ["/node_modules/(?!(\\.pnpm|@logflix)/)"],
+};
+```
 
 ## Redocly Core 2
 

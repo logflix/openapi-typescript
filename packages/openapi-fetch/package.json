@@ -10,11 +10,7 @@
   "type": "module",
   "main": "./dist/index.mjs",
   "exports": {
-    ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs",
-      "default": "./dist/index.mjs"
-    },
+    ".": "./dist/index.mjs",
     "./*": "./*"
   },
   "homepage": "https://github.com/logflix/openapi-typescript",
@@ -47,7 +43,7 @@
     "pretest": "pnpm run generate-types",
     "test": "pnpm run test:js && pnpm run test:exports",
     "test:js": "vitest run",
-    "test:exports": "pnpm run build && attw --pack .",
+    "test:exports": "pnpm run build && attw --pack . --profile esm-only",
     "test-e2e": "playwright test",
     "bench:js": "vitest bench",
     "e2e-vite-build": "vite build test/e2e/app",
