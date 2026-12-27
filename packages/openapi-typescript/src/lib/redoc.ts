@@ -173,7 +173,7 @@ export async function validateAndBundle(
   }
   const openapiVersion = Number.parseFloat(openapi);
   if (Number.isNaN(openapiVersion) || openapiVersion < 3 || openapiVersion >= 4) {
-    throw new Error(`Unsupported OpenAPI version: ${openapi}`);
+    throw new Error(escapeControlChars(`Unsupported OpenAPI version: ${openapi}`));
   }
 
   // Redocly 2 requires a patch version. Keep accepting the shorthand supported by the generator.

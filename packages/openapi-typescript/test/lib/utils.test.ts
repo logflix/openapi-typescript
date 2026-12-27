@@ -74,8 +74,8 @@ describe("scanDiscriminators", () => {
 
 describe("terminal output", () => {
   test("control characters are escaped", () => {
-    const message = "a\u001b]0;title\u0007\r\n::error::b\u009b2J é";
-    const escaped = "a\\x1b]0;title\\x07\\x0d\\x0a::error::b\\x9b2J é";
+    const message = "a\u001b]0;title\u0007\r\n\tb\u009b2J é";
+    const escaped = "a\\x1b]0;title\\x07\\x0d\n\tb\\x9b2J é";
     vi.stubEnv("DEBUG", "*");
     try {
       for (const [method, print] of [

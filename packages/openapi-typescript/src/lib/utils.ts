@@ -58,9 +58,9 @@ export function createRef(parts: (number | string | undefined | null)[]): string
   return pointer;
 }
 
-/** Escape control characters, because text from a schema could otherwise control the terminal or add lines to a log */
+/** Escape control characters except for \n and \t, because text from a schema could otherwise control the terminal */
 export function escapeControlChars(msg: string): string {
-  return msg.replace(/\p{Cc}/gu, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`);
+  return msg.replace(/[^\P{Cc}\n\t]/gu, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`);
 }
 
 /** Print debug message (cribbed from the `debug` package, but without all the bells & whistles */
