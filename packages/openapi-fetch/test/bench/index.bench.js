@@ -51,7 +51,7 @@ test("setup", async ({ bench }) => {
     }),
 
     bench("feature-fetch", async () => {
-      createApiFetchClient({ prefixUrl: baseUrl });
+      createApiFetchClient({ baseUrl });
     }),
   );
   // superagent: N/A
@@ -69,7 +69,7 @@ test("get (only URL)", async ({ bench }) => {
     baseURL: baseUrl,
     proxy: false,
   });
-  const featureFetch = createApiFetchClient({ prefixUrl: baseUrl });
+  const featureFetch = createApiFetchClient({ baseUrl });
 
   await bench.compare(
     bench("openapi-fetch", async () => {
@@ -118,7 +118,7 @@ test("get (headers)", async ({ bench }) => {
     proxy: false,
   });
   const featureFetch = createApiFetchClient({
-    prefixUrl: baseUrl,
+    baseUrl,
     headers: { "x-base-header": "123" },
   });
 

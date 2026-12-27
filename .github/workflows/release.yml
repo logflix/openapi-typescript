@@ -21,10 +21,9 @@ jobs:
         with:
           run_install: true
       - name: Open or update the release PR
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          version: pnpm run version
-          commit: "[ci] release"
-          title: "[ci] release"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          version-script: pnpm run version
+          commit-message: "[ci] release"
+          pr-title: "[ci] release"
+          github-token: ${{ secrets.GITHUB_TOKEN }}

@@ -60,11 +60,11 @@
   "devDependencies": {
     "@logflix/openapi-typescript": "workspace:^",
     "axios": "1.23.0",
-    "feature-fetch": "0.0.55",
+    "feature-fetch": "0.1.2",
     "openapi-typescript-fetch": "2.2.1",
     "superagent": "10.4.2",
     "typescript": "catalog:",
-    "undici": "7.30.5",
+    "undici": "8.14.1",
     "vite": "catalog:"
   }
 }
