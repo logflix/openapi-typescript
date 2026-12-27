@@ -185,6 +185,21 @@ describe("CLI", () => {
     });
   });
 
+  test("reuses compiled code between runs", async () => {
+    const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "openapi-ts-cache-"));
+    try {
+      const run = () =>
+        runCLI(["./examples/simple-example.yaml"], {
+          env: { NODE_COMPILE_CACHE: cacheDir, NODE_DISABLE_COMPILE_CACHE: undefined },
+        });
+      const first = await run();
+      expect(fs.readdirSync(cacheDir)).not.toHaveLength(0);
+      expect((await run()).stdout).toBe(first.stdout);
+    } finally {
+      fs.rmSync(cacheDir, { recursive: true, force: true });
+    }
+  });
+
   test("color output follows FORCE_COLOR and NO_COLOR", async () => {
     const run = (env: NodeJS.ProcessEnv) =>
       runCLI(["-o", "-"], { env: { FORCE_COLOR: undefined, NO_COLOR: undefined, ...env } }).catch((err) => err.stderr);
