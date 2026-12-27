@@ -1162,4 +1162,22 @@ export type operations = Record<string, never>;`,
     const after = JSON.stringify(schema);
     expect(before).toBe(after);
   });
+
+  test("options > dedupeEnums: enums with other values or from other schemas aren’t reused", async () => {
+    const generate = async (schemas: any) =>
+      astToString(
+        await openapiTS(
+          { openapi: "3.1", info: { title: "Test", version: "1.0" }, components: { schemas } },
+          { enum: true, dedupeEnums: true },
+        ),
+      );
+    const role = { type: "string", enum: ["admin"], "x-enum-varnames": ["user"] };
+
+    const sameSchema = await generate({ First: role, Second: { type: "string", enum: ["user"] } });
+    expect(sameSchema).toContain('export enum First {\n    user = "admin"\n}');
+    expect(sameSchema).toContain('export enum Second {\n    user = "user"\n}');
+
+    // same enum, but in another schema
+    expect(await generate({ Third: role })).toContain('export enum Third {\n    user = "admin"\n}');
+  });
 });

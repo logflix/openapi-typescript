@@ -331,13 +331,9 @@ export function tsEnum(
   enumName = `${enumName[0].toUpperCase()}${enumName.substring(1)}`;
   let key = "";
   if (options?.shouldCache) {
-    key = `${members
-      .slice(0)
-      .sort()
-      .map((v, i) => {
-        return `${metadata?.[i]?.name ?? String(v)}:${metadata?.[i]?.description || ""}`;
-      })
-      .join(",")}`;
+    key = JSON.stringify(
+      members.map((v, i) => [metadata?.[i]?.name ?? String(v), v, metadata?.[i]?.description || ""]).sort(),
+    );
     if (enumCache.has(key)) {
       return enumCache.get(key) as ts.EnumDeclaration;
     }

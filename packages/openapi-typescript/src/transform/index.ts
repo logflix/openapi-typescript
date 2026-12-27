@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import ts, { type InterfaceDeclaration, type TypeLiteralNode } from "typescript";
-import { NEVER, STRING, stringToAST, tsModifiers, tsRecord } from "../lib/ts.js";
+import { enumCache, NEVER, STRING, stringToAST, tsModifiers, tsRecord } from "../lib/ts.js";
 import { createRef, debug } from "../lib/utils.js";
 import type { GlobalContext, OpenAPI3 } from "../types.js";
 import transformComponentsObject from "./components-object.js";
@@ -28,6 +28,7 @@ export type Writable<T> = T extends $Read<any> ? never : T extends $Write<infer 
 
 export default function transformSchema(schema: OpenAPI3, ctx: GlobalContext): ts.Node[] {
   const type: ts.Node[] = [];
+  enumCache.clear(); // only reuse enums within the same schema
 
   // Add inline helper types for readOnly/writeOnly markers
   if (ctx.readWriteMarkers) {
