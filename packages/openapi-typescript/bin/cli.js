@@ -273,7 +273,10 @@ async function main() {
   if (flags.redocly && !redocConfigPath) {
     errorAndExit(`Redocly config not found at: ${flags.redocly}`);
   }
-  const redocly = redocConfigPath ? await loadConfig({ configPath: redocConfigPath }) : await createConfig();
+  const redocly = redocConfigPath
+    ? await loadConfig({ configPath: redocConfigPath })
+    : // Redocly runs `@theme/plugin.js` from the config’s folder, so don’t let that default to the working directory
+      await createConfig(undefined, { configPath: import.meta.filename });
 
   // handle Redoc APIs
   const apis = Object.entries(redocly.resolvedConfig.apis ?? {});
