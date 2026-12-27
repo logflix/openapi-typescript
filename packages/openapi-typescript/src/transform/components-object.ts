@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
-import * as changeCase from "change-case";
 import ts from "typescript";
+import { pascalCase } from "../lib/pascal-case.js";
 import { addJSDocComment, NEVER, QUESTION_TOKEN, tsModifiers, tsPropertyIndex } from "../lib/ts.js";
 import { createRef, debug, getEntries } from "../lib/utils.js";
 import type { ComponentsObject, GlobalContext, SchemaObject, TransformNodeOptions } from "../types.js";
@@ -100,8 +100,8 @@ export default function transformComponentsObject(componentsObject: ComponentsOb
           const shouldSkipEnumSchema = ctx.enum && key === "schemas" && isEnumSchema(item);
 
           if (!shouldSkipEnumSchema) {
-            const componentKey = changeCase.pascalCase(singularizeComponentKey(key));
-            const componentName = ctx.rootTypesKeepCasing && key === "schemas" ? name : changeCase.pascalCase(name);
+            const componentKey = pascalCase(singularizeComponentKey(key));
+            const componentName = ctx.rootTypesKeepCasing && key === "schemas" ? name : pascalCase(name);
             let aliasName = `${componentKey}${componentName}`;
 
             // Add counter suffix (e.g. "_2") if conflict in name
