@@ -13,11 +13,7 @@
   "type": "module",
   "main": "./dist/index.mjs",
   "exports": {
-    ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs",
-      "default": "./dist/index.mjs"
-    },
+    ".": "./dist/index.mjs",
     "./*.js": "./*.mjs",
     "./*": "./*"
   },
@@ -49,13 +45,13 @@
     "prepack": "pnpm run build",
     "test": "pnpm run test:js && pnpm run test:examples && pnpm run test:exports",
     "test:js": "vitest run",
-    "test:exports": "pnpm run build && attw --pack .",
+    "test:exports": "pnpm run build && attw --pack . --profile esm-only",
     "test:examples": "tsrs -p tsconfig.examples.json --noEmit",
     "update:examples": "pnpm run build && pnpm run download:schemas && node ./scripts/update-examples.ts",
     "version": "pnpm run build"
   },
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=26.0.0"
   },
   "peerDependencies": {
     "typescript": "^5.0.0 || ^6.0.0"

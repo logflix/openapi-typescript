@@ -1,10 +1,10 @@
-// important: MUST use require()!
+// important: MUST use require()! The package is ESM-only, but CommonJS callers can still load it.
 const { fileURLToPath } = require("node:url");
-const { astToString, default: openapiTS } = require("../dist/index.cjs");
+const { astToString, default: openapiTS } = require("../dist/index.mjs");
 
 const TIMEOUT = 10_000;
 
-describe("CJS bundle", () => {
+describe("require() from CommonJS", () => {
   test(
     "basic",
     async () => {
