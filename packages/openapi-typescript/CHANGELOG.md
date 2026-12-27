@@ -1,5 +1,73 @@
 # openapi-typescript
 
+## 8.0.0
+
+### Major Changes
+
+- [#20](https://github.com/logflix/openapi-typescript/pull/20) [`30c0676`](https://github.com/logflix/openapi-typescript/commit/30c0676476824249bcf2e4393f2b2027a44e894e) Thanks [@ranisalt](https://github.com/ranisalt)! - Support projects that use TypeScript 7. TypeScript 6 is now a regular dependency of the generator instead of a peer dependency, so your project can use any version.
+  
+  **Breaking:** if you create or change AST nodes, such as in `transform`, `postTransform`, or `transformProperty`, import `ts` from `@logflix/openapi-typescript` instead of `typescript`. Nodes from another TypeScript version may not work.
+
+- [#10](https://github.com/logflix/openapi-typescript/pull/10) [`f411dd0`](https://github.com/logflix/openapi-typescript/commit/f411dd0ac95cc31f2fbda4590dd135e95a90542b) Thanks [@ranisalt](https://github.com/ranisalt)! - **Breaking:** schemas passed as a string, object, `Buffer`, or stream (including stdin) can only reference local files in the parent folder of `cwd` or below. Also, `resolve.http.headers` are no longer sent along when a `$ref` redirects to another origin.
+
+- [#1](https://github.com/logflix/openapi-typescript/pull/1) [`7fe9d89`](https://github.com/logflix/openapi-typescript/commit/7fe9d8988c6b6c40936ea3e511955ce0da072438) Thanks [@ranisalt](https://github.com/ranisalt)! - Replace `ansi-colors`, `change-case`, `supports-color`, `parse-json`, `scule`, and `yargs-parser` with Node.js built-ins and small internal helpers.
+  
+  - The `c` color helper is no longer exported. Use `styleText` from `node:util` instead.
+  - Colors follow `NO_COLOR`, `NODE_DISABLE_COLORS`, and `FORCE_COLOR`. The undocumented `--color` and `--no-color` flags no longer have an effect.
+  - `--output` and `--redocly` now fail when followed by another flag instead of a value.
+  - Invalid JSON input reports the native `JSON.parse()` error, without a code frame.
+  - Fix the input file being ignored when it directly follows `--root-types-no-schema-prefix`.
+
+- [#2](https://github.com/logflix/openapi-typescript/pull/2) [`dd6f725`](https://github.com/logflix/openapi-typescript/commit/dd6f7257a126964c804a8a7bd0c83c396c7c9bdf) Thanks [@ranisalt](https://github.com/ranisalt)! - Require Node.js 26 or newer, and publish ES modules only. On older Node.js versions, stay on 7.x.
+  
+  - `require("@logflix/openapi-typescript")` still works, because Node.js can load ES modules with `require()`. Use the `default` property to get the main function.
+  - CommonJS TypeScript projects need `module` set to `nodenext` or `node20`. The `node16` and `node18` settings report an error.
+  - The `dist/*.cjs`, `dist/*.d.cts` and `dist/index.d.ts` files are no longer published.
+
+- [`8785dce`](https://github.com/logflix/openapi-typescript/commit/8785dce477c11d492b2489721f8e687ab4f3c84b) Thanks [@ranisalt](https://github.com/ranisalt)! - **Breaking:** the content of stdin, a stream, or a `Buffer` is only parsed as YAML or JSON. If it is a URL, it is no longer loaded. Pass the URL as the CLI argument, a `URL`, or a string instead.
+
+- [#19](https://github.com/logflix/openapi-typescript/pull/19) [`86a28d0`](https://github.com/logflix/openapi-typescript/commit/86a28d047a2b67d313096215abb609277c429eb4) Thanks [@ranisalt](https://github.com/ranisalt)! - **Breaking:** `@theme/plugin.js` (or `.mjs`, `.cjs`) in the working directory is no longer run when there is no Redocly config. To keep using it, add a `redocly.yaml` next to it, or pass the `redocly` option in the Node.js API.
+
+- [`36407db`](https://github.com/logflix/openapi-typescript/commit/36407dbc7b8f7567e61c4994580ab592b34391a3) Thanks [@ranisalt](https://github.com/ranisalt)! - Upgrade Redocly Core to 2.98.0.
+  
+  Callers passing `OpenAPITSOptions.redocly` must create or load their config with `@redocly/openapi-core` 2.98.0 or a newer 2.x version. For `createConfig`, put `extends` in the first argument alongside the other config settings. Review the [Redocly v2 migration guide](https://redocly.com/docs/cli/guides/migrate-to-v2) for changes to config, plugins, rules, and YAML parsing. The CLI continues to discover legacy Redocly config filenames.
+  
+  Generated component keys can change when external references collide. Redocly v2 adds numeric suffixes such as `-2` to resolve these collisions.
+
+### Minor Changes
+
+- [#2](https://github.com/logflix/openapi-typescript/pull/2) [`17db023`](https://github.com/logflix/openapi-typescript/commit/17db023880b777621a946fe57e3fc5134db5a990) Thanks [@ranisalt](https://github.com/ranisalt)! - Speed up the CLI. It now keeps compiled code in `~/.cache/openapi-typescript` (or `$XDG_CACHE_HOME/openapi-typescript`) between runs, using the [Node.js compile cache](https://nodejs.org/api/module.html#module-compile-cache). Set `NODE_COMPILE_CACHE` to use another folder, or `NODE_DISABLE_COMPILE_CACHE=1` to turn this off. `--help`, `--version`, and invalid flags respond without loading the generator.
+
+- [#2646](https://github.com/openapi-ts/openapi-typescript/pull/2646) [`323e9a5`](https://github.com/logflix/openapi-typescript/commit/323e9a567c7ff3ddad7bc7a1bfa39b859e94b296) Thanks [@drwpow](https://github.com/drwpow)! - Add ability to set flags in redocly.yaml
+
+### Patch Changes
+
+- [#20](https://github.com/logflix/openapi-typescript/pull/20) [`30c0676`](https://github.com/logflix/openapi-typescript/commit/30c0676476824249bcf2e4393f2b2027a44e894e) Thanks [@ranisalt](https://github.com/ranisalt)! - Apply the `required` of an `allOf` member to the properties of the other members. Members that only have `required` no longer add `Record<string, never>` or `unknown` to the type. Properties that were optional by mistake can now be required.
+
+- [#1](https://github.com/logflix/openapi-typescript/pull/1) [`7fa0ce0`](https://github.com/logflix/openapi-typescript/commit/7fa0ce05898a679d239ec52fb315e4c8d44e03ca) Thanks [@ranisalt](https://github.com/ranisalt)! - Include JSDoc comments in the published type declarations, so editors show documentation and deprecation notices.
+
+- [#12](https://github.com/logflix/openapi-typescript/pull/12) [`3531594`](https://github.com/logflix/openapi-typescript/commit/3531594b8a880fcedfe9a0ccbbd9ec1a661c8c5e) Thanks [@ranisalt](https://github.com/ranisalt)! - Prevent a `$ref` of `__proto__` next to a discriminator from adding a property to every object in the process.
+
+- [#13](https://github.com/logflix/openapi-typescript/pull/13) [`91a30b1`](https://github.com/logflix/openapi-typescript/commit/91a30b1578da8a8e80b5369c350450cb497417a0) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix `--dedupe-enums` reusing enums from other schemas generated in the same process, and enums with the same member names but other values.
+
+- [#5](https://github.com/logflix/openapi-typescript/pull/5) [`d1d5182`](https://github.com/logflix/openapi-typescript/commit/d1d518261e420fba33ca8b66ba5a17a4f4bd0053) Thanks [@ranisalt](https://github.com/ranisalt)! - Escape enum names, member names, and `x-enum-descriptions` in generated enums, so a schema can’t add code to the output.
+
+- [#8](https://github.com/logflix/openapi-typescript/pull/8) [`e59f312`](https://github.com/logflix/openapi-typescript/commit/e59f31276bc5e2f3ea04341cdade77bae88b159e) Thanks [@ranisalt](https://github.com/ranisalt)! - Escape paths in `--path-params-as-types` output, so a path that contains a backtick, a backslash, or `${` stays inside the template literal type.
+
+- [#6](https://github.com/logflix/openapi-typescript/pull/6) [`f0eb950`](https://github.com/logflix/openapi-typescript/commit/f0eb950635d983bbf567aa712249da76e7b04bed) Thanks [@ranisalt](https://github.com/ranisalt)! - Quote property names in `--enum-values` output, and throw on a `$ref` whose first segment has characters other than letters, digits, `_`, `$`, `-`, and `.`, so a schema can’t add code to the output.
+
+- [#7](https://github.com/logflix/openapi-typescript/pull/7) [`ea323fb`](https://github.com/logflix/openapi-typescript/commit/ea323fb7c9a8a7b107c76297d0d1d4db14042303) Thanks [@ranisalt](https://github.com/ranisalt)! - Escape component names in `--root-types` aliases, so a schema can’t add code to the output. With `--root-types-keep-casing`, characters that aren’t allowed in a type name are replaced with `_`.
+
+- [#14](https://github.com/logflix/openapi-typescript/pull/14) [`3cdba7e`](https://github.com/logflix/openapi-typescript/commit/3cdba7e914a69dac770ad1e4bfd4a18a340ac0f9) Thanks [@ranisalt](https://github.com/ranisalt)! - Escape control characters in warnings and errors, so text from a schema can’t control the terminal.
+
+- [#2415](https://github.com/openapi-ts/openapi-typescript/pull/2415) [`f55fb72`](https://github.com/logflix/openapi-typescript/commit/f55fb72f93ef4fe009278bcc1f62e5d16e4012e5) Thanks [@remy90](https://github.com/remy90)! - Support `additionalProperties: true` on string enums by generating a loose autocomplete union (`(enum literals) | (string & {})`), preserving editor suggestions while still accepting arbitrary string values.
+
+- [#9](https://github.com/logflix/openapi-typescript/pull/9) [`122acd0`](https://github.com/logflix/openapi-typescript/commit/122acd09924bc1bcc7e916c46e465d917d9354e2) Thanks [@ranisalt](https://github.com/ranisalt)! - Match `resolve.http.headers` patterns against the normalized URL of a `$ref`, so a crafted URL can’t receive headers meant for another host.
+
+- [#20](https://github.com/logflix/openapi-typescript/pull/20) [`30c0676`](https://github.com/logflix/openapi-typescript/commit/30c0676476824249bcf2e4393f2b2027a44e894e) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix `Readable` and `Writable`, which openapi-fetch uses for responses and request bodies, changing types that have no `readOnly` or `writeOnly` properties. Tuples, readonly arrays, branded primitives, properties that can only be `null`, and built-in objects such as `Date` and `Blob` keep their type.
+
+- [#22](https://github.com/logflix/openapi-typescript/pull/22) [`024ec9e`](https://github.com/logflix/openapi-typescript/commit/024ec9e90b9de6d75791a1379ac5b827f5f51f62) Thanks [@ranisalt](https://github.com/ranisalt)! - Leave the changelog and contributing guide out of the npm packages. Both are still available on GitHub.
+
 ## 7.13.0
 
 ### Minor Changes
