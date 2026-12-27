@@ -22,7 +22,7 @@ _Note: OpenAPI 2.x is supported with versions `5.x` and previous_
 
 ## Setup
 
-This library requires [Node.js](https://nodejs.org) 22.13.0 or later. Run the following in your project:
+This library requires [Node.js](https://nodejs.org) 26 or later. Run the following in your project:
 
 ```bash
 npm i -D @logflix/openapi-typescript typescript@6

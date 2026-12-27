@@ -1,5 +1,4 @@
 ---
-"@logflix/openapi-typescript": patch
 "@logflix/openapi-fetch": patch
 ---
 
