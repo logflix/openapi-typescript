@@ -225,8 +225,8 @@ export function scanDiscriminators(
   schema: OpenAPI3,
   options: OpenAPITSOptions,
 ): { objects: Record<string, DiscriminatorObject>; refsHandled: string[] } {
-  // all discriminator objects found in the schema
-  const objects: Record<string, DiscriminatorObject> = {};
+  // all discriminator objects found in the schema (without a prototype, because keys come from the schema)
+  const objects: Record<string, DiscriminatorObject> = Object.create(null);
 
   // refs of all mapped schema objects we have successfully handled to infer the discriminator enum value
   const refsHandled: string[] = [];
@@ -250,7 +250,7 @@ export function scanDiscriminators(
     }
 
     const oneOf: (SchemaObject | ReferenceObject)[] = obj.oneOf;
-    const mapping: InternalDiscriminatorMapping = {};
+    const mapping: InternalDiscriminatorMapping = Object.create(null);
 
     // the mapping can be inferred from the oneOf refs next to the discriminator object
     for (const item of oneOf) {
