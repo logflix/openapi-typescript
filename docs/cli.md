@@ -96,6 +96,8 @@ resolve:
 
 Refer to the [Redocly docs](https://redocly.com/docs/cli/configuration/#resolve-non-public-or-non-remote-urls) for additional options.
 
+See [the Node.js API](/node#usage) for the files and URLs that a `$ref` can load. A schema read from stdin has the same limits as one passed as a string.
+
 ## Flags
 
 The following flags are supported in the CLI:
