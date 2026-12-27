@@ -1,5 +1,5 @@
 import { assertType, describe, expect, test } from "vitest";
-import { defaultPathSerializer, type QuerySerializerOptions } from "../../src/index.js";
+import { createQuerySerializer, defaultPathSerializer, type QuerySerializerOptions } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
 import type { components, paths } from "./schemas/common.js";
 
@@ -199,6 +199,12 @@ describe("params", () => {
       expect(defaultPathSerializer(pathname, params)).toBe(want);
     });
 
+    test("encodes object keys", () => {
+      const params = { id: { "../a?b=#$'": 1 } };
+      expect(defaultPathSerializer("/users/{id}/posts", params)).toBe("/users/..%2Fa%3Fb%3D%23$',1/posts");
+      expect(defaultPathSerializer("/users/{id*}/posts", params)).toBe("/users/..%2Fa%3Fb%3D%23$'=1/posts");
+    });
+
     test("allows UTF-8 characters", async () => {
       let actualPathname = "";
       const client = createObservedClient<paths>({}, async (req) => {
@@ -351,6 +357,27 @@ describe("params", () => {
   });
 
   describe("query", () => {
+    test("encodes param names and object keys", () => {
+      const key = "a]=1&b#c?d\t\\";
+      const encoded = "a]%3D1%26b%23c%3Fd%09%5C";
+      const serialize = (options?: QuerySerializerOptions) => createQuerySerializer(options);
+
+      expect(serialize()({ [key]: 1 })).toBe(`${encoded}=1`);
+      expect(serialize()({ [key]: [1, 2] })).toBe(`${encoded}=1&${encoded}=2`);
+      expect(serialize({ array: { style: "form", explode: false } })({ [key]: [1, 2] })).toBe(`${encoded}=1,2`);
+      expect(serialize()({ filter: { [key]: 1 } })).toBe(`filter[${encoded}]=1`);
+      expect(serialize({ object: { style: "form", explode: true } })({ filter: { [key]: 1 } })).toBe(`${encoded}=1`);
+      expect(serialize({ object: { style: "form", explode: false } })({ filter: { [key]: 1 } })).toBe(
+        `filter=${encoded},1`,
+      );
+      expect(serialize({ allowReserved: true })({ [key]: "/" })).toBe(`${encoded}=/`);
+    });
+
+    test("keeps names that are safe in a URL", () => {
+      const query = { $filter: 1, "page[size]": 2, "ids[]": [3, 4], "a.b:c@d": 5 };
+      expect(createQuerySerializer()(query)).toBe("$filter=1&page[size]=2&ids[]=3&ids[]=4&a.b:c@d=5");
+    });
+
     describe("querySerializer", () => {
       test("primitives", async () => {
         let actualURL = new URL("https://fakeurl.example");
