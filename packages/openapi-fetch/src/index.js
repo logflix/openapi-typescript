@@ -422,6 +422,11 @@ export function createPathBasedClient(clientOptions) {
 
 // utils
 
+/** Encode characters in a param name or key that would change the structure of the URL */
+function encodeKey(key) {
+  return key.replace(/[\s#%&+,/;=?\\]/g, encodeURIComponent);
+}
+
 /**
  * Serialize primitive param values
  * @type {import("./index.js").serializePrimitiveParam}
@@ -457,7 +462,7 @@ export function serializeObjectParam(name, value, options) {
   // explode: false
   if (options.style !== "deepObject" && options.explode === false) {
     for (const k in value) {
-      values.push(k, options.allowReserved === true ? value[k] : encodeURIComponent(value[k]));
+      values.push(encodeKey(k), options.allowReserved === true ? value[k] : encodeURIComponent(value[k]));
     }
     const final = values.join(","); // note: values are always joined by comma in explode: false (but joiner can prefix)
     switch (options.style) {
@@ -478,7 +483,8 @@ export function serializeObjectParam(name, value, options) {
 
   // explode: true
   for (const k in value) {
-    const finalName = options.style === "deepObject" ? `${name}[${k}]` : k;
+    const key = encodeKey(k);
+    const finalName = options.style === "deepObject" ? `${name}[${key}]` : key;
     values.push(serializePrimitiveParam(finalName, value[k], options));
   }
   const final = values.join(joiner);
@@ -539,8 +545,9 @@ export function createQuerySerializer(options) {
   return function querySerializer(queryParams) {
     const search = [];
     if (queryParams && typeof queryParams === "object") {
-      for (const name in queryParams) {
-        const value = queryParams[name];
+      for (const key in queryParams) {
+        const name = encodeKey(key);
+        const value = queryParams[key];
         if (value === undefined || value === null) {
           continue;
         }
@@ -607,7 +614,7 @@ export function defaultPathSerializer(pathname, pathParams) {
       continue;
     }
     if (typeof value === "object") {
-      nextURL = nextURL.replace(match, serializeObjectParam(name, value, { style, explode }));
+      nextURL = nextURL.replace(match, () => serializeObjectParam(name, value, { style, explode })); // keys may contain "$"
       continue;
     }
     if (style === "matrix") {
