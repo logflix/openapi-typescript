@@ -27,6 +27,8 @@ export interface ValidateAndBundleOptions {
 interface ParseSchemaOptions {
   absoluteRef: string;
   resolver: BaseResolver;
+  /** Is this the content of a stream or Buffer? If so, don’t load it as a URL */
+  isContent?: boolean;
 }
 
 class RefResolver extends BaseResolver {
@@ -78,7 +80,10 @@ function createFetch(customFetch: Function) {
   };
 }
 
-export async function parseSchema(schema: unknown, { absoluteRef, resolver }: ParseSchemaOptions): Promise<Document> {
+export async function parseSchema(
+  schema: unknown,
+  { absoluteRef, resolver, isContent }: ParseSchemaOptions,
+): Promise<Document> {
   if (!schema) {
     throw new Error("Can’t parse empty schema");
   }
@@ -95,14 +100,14 @@ export async function parseSchema(schema: unknown, { absoluteRef, resolver }: Pa
     }
   }
   if (schema instanceof Readable) {
-    return parseSchema((await text(schema)).trim(), { absoluteRef, resolver });
+    return parseSchema((await text(schema)).trim(), { absoluteRef, resolver, isContent: true });
   }
   if (schema instanceof Buffer) {
-    return parseSchema(schema.toString("utf8"), { absoluteRef, resolver });
+    return parseSchema(schema.toString("utf8"), { absoluteRef, resolver, isContent: true });
   }
   if (typeof schema === "string") {
     // URL
-    if (schema.startsWith("http://") || schema.startsWith("https://") || schema.startsWith("file://")) {
+    if (!isContent && (schema.startsWith("http://") || schema.startsWith("https://") || schema.startsWith("file://"))) {
       return parseSchema(new URL(schema), { absoluteRef, resolver });
     }
     // JSON
