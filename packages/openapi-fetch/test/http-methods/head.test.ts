@@ -21,8 +21,6 @@ describe("HEAD", () => {
         status: 200,
       });
     });
-    const result = await client.HEAD("/resources/{id}", { params: { path: { id: 123 } } });
-    expect(result.data).toBeUndefined();
-    expect(result.response.ok).toBe(true);
+    await expect(client.HEAD("/resources/{id}", { params: { path: { id: 123 } } })).resolves.toBeUndefined();
   });
 });

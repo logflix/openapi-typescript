@@ -22,6 +22,19 @@ export function randomID() {
   return Math.random().toString(36).slice(2, 11);
 }
 
+/** Thrown when the response status is not 2xx */
+export class ResponseError extends Error {
+  name = "ResponseError";
+
+  constructor(schemaPath, response, body) {
+    super(`${schemaPath} responded with status ${response.status}`);
+    this.schemaPath = schemaPath;
+    this.response = response;
+    this.status = response.status;
+    this.body = body;
+  }
+}
+
 /**
  * Create an openapi-fetch client.
  * @type {import("./index.js").default}
@@ -219,36 +232,35 @@ export default function createClient(clientOptions) {
       request.method === "HEAD" ||
       (contentLength === "0" && !response.headers.get("Transfer-Encoding")?.includes("chunked"))
     ) {
-      return response.ok ? { data: undefined, response } : { error: undefined, response };
+      if (response.ok) {
+        return undefined;
+      }
+      throw new ResponseError(schemaPath, response);
     }
 
     // parse response (falling back to .text() when necessary)
     if (response.ok) {
       // if "stream", skip parsing entirely
       if (parseAs === "stream") {
-        return { data: response.body, response };
+        return response.body;
       }
       if (parseAs === "json" && !contentLength) {
         // use text() when no content-length is provided to avoid errors parsing empty bodies (200 with no content)
         const raw = await response.text();
-        return { data: raw ? JSON.parse(raw) : undefined, response };
+        return raw ? JSON.parse(raw) : undefined;
       }
-      return { data: await response[parseAs](), response };
+      return response[parseAs]();
     }
 
     // handle errors (use text() when no content-length to safely handle empty bodies from proxies)
     const raw = await response.text();
-    if (!raw) {
-      // empty error body - return undefined to be consistent with status 204 handling
-      return { error: undefined, response };
-    }
-    let error = raw;
+    let errorBody = raw || undefined; // consistent with status 204 handling
     try {
-      error = JSON.parse(raw); // attempt to parse as JSON
+      errorBody = JSON.parse(raw); // attempt to parse as JSON
     } catch {
       // noop - keep as raw text
     }
-    return { error, response };
+    throw new ResponseError(schemaPath, response, errorBody);
   }
 
   return {

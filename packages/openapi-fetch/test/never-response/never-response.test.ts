@@ -1,4 +1,5 @@
 import { assertType, describe, expect, test } from "vitest";
+import { ResponseError } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
 import type { components, paths } from "./schemas/never-response.js";
 
@@ -25,7 +26,7 @@ describe("GET", () => {
       return Response.json(mockData);
     });
 
-    const { data, error, response } = await client.GET("/posts/{id}", {
+    const data = await client.GET("/posts/{id}", {
       params: { path: { id: 123 } },
     });
 
@@ -36,10 +37,6 @@ describe("GET", () => {
 
     // assert correct data was returned
     expect(data).toEqual(mockData);
-    expect(response.status).toBe(200);
-
-    // assert error is empty
-    expect(error).toBeUndefined();
   });
 
   test("sends correct options, returns undefined on 204", async () => {
@@ -49,7 +46,7 @@ describe("GET", () => {
       return new Response(null, { status: 204 });
     });
 
-    const { data, error, response } = await client.GET("/posts/{id}", {
+    const data = await client.GET("/posts/{id}", {
       params: { path: { id: 123 } },
     });
 
@@ -60,10 +57,6 @@ describe("GET", () => {
 
     // assert 204 to be transformed to be undefined
     expect(data).toEqual(undefined);
-    expect(response.status).toBe(204);
-
-    // assert error is empty
-    expect(error).toBeUndefined();
   });
 
   test("sends correct options, returns error", async () => {
@@ -77,11 +70,9 @@ describe("GET", () => {
       return Response.json(mockError, { status: 404 });
     });
 
-    const { data, error, response } = await client.GET("/posts/{id}", {
-      params: { path: { id: 123 } },
-    });
-
-    assertType<typeof mockError | undefined>(error);
+    const error = await client
+      .GET("/posts/{id}", { params: { path: { id: 123 } } })
+      .catch((error: ResponseError) => error);
 
     // assert correct URL was called
     expect(actualPathname).toBe("/posts/123");
@@ -90,20 +81,19 @@ describe("GET", () => {
     expect(method).toBe("GET");
 
     // assert correct error was returned
-    expect(error).toEqual(mockError);
-    expect(response.status).toBe(404);
-
-    // assert data is empty
-    expect(data).toBeUndefined();
+    expect(error).toBeInstanceOf(ResponseError);
+    expect(error).toMatchObject({
+      message: "/posts/{id} responded with status 404",
+      schemaPath: "/posts/{id}",
+      status: 404,
+      body: mockError,
+    });
   });
 
   test("handles array-type responses", async () => {
     const client = createObservedClient<paths>({}, async () => Response.json([]));
 
-    const { data } = await client.GET("/posts", { params: {} });
-    if (!data) {
-      throw new Error("data empty");
-    }
+    const data = await client.GET("/posts", { params: {} });
 
     // assert array type (and only array type) was inferred
     expect(data.length).toBe(0);
@@ -118,7 +108,7 @@ describe("GET", () => {
       return new Response(null, { status: 204 });
     });
 
-    const { data } = await client.GET("/posts", { params: {} });
+    const data = await client.GET("/posts", { params: {} });
 
     assertType<components["schemas"]["Post"][] | unknown[] | undefined>(data);
 
@@ -135,9 +125,6 @@ describe("GET", () => {
   test("gracefully handles invalid JSON for errors", async () => {
     const client = createObservedClient<paths>({}, async () => new Response("Unauthorized", { status: 401 }));
 
-    const { data, error } = await client.GET("/posts");
-
-    expect(data).toBeUndefined();
-    expect(error).toBe("Unauthorized");
+    await expect(client.GET("/posts")).rejects.toMatchObject({ status: 401, body: "Unauthorized" });
   });
 });

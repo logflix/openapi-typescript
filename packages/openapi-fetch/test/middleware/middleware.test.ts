@@ -66,6 +66,12 @@ test("can modify response", async () => {
 
   const client = createObservedClient<paths>({}, async () => Response.json(rawBody, { headers: { foo: "bar" } }));
 
+  let finalResponse = new Response();
+  client.use({
+    onResponse({ response }) {
+      finalResponse = response;
+    },
+  });
   client.use({
     // convert date string to unix time
     async onResponse({ response }) {
@@ -81,7 +87,7 @@ test("can modify response", async () => {
     },
   });
 
-  const { data, response } = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
+  const data = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
 
   // assert body was modified
   expect((data as any).created_at).toBe(toUnix(rawBody.created_at));
@@ -89,11 +95,11 @@ test("can modify response", async () => {
   // assert rest of body was preserved
   expect((data as any).email).toBe(rawBody.email);
   // assert status changed
-  expect(response.status).toBe(201);
+  expect(finalResponse.status).toBe(201);
   // assert server headers were preserved
-  expect(response.headers.get("foo")).toBe("bar");
+  expect(finalResponse.headers.get("foo")).toBe("bar");
   // assert middleware heaers were added
-  expect(response.headers.get("middleware")).toBe("value");
+  expect(finalResponse.headers.get("middleware")).toBe("value");
 });
 
 test("returns original errors if nothing is returned", async () => {
@@ -136,7 +142,7 @@ test("can modify errors", async () => {
 
 test("can catch errors and return a response instead", async () => {
   const actualError = new Error();
-  const customResponse = Response.json({});
+  const customResponse = Response.json({ custom: true });
   const client = createObservedClient<paths>({}, async () => {
     throw actualError;
   });
@@ -147,9 +153,9 @@ test("can catch errors and return a response instead", async () => {
     },
   });
 
-  const { response } = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
+  const data = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
 
-  expect(response).toBe(customResponse);
+  expect(data).toEqual({ custom: true });
 });
 
 test("executes in expected order", async () => {
@@ -161,7 +167,13 @@ test("executes in expected order", async () => {
   // this middleware passes along the “step” header
   // for both requests and responses, but first checks if
   // it received the end result of the previous middleware step
+  let finalResponse = new Response();
   client.use(
+    {
+      onResponse({ response }) {
+        finalResponse = response;
+      },
+    },
     {
       async onRequest({ request }) {
         request.headers.set("step", "A");
@@ -203,7 +215,7 @@ test("executes in expected order", async () => {
     },
   );
 
-  const { response } = await client.GET("/posts/{id}", {
+  await client.GET("/posts/{id}", {
     params: { path: { id: 123 } },
     middleware: [
       {
@@ -223,13 +235,13 @@ test("executes in expected order", async () => {
   expect(actualRequest.headers.get("step")).toBe("D");
 
   // assert responses ended up on step A (reverse order)
-  expect(response.headers.get("step")).toBe("A");
+  expect(finalResponse.headers.get("step")).toBe("A");
 });
 
 test("executes error handlers in expected order", async () => {
   const actualError = new Error();
   const modifiedError = new Error();
-  const customResponse = Response.json({});
+  const customResponse = Response.json({ custom: true });
   const client = createObservedClient<paths>({}, async () => {
     throw actualError;
   });
@@ -245,9 +257,9 @@ test("executes error handlers in expected order", async () => {
     },
   });
 
-  const { response } = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
+  const data = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
 
-  expect(response).toBe(customResponse);
+  expect(data).toEqual({ custom: true });
 });
 
 test("receives correct options", async () => {
@@ -324,7 +336,7 @@ test("can be skipped without interrupting request", async () => {
       return undefined;
     },
   });
-  const { data } = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
+  const data = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
 
   expect(data).toEqual({ id: 123 });
 });
@@ -462,7 +474,7 @@ test("type error occurs only when neither onRequest nor onResponse is specified"
 });
 
 test("can return response directly from onRequest", async () => {
-  const customResponse = Response.json({});
+  const customResponse = Response.json({ custom: true });
 
   const client = createObservedClient<paths>({}, () => {
     throw new Error("unexpected call to fetch");
@@ -474,11 +486,11 @@ test("can return response directly from onRequest", async () => {
     },
   });
 
-  const { response } = await client.GET("/posts/{id}", {
+  const data = await client.GET("/posts/{id}", {
     params: { path: { id: 123 } },
   });
 
-  expect(response).toBe(customResponse);
+  expect(data).toEqual({ custom: true });
 });
 
 test("skips subsequent onRequest handlers when response is returned", async () => {
@@ -524,12 +536,12 @@ test("skips onResponse handlers when response is returned from onRequest", async
 });
 
 test("add middleware at the request level", async () => {
-  const customResponse = Response.json({});
+  const customResponse = Response.json({ custom: true });
   const client = createObservedClient<paths>({}, async () => {
     throw new Error("unexpected call to fetch");
   });
 
-  const { response } = await client.GET("/posts/{id}", {
+  const data = await client.GET("/posts/{id}", {
     params: { path: { id: 123 } },
     middleware: [
       {
@@ -540,14 +552,14 @@ test("add middleware at the request level", async () => {
     ],
   });
 
-  expect(response).toBe(customResponse);
+  expect(data).toEqual({ custom: true });
 });
 
 test("skips hooks that aren’t functions", async () => {
   const client = createObservedClient<paths>({}, async () => Response.json({ success: true }));
   client.use({ onRequest: "nope", onResponse: {}, onError: 1 } as unknown as Middleware);
 
-  const { data } = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
+  const data = await client.GET("/posts/{id}", { params: { path: { id: 123 } } });
 
   expect(data).toEqual({ success: true });
 });

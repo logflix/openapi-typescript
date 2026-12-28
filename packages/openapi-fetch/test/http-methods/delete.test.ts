@@ -1,21 +1,18 @@
 import { assertType, describe, expect, test } from "vitest";
+import { ResponseError } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
 import type { paths } from "./schemas/delete.js";
 
 describe("DELETE", () => {
   test("returns empty object on 204", async () => {
     const client = createObservedClient<paths>({}, async () => new Response(null, { status: 204 }));
-    const { data, error, response } = await client.DELETE("/tags/{name}", {
+    const data = await client.DELETE("/tags/{name}", {
       params: { path: { name: "New Tag" } },
     });
 
     // assert correct data was returned
     assertType<undefined>(data);
     expect(data).toEqual(undefined);
-    expect(response.status).toBe(204);
-
-    // assert error is empty
-    expect(error).toBeUndefined();
   });
 
   test("sends the correct method", async () => {
@@ -33,7 +30,7 @@ describe("DELETE", () => {
       {},
       async () => new Response(null, { status: 200, headers: { "Content-Length": "0" } }),
     );
-    const { data, error } = await client.DELETE("/tags/{name}", {
+    const data = await client.DELETE("/tags/{name}", {
       params: {
         path: { name: "Tag" },
       },
@@ -42,9 +39,6 @@ describe("DELETE", () => {
     // assert correct data was returned
     assertType<undefined>(data);
     expect(data).toEqual(undefined);
-
-    // assert error is empty
-    expect(error).toBeUndefined();
   });
 
   test("handles error response with empty body when Content-Length header is stripped by proxy", async () => {
@@ -53,21 +47,11 @@ describe("DELETE", () => {
       {},
       async () => new Response(null, { status: 500 }), // No Content-Length header
     );
-    const { data, error, response } = await client.DELETE("/tags/{name}", {
-      params: {
-        path: { name: "Tag" },
-      },
-    });
 
-    // assert data is undefined for error response
-    expect(data).toBeUndefined();
-
-    // assert error is undefined for empty body (consistent with 204 and Content-Length: 0 handling)
-    expect(error).toBeUndefined();
-
-    // assert response status is preserved
-    expect(response.status).toBe(500);
-    expect(response.ok).toBe(false);
+    // assert body is undefined (consistent with 204 and Content-Length: 0 handling)
+    const error = await client.DELETE("/tags/{name}", { params: { path: { name: "Tag" } } }).catch((error) => error);
+    expect(error).toBeInstanceOf(ResponseError);
+    expect(error).toMatchObject({ status: 500, body: undefined });
   });
 
   test("handles success response with empty body when Content-Length header is stripped by proxy", async () => {
@@ -76,7 +60,7 @@ describe("DELETE", () => {
       {},
       async () => new Response(null, { status: 200 }), // No Content-Length header
     );
-    const { data, error, response } = await client.DELETE("/tags/{name}", {
+    const data = await client.DELETE("/tags/{name}", {
       params: {
         path: { name: "Tag" },
       },
@@ -84,12 +68,5 @@ describe("DELETE", () => {
 
     // assert data is undefined for empty body
     expect(data).toBeUndefined();
-
-    // assert error is undefined for success response
-    expect(error).toBeUndefined();
-
-    // assert response status is preserved
-    expect(response.status).toBe(200);
-    expect(response.ok).toBe(true);
   });
 });

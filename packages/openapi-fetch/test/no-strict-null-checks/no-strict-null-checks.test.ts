@@ -1,4 +1,4 @@
-import { assertType, describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 import type { components, paths } from "../common/schemas/common.js";
 import { createObservedClient } from "../helpers.js";
 
@@ -18,7 +18,7 @@ describe("params", () => {
         const found = [resource1, resource2, resource3].find(
           (post) => String(post.id) === req.url.split("/resources/")[1],
         );
-        return found ? Response.json(found) : Response.json({ code: 404, message: "Not found" }, { status: 404 });
+        return Response.json(found ?? null);
       });
 
       // assert missing options throws error
@@ -57,7 +57,7 @@ describe("params", () => {
 
       // assert right name, right type passes
       const result = await client.GET("/resources/{id}", { params: { path: { id: 456 } } });
-      expect(result.data).toEqual(resource2);
+      expect(result).toEqual(resource2);
     });
 
     test("typechecks (empty path params)", async () => {
@@ -79,17 +79,11 @@ describe("params", () => {
         },
       });
 
-      const { data } = await client.GET("/resources");
+      const data = await client.GET("/resources");
 
       // assert data matches expected type
-      if (data) {
-        assertType<Resource[]>(data);
-        expect(data).toEqual([resource1, resource2, resource3]); // also test runtime, too
-      } else {
-        // note: even though this is not a reachable code path, type tests still work!
-        // @ts-expect-error: FIXME: data is undefined for strictNullChecks: false
-        assertType<undefined>(data);
-      }
+      expectTypeOf(data).toEqualTypeOf<Resource[]>();
+      expect(data).toEqual([resource1, resource2, resource3]); // also test runtime, too
     });
   });
 });

@@ -106,7 +106,7 @@ describe("POST", () => {
       return Response.json(mockData, { status: 201 });
     });
 
-    const { data, error, response } = await client.POST("/posts", {
+    const data = await client.POST("/posts", {
       body: {
         title: "New Post",
         body: "<p>Best post yet</p>",
@@ -119,10 +119,6 @@ describe("POST", () => {
 
     // assert correct data was returned
     expect(data).toEqual(mockData);
-    expect(response.status).toBe(201);
-
-    // assert error is empty
-    expect(error).toBeUndefined();
   });
 
   describe("multipart/form-data", () => {
@@ -168,12 +164,12 @@ describe("POST", () => {
         return Response.json({ text });
       });
 
-      const { data } = await client.POST("/multipart-form-data-file-upload", {
+      const data = await client.POST("/multipart-form-data-file-upload", {
         // TODO: how to get this to accept FormData?
         body: formData as unknown as string,
       });
 
-      expect(data?.text).toBe(TEST_STRING);
+      expect(data.text).toBe(TEST_STRING);
     });
   });
 });

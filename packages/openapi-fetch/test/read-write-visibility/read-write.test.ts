@@ -25,7 +25,7 @@ describe("readOnly/writeOnly", () => {
         }),
       );
 
-      const { data } = await client.GET("/resources/{id}", {
+      const data = await client.GET("/resources/{id}", {
         params: { path: { id: 1 } },
       });
 
@@ -34,7 +34,7 @@ describe("readOnly/writeOnly", () => {
       // Entry.label is $Read<string> - should ALSO be unwrapped
 
       // This would fail before the fix: "Property '0' does not exist on type '$Read<Entry[]>'"
-      const entries = data?.items[0]?.nested.entries;
+      const entries = data.items[0]?.nested.entries;
       expect(entries?.[0]?.code).toBe("A1");
 
       // Type assertions to ensure proper unwrapping at all levels
@@ -88,27 +88,27 @@ describe("readOnly/writeOnly", () => {
     test("CAN access readOnly properties", async () => {
       const client = createObservedClient<paths>({}, async () => Response.json({ id: 1, name: "Alice" }));
 
-      const { data } = await client.GET("/users");
+      const data = await client.GET("/users");
       // No error - id (readOnly) is available in response
-      const id: number | undefined = data?.id;
+      const id: number | undefined = data.id;
       expect(id).toBe(1);
     });
 
     test("CANNOT access writeOnly properties", async () => {
       const client = createObservedClient<paths>({}, async () => Response.json({ id: 1, name: "Alice" }));
 
-      const { data } = await client.GET("/users");
+      const data = await client.GET("/users");
       // @ts-expect-error - password is writeOnly, should NOT be in response
-      const password = data?.password;
+      const password = data.password;
       expect(password).toBeUndefined();
     });
 
     test("CAN access normal properties", async () => {
       const client = createObservedClient<paths>({}, async () => Response.json({ id: 1, name: "Alice" }));
 
-      const { data } = await client.GET("/users");
+      const data = await client.GET("/users");
       // No error - name (normal) is available everywhere
-      const name: string | undefined = data?.name;
+      const name: string | undefined = data.name;
       expect(name).toBe("Alice");
     });
   });
