@@ -48,6 +48,8 @@ References that depend on `$self` aren’t supported.
 
 - The CLI starts faster, because it keeps its compiled code in `~/.cache/openapi-typescript`, or in `$XDG_CACHE_HOME` if you set it. To turn this off, set `NODE_DISABLE_COMPILE_CACHE=1`.
 - You can set [CLI flags for each schema](/cli#multiple-schemas) in `redocly.yaml`.
+- The settings of each API in `redocly.yaml`, such as `rules` and `decorators`, [apply to its types](/cli#redocly-config).
+- Problems listed in `.redocly.lint-ignore.yaml` no longer stop the generation.
 - `--output` and `--redocly` fail if their value is missing, instead of using the next flag as the value.
 - The input file is no longer ignored if it comes right after `--root-types-no-schema-prefix`.
 - **Breaking:** the `--color` and `--no-color` flags have no effect. Use the `FORCE_COLOR` and `NO_COLOR` environment variables.
@@ -110,6 +112,8 @@ These matter most if you generate types from schemas that you don’t control:
 
 - **Breaking:** methods return the data directly, and throw a [`ResponseError`](/openapi-fetch/#response) if the response is not `2xx`.
 - The new `MethodError` type gives the type of the error’s `body`.
+- **Breaking:** [`parseAs`](/openapi-fetch/api#parseas) is required if no successful response of an operation is JSON. Without it, parsing a type such as `text/plain` as JSON threw an error.
+- If an operation has no `2xx` response, the data has the type of the `default` response, instead of `undefined`.
 - The body of an empty error response is `undefined`, even without a `Content-Length` header.
 
 ### Requests
@@ -118,6 +122,8 @@ These matter most if you generate types from schemas that you don’t control:
 - **Breaking:** a path param that is missing, `undefined` or `null` throws, instead of sending the request to a URL such as `/users/{id}`.
 - **Breaking:** a path param that would send the request to another endpoint or host, such as `..`, throws.
 - **Breaking:** the names of query params are encoded, so they can’t change the rest of the URL.
+- A string `body` is sent as it is, without JSON quotes, if you set a [`Content-Type`](/openapi-fetch/api#bodyserializer) that isn’t JSON, such as `text/plain`.
+- You can pass the `fetch` and `Request` of [undici](/openapi-fetch/api#custom-fetch) to `createClient()`.
 - A [custom `fetch`](/openapi-fetch/api#custom-fetch) also gets the OpenAPI path and the params, for example to trace requests.
 
 ### Size
