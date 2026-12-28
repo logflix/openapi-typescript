@@ -4,20 +4,9 @@ title: openapi-fetch
 
 <img src="/assets/openapi-fetch.svg" alt="openapi-fetch" width="216" height="40" />
 
-openapi-fetchは、あなたのOpenAPIスキーマを取り込み、型安全なfetchクライアントを提供します。このライブラリはわずか **6 kb** で、ほとんどのランタイムを持たず、React、Vue、Svelte、あるいはバニラJSとも動作します。
+openapi-fetchは、あなたのOpenAPIスキーマを取り込み、型安全なfetchクライアントを提供します。このライブラリはわずか **6.5 kB** で、ほとんどのランタイムを持たず、React、Vue、Svelte、あるいはバニラJSとも動作します。
 
-| ライブラリ                 | サイズ (min) | “GET” リクエスト\*       |
-| :------------------------- | -----------: | :----------------------- |
-| openapi-fetch              |       `6 kB` | `300k` ops/s (最速)      |
-| openapi-typescript-fetch   |       `3 kB` | `300k` ops/s (最速)      |
-| feature-fetch              |      `15 kB` | `300k` ops/s (最速)      |
-| axios                      |      `32 kB` | `225k` ops/s (1.3倍遅い) |
-| superagent                 |      `55 kB` | `50k` ops/s (6倍遅い)    |
-| openapi-typescript-codegen |     `367 kB` | `100k` ops/s (3倍遅い)   |
-
-_\* [ベンチマークはおおよそのものです](https://github.com/openapi-ts/openapi-typescript/blob/main/packages/openapi-fetch/test/index.bench.js) 。実際のパフォーマンスはマシンやブラウザによって異なる場合があります。ライブラリ間の相対的なパフォーマンスはより信頼性があります。_
-
-このシンタックスは、React QueryやApollo Clientのような人気のライブラリにインスパイアされたものでありながら、すべての装飾を省き、6 kbというコンパクトなパッケージに収まっています。
+このシンタックスは、React QueryやApollo Clientのような人気のライブラリにインスパイアされたものでありながら、すべての装飾を省き、6.5 kBというコンパクトなパッケージに収まっています。
 
 ::: code-group
 
@@ -56,7 +45,7 @@ await client.PUT("/blogposts", {
 - ✅ APIの手動での型指定が不要
 - ✅ バグを隠す可能性がある `any` 型の排除
 - ✅ バグを隠す可能性がある `as` による型の上書きも排除
-- ✅ これらすべてが**6 kb**のクライアントパッケージで実現 🎉
+- ✅ これらすべてが**6.5 kB**のクライアントパッケージで実現 🎉
 
 ## セットアップ
 
