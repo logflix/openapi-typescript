@@ -10,7 +10,7 @@
   
   - `require()` still works in Node.js 20.19, 22.12, and later, because they can load ES modules with `require()`. Use the `default` property to get `createClient`.
   - CommonJS TypeScript projects need `module` set to `nodenext` or `node20`. The `node16` and `node18` settings report an error.
-  - Jest needs extra configuration to load ES modules from `node_modules`. See the [migration guide](https://openapi-ts.dev/migration-guide).
+  - Jest needs extra configuration to load ES modules from `node_modules`. See the [migration guide](https://logflix.github.io/openapi-typescript/migration-guide).
   - The `dist/index.cjs`, `dist/index.d.cts` and `dist/index.d.ts` files are no longer published.
 
 - [#15](https://github.com/logflix/openapi-typescript/pull/15) [`8e2aa79`](https://github.com/logflix/openapi-typescript/commit/8e2aa791c9a1b05d2d3a9cfe03571ea7e87939c0) Thanks [@ranisalt](https://github.com/ranisalt)! - Throw when a path parameter would send the request to another endpoint or host: when it makes a path segment `.` or `..`, or leaves the first segment empty so that the URL starts with `//`. Custom `pathSerializer` functions aren’t affected.

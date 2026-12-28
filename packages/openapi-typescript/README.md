@@ -14,7 +14,7 @@ The code is [MIT-licensed](./LICENSE) and free for use.
 - ✅ Load schemas from YAML or JSON, locally or remotely
 - ✅ Generate types for even huge schemas within milliseconds
 
-_Note: OpenAPI 2.x is supported with versions `5.x` and previous_
+_Note: for OpenAPI 2.x, use version `5.x` of the [original openapi-typescript](https://www.npmjs.com/package/openapi-typescript/v/5.4.2)._
 
 ## Examples
 

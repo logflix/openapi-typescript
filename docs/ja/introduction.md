@@ -22,7 +22,7 @@ OpenAPI初心者ですか？Speakeasyの [Intro to OpenAPI](https://www.speakeas
 - ✅ YAMLまたはJSONから、ローカルまたはリモートでスキーマを読み込む
 - ✅ 巨大なスキーマであってもミリ秒単位で型を生成
 
-_注: OpenAPI 2.xはバージョン `5.x` およびそれ以前でサポートされています_
+_注: OpenAPI 2.x には、[オリジナルの openapi-typescript](https://www.npmjs.com/package/openapi-typescript/v/5.4.2) のバージョン `5.x` を使用してください。_
 
 ## 使用例
 

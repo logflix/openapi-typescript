@@ -9,7 +9,6 @@
     "/docs/data/contributors.json",
     "/pnpm-lock.yaml",
     "/packages/openapi-fetch/test/**/schemas/",
-    "/docs/6.x/",
     "/docs/public/googlec446be7f016b2162.html",
     "**/CHANGELOG.md",
     "/.changeset/*.md"

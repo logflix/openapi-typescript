@@ -2,17 +2,8 @@ import { defineConfig } from "vitepress";
 
 export default defineConfig({
   lang: "ja",
-  description: "OpenAPI 3.0および3.1のスキーマをTypeScriptで使用する方法。",
+  description: "OpenAPI 3.0、3.1および3.2のスキーマをTypeScriptで使用する方法。",
   themeConfig: {
-    nav: [
-      {
-        text: "バージョン",
-        items: [
-          { text: "現行版", link: "/ja/introduction" },
-          { text: "6.x", link: "/6.x/introduction" },
-        ],
-      },
-    ],
     sidebar: {
       "/ja/": [
         {
@@ -22,7 +13,7 @@ export default defineConfig({
             { text: "CLI", link: "/ja/cli" },
             { text: "Node.js API", link: "/ja/node" },
             { text: "使用例", link: "/ja/examples" },
-            { text: "6.xからのマイグレーション", link: "/ja/migration-guide" },
+            { text: "openapi-typescript からの移行", link: "/ja/migration-guide" },
             { text: "高度な機能", link: "/ja/advanced" },
           ],
         },
