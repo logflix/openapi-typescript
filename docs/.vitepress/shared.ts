@@ -1,10 +1,14 @@
 import type { UserConfig } from "vitepress";
 
+// The site is served from a subpath: https://logflix.github.io/openapi-typescript/
+const base = "/openapi-typescript/";
+
 export default {
   title: "OpenAPI TypeScript",
+  base,
   cleanUrls: true,
   srcExclude: ["**/CONTRIBUTING.md", "**/README.md"],
-  head: [["link", { rel: "shortcut icon", href: "/favicon.svg", type: "image/svg" }]],
+  head: [["link", { rel: "shortcut icon", href: `${base}favicon.svg`, type: "image/svg" }]],
   themeConfig: {
     siteTitle: false,
     logo: "/assets/openapi-ts.svg",

@@ -11,7 +11,11 @@ pnpm i
 pnpm run dev
 ```
 
-That will launch the docs site at `http://localhost:5173`.
+That will launch the docs site at `http://localhost:5173/openapi-typescript/`.
+
+## Deployment
+
+Every push to `main` deploys the site to https://logflix.github.io/openapi-typescript/ through the `docs` GitHub Actions workflow.
 
 ## Editing
 

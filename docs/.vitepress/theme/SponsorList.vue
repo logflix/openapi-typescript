@@ -1,4 +1,5 @@
 <script setup>
+import { withBase } from "vitepress";
 import sponsors from "../../data/sponsors.json";
 </script>
 
@@ -6,14 +7,14 @@ import sponsors from "../../data/sponsors.json";
   <ul class="sponsors-list">
     <li v-for="sponsor in sponsors.gold" class="sponsor sponsor--gold" :key="sponsor.name">
       <a :href="sponsor.url" target="_blank" :title="sponsor.name">
-        <img :src="sponsor.logo" :alt="sponsor.description" />
+        <img :src="withBase(sponsor.logo)" :alt="sponsor.description" />
       </a>
     </li>
   </ul>
   <ul class="sponsors-list">
     <li v-for="sponsor in sponsors.silver" class="sponsor sponsor--silver" :key="sponsor.name">
       <a :href="sponsor.url" target="_blank" :title="sponsor.name">
-        <img :src="sponsor.logo" :alt="sponsor.description" />
+        <img :src="withBase(sponsor.logo)" :alt="sponsor.description" />
       </a>
     </li>
   </ul>
