@@ -22,7 +22,7 @@ export default defineConfig({
             { text: "CLI", link: "/ja/cli" },
             { text: "Node.js API", link: "/ja/node" },
             { text: "使用例", link: "/ja/examples" },
-            { text: "6.xからのマイグレーション", link: "/ja/migration-guide" },
+            { text: "openapi-typescript からの移行", link: "/ja/migration-guide" },
             { text: "高度な機能", link: "/ja/advanced" },
           ],
         },

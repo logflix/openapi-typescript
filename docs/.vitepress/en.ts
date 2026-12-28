@@ -47,7 +47,7 @@ export default defineConfig({
             { text: "CLI", link: "/cli" },
             { text: "Node.js API", link: "/node" },
             { text: "Examples", link: "/examples" },
-            { text: "Migrating from 6.x", link: "/migration-guide" },
+            { text: "Migrating from openapi-typescript", link: "/migration-guide" },
             { text: "Advanced", link: "/advanced" },
           ],
         },
