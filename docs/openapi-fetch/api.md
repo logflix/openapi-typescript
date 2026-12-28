@@ -287,6 +287,15 @@ For convenience, `openapi-fetch` sets `Content-Type` to `application/json` autom
 for any request that provides value for the `body` parameter. When the `bodySerializer` returns an instance of `FormData`,
 `Content-Type` is omitted, allowing the browser to set it automatically with the correct message part boundary.
 
+Strings are sent as JSON too, with quotes. To send plain text, or another type like XML, set its `Content-Type`:
+
+```ts
+await client.POST("/notes", {
+  body: "Hello",
+  headers: { "Content-Type": "text/plain" },
+});
+```
+
 You can also set `Content-Type` manually through `headers` object either in the fetch options,
 or when instantiating the client.
 
