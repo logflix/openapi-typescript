@@ -1,5 +1,15 @@
 # openapi-typescript-helpers
 
+## 0.4.0
+
+### Minor Changes
+
+- [#47](https://github.com/logflix/openapi-typescript/pull/47) [`271b4e7`](https://github.com/logflix/openapi-typescript/commit/271b4e770cd0710a330be00977b18b5d361f2585) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix the types of some responses and options:
+  
+  - **Breaking:** `parseAs` is required if no successful response of an operation is JSON. Without it, parsing a type like `text/plain` as JSON threw an error.
+  - If an operation has no 2XX response, the `default` response is the type of `data`, instead of `undefined`.
+  - `createClient()` accepts the `fetch` and `Request` of undici, if they are passed together.
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,27 @@
 # openapi-fetch
 
+## 0.20.0
+
+### Minor Changes
+
+- [#47](https://github.com/logflix/openapi-typescript/pull/47) [`271b4e7`](https://github.com/logflix/openapi-typescript/commit/271b4e770cd0710a330be00977b18b5d361f2585) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix the types of some responses and options:
+  
+  - **Breaking:** `parseAs` is required if no successful response of an operation is JSON. Without it, parsing a type like `text/plain` as JSON threw an error.
+  - If an operation has no 2XX response, the `default` response is the type of `data`, instead of `undefined`.
+  - `createClient()` accepts the `fetch` and `Request` of undici, if they are passed together.
+
+### Patch Changes
+
+- [#37](https://github.com/logflix/openapi-typescript/pull/37) [`d0b2de6`](https://github.com/logflix/openapi-typescript/commit/d0b2de63159bdf8546fe82c6025a7fa4f197da7d) Thanks [@ranisalt](https://github.com/ranisalt)! - Spend less time preparing requests, mostly those with a JSON body.
+
+- [#46](https://github.com/logflix/openapi-typescript/pull/46) [`5b3be60`](https://github.com/logflix/openapi-typescript/commit/5b3be600ab8bb70db7d1decef984f8aa15f57c48) Thanks [@ranisalt](https://github.com/ranisalt)! - Spend less time building request URLs.
+
+- [#44](https://github.com/logflix/openapi-typescript/pull/44) [`210759b`](https://github.com/logflix/openapi-typescript/commit/210759bb1fecbd2e4cc8653a66b7f177c2cf8003) Thanks [@ranisalt](https://github.com/ranisalt)! - Reduce the minified size by 6%, to 6.1 kB.
+
+- [#48](https://github.com/logflix/openapi-typescript/pull/48) [`fa7fbc9`](https://github.com/logflix/openapi-typescript/commit/fa7fbc9235c6ecbc0a0d565229400f671cdd028c) Thanks [@ranisalt](https://github.com/ranisalt)! - Send string bodies as they are, without JSON quotes, if the `Content-Type` header is not JSON, like `text/plain`.
+- Updated dependencies [[`271b4e7`](https://github.com/logflix/openapi-typescript/commit/271b4e770cd0710a330be00977b18b5d361f2585)]:
+  - @logflix/openapi-typescript-helpers@0.4.0
+
 ## 0.19.0
 
 ### Minor Changes
