@@ -339,20 +339,16 @@ export function tsEnum(
     }
   }
   // different values may have the same name after removing invalid characters, so add a counter to it (e.g. "_2")
-  const memberNames = members.map((value, i) => getEnumMemberName(metadata?.[i]?.name ?? String(value)));
   const usedNames = new Map<string, string | number>();
   const enumMembers: ts.EnumMember[] = [];
   for (const [i, value] of members.entries()) {
-    let name = memberNames[i];
-    if (usedNames.get(name) === value) {
+    const baseName = getEnumMemberName(metadata?.[i]?.name ?? String(value));
+    if (usedNames.get(baseName) === value) {
       continue; // repeated value
     }
-    const baseName = name.startsWith('"') ? "Value" : name;
+    let name = baseName;
     for (let counter = 2; usedNames.has(name); counter++) {
-      const nextName = `${baseName}_${counter}`;
-      if (!memberNames.includes(nextName)) {
-        name = nextName;
-      }
+      name = `${baseName}_${counter}`;
     }
     usedNames.set(name, value);
     enumMembers.push(tsEnumMember(value, metadata?.[i], name));

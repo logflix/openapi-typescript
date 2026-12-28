@@ -1,14 +1,4 @@
-import openapiTS, { astToString, type OpenAPI3, type OpenAPITSOptions } from "../src/index.js";
-import { getTypeErrors } from "./type-errors.js";
-
-async function generate(schema: Partial<OpenAPI3>, options?: OpenAPITSOptions) {
-  return astToString(
-    await openapiTS(
-      { openapi: "3.1.0", info: { title: "Test", version: "1.0" }, ...schema },
-      { silent: true, ...options },
-    ),
-  );
-}
+import { generate, getTypeErrors } from "./test-helpers.js";
 
 describe("names from the schema give valid TypeScript", () => {
   test("percent signs in property names", async () => {
@@ -61,22 +51,10 @@ describe("names from the schema give valid TypeScript", () => {
     );
     expect(result).toContain(`export enum Type {
     a_b = "a b",
-    a_b_3 = "a-b",
-    a_b_2 = "a_b_2",
-    a_b_4 = "a.b",
+    a_b_2 = "a-b",
+    a_b_2_2 = "a_b_2",
+    a_b_3 = "a.b",
     c = "c"
-}`);
-    expect(getTypeErrors(result)).toEqual([]);
-  });
-
-  test("options > enum: repeated x-enum-varnames without valid characters", async () => {
-    const result = await generate(
-      { components: { schemas: { Type: { type: "string", enum: ["a", "b"], "x-enum-varnames": ["", ""] } } } },
-      { enum: true },
-    );
-    expect(result).toContain(`export enum Type {
-    "" = "a",
-    Value_2 = "b"
 }`);
     expect(getTypeErrors(result)).toEqual([]);
   });

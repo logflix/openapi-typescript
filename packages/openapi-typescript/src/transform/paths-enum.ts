@@ -36,12 +36,9 @@ export default function makeApiPathsEnum(pathsObject: PathsObject): ts.EnumDecla
   }
 
   // Only keep the params in the names that would be the same without them
-  const counts = new Map<string, number>();
-  for (const { name } of names) {
-    counts.set(name, (counts.get(name) ?? 0) + 1);
-  }
+  const groups = Map.groupBy(names, ({ name }) => name);
   const enumMetaData = names.map(({ name, nameWithParams }) => ({
-    name: counts.get(name) === 1 ? name : nameWithParams,
+    name: groups.get(name)?.length === 1 ? name : nameWithParams,
   }));
 
   return tsEnum("ApiPaths", enumKeys, enumMetaData, {
