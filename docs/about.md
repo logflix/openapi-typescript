@@ -33,7 +33,9 @@ description: Additional info about this project
 
 ## Original project
 
-This is a fork of [openapi-typescript](https://github.com/openapi-ts/openapi-typescript), created by Drew Powers. These people maintained the original project:
+This is a fork of [openapi-typescript](https://github.com/openapi-ts/openapi-typescript), created by Drew Powers. See [what this fork changes](/changes).
+
+These people maintained the original project:
 
 <VPTeamMembers size="small" :members="data.maintainers" />
 

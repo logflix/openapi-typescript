@@ -13,6 +13,7 @@ export default defineConfig({
             { text: "Node.js API", link: "/node" },
             { text: "Examples", link: "/examples" },
             { text: "Migrating from openapi-typescript", link: "/migration-guide" },
+            { text: "Changes from the original", link: "/changes" },
             { text: "Advanced", link: "/advanced" },
           ],
         },
