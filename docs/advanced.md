@@ -424,12 +424,12 @@ This will transform into the following TypeScript:
 export interface components {
   schemas: {
     DefType: {
-      $defs: {
+      $defs?: {
         myDefType: string;
       };
     };
     MyType: {
-      myType?: components["schemas"]["DefType"]["$defs"]["myDefType"]; // ✅ Works
+      myType?: NonNullable<components["schemas"]["DefType"]["$defs"]>["myDefType"]; // ✅ Works
     };
   };
 }
@@ -466,7 +466,7 @@ export interface components {
   schemas: {
     DefType: string;
     MyType: {
-      myType?: components["schemas"]["DefType"]["$defs"]["myDefType"]; // ❌ Property '$defs' does not exist on type 'String'.
+      myType?: NonNullable<components["schemas"]["DefType"]["$defs"]>["myDefType"]; // ❌ Property '$defs' does not exist on type 'String'.
     };
   };
 }

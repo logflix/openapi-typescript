@@ -110,7 +110,7 @@ export function transformSchemaObjectWithComposition(
         }));
 
         // enums can contain null values, but dont want to output them
-        let hasNull = false;
+        let hasNull = isNullable(schemaObject);
         const validSchemaEnums = schemaObject.enum.filter((enumValue) => {
           if (enumValue === null) {
             hasNull = true;
@@ -135,7 +135,7 @@ export function transformSchemaObjectWithComposition(
       }
 
       const enumType = schemaObject.enum.map(tsLiteral);
-      if ((Array.isArray(schemaObject.type) && schemaObject.type.includes("null")) || schemaObject.nullable) {
+      if (isNullable(schemaObject)) {
         enumType.push(NULL);
       }
 
@@ -217,6 +217,11 @@ export function transformSchemaObjectWithComposition(
   function collectUnionCompositions(items: (SchemaObject | ReferenceObject)[], unionKey: "anyOf" | "oneOf") {
     const output: ts.TypeNode[] = [];
     for (const [index, item] of items.entries()) {
+      // `Record<string, never>` would forbid the properties of the types that it’s combined with
+      if (finalType && isEmptyObject(item, options)) {
+        output.push(tsRecord(STRING, UNKNOWN));
+        continue;
+      }
       output.push(
         transformSchemaObject(item, {
           ...options,
@@ -293,6 +298,24 @@ export function transformSchemaObjectWithComposition(
     return output;
   }
 
+  // next to anyOf/oneOf, a list of types only repeats the types of the variants, except for null
+  if (
+    (schemaObject.anyOf || schemaObject.oneOf) &&
+    Array.isArray(schemaObject.type) &&
+    !hasKey(schemaObject, "properties")
+  ) {
+    const { type, ...variants } = schemaObject;
+    const types = type.filter((t) => t !== "null");
+    const variantsType = transformSchemaObjectWithComposition(
+      (types.length === 1 ? { ...variants, type: types[0] } : variants) as SchemaObject,
+      options,
+    );
+    return tsUnion([
+      ...(types.length < type.length ? [NULL] : []),
+      ...(ts.isUnionTypeNode(variantsType) ? variantsType.types : [variantsType]),
+    ]);
+  }
+
   // compile final type
   let finalType: ts.TypeNode | undefined;
 
@@ -305,32 +328,33 @@ export function transformSchemaObjectWithComposition(
       : { ...schemaObject, required },
     options,
   );
-  const allOfType = collectAllOfCompositions(schemaObject.allOf ?? [], required);
+  // ignore empty objects, because `Record<string, never>` would forbid the properties of the other types
+  const allOfItems = schemaObject.allOf?.filter((item) => !isEmptyObject(item, options)) ?? [];
+  const hasOtherTypes = coreObjectType || allOfItems.length || schemaObject.anyOf || schemaObject.oneOf;
+  const allOfType = collectAllOfCompositions((hasOtherTypes ? allOfItems : schemaObject.allOf) ?? [], required);
   if (coreObjectType || allOfType.length) {
     const allOf: ts.TypeNode | undefined = allOfType.length ? tsIntersection(allOfType) : undefined;
     finalType = tsIntersection([...(coreObjectType ? [coreObjectType] : []), ...(allOf ? [allOf] : [])]);
   }
-  // anyOf: union
-  // (note: this may seem counterintuitive, but as TypeScript’s unions are not true XORs, they mimic behavior closer to anyOf than oneOf)
-  const anyOfType = collectUnionCompositions(schemaObject.anyOf ?? [], "anyOf");
-  if (anyOfType.length) {
-    finalType = tsUnion([...(finalType ? [finalType] : []), ...anyOfType]);
-  }
-  // oneOf: union (within intersection with other types, if any)
-  const oneOfType = collectUnionCompositions(
+  // anyOf + oneOf: union (within intersection with other types, if any)
+  // (note: TypeScript’s unions are not true XORs, so they mimic behavior closer to anyOf than oneOf)
+  const oneOf =
     schemaObject.oneOf ||
-      ("type" in schemaObject &&
-        schemaObject.type === "object" &&
-        (schemaObject.enum as (SchemaObject | ReferenceObject)[])) ||
-      [],
-    "oneOf",
-  );
-  if (oneOfType.length) {
-    // note: oneOf is the only type that may include primitives
-    if (oneOfType.every(tsIsPrimitive)) {
-      finalType = tsUnion([...(finalType ? [finalType] : []), ...oneOfType]);
+    ("type" in schemaObject &&
+      schemaObject.type === "object" &&
+      (schemaObject.enum as (SchemaObject | ReferenceObject)[])) ||
+    [];
+  for (const unionType of [
+    collectUnionCompositions(schemaObject.anyOf ?? [], "anyOf"),
+    collectUnionCompositions(oneOf, "oneOf"),
+  ]) {
+    if (!unionType.length) {
+      continue;
+    }
+    if (unionType.every(tsIsPrimitive)) {
+      finalType = tsUnion([...(finalType ? [finalType] : []), ...unionType]);
     } else {
-      finalType = tsIntersection([...(finalType ? [finalType] : []), tsUnion(oneOfType)]);
+      finalType = tsIntersection([...(finalType ? [finalType] : []), tsUnion(unionType)]);
     }
   }
 
@@ -416,6 +440,26 @@ function isRequiredOnly(schemaObject: SchemaObject | undefined): boolean {
   );
 }
 
+/** Is this an object schema that doesn’t describe any properties? Its type is `Record<string, never>` by default. */
+function isEmptyObject(item: SchemaObject | ReferenceObject, options: TransformNodeOptions): boolean {
+  const schemaObject = hasKey(item, "$ref") ? options.ctx.resolve<SchemaObject>(item.$ref as string) : item;
+  return (
+    !options.ctx.emptyObjectsUnknown &&
+    schemaObject?.type === "object" &&
+    Object.entries(schemaObject).every(
+      ([key, value]) =>
+        REQUIRED_ONLY_KEYWORDS.has(key) ||
+        key === "discriminator" ||
+        (key === "additionalProperties" && value === false) ||
+        (key === "properties" && !Object.keys(value).length),
+    )
+  );
+}
+
+function isNullable(schemaObject: SchemaObject): boolean {
+  return !!schemaObject.nullable || (Array.isArray(schemaObject.type) && schemaObject.type.includes("null"));
+}
+
 /**
  * Combine `required` with the `required` of allOf members, for properties that the member doesn’t have itself.
  * They must be described by another member, or next to allOf.
@@ -451,8 +495,9 @@ function shouldTransformToTsEnum(options: TransformNodeOptions, schemaObject: Sc
     return false;
   }
 
-  // Enum must have string, number or null values
-  if (!schemaObject.enum.every((v) => ["string", "number", null].includes(typeof v))) {
+  // Enum must have string or number values, and may also have null
+  const values = schemaObject.enum.filter((v) => v !== null);
+  if (!values.length || !values.every((v) => typeof v === "string" || typeof v === "number")) {
     return false;
   }
 
@@ -516,7 +561,14 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
       // tuple type
       if (schemaObject.prefixItems || Array.isArray(schemaObject.items)) {
         const prefixItems = schemaObject.prefixItems ?? (schemaObject.items as (SchemaObject | ReferenceObject)[]);
-        itemType = ts.factory.createTupleTypeNode(prefixItems.map((item) => transformSchemaObject(item, options)));
+        const tupleTypes = prefixItems.map((item) => transformSchemaObject(item, options));
+        // more items are allowed if `items` describes them
+        const { items, maxItems = Infinity } = schemaObject;
+        if (items && !Array.isArray(items) && maxItems > prefixItems.length) {
+          const restType = ts.factory.createArrayTypeNode(transformSchemaObject(items, options));
+          tupleTypes.push(ts.factory.createRestTypeNode(restType));
+        }
+        itemType = ts.factory.createTupleTypeNode(tupleTypes);
       }
       // standard array type
       else if (schemaObject.items) {
@@ -536,6 +588,7 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
       const estimateCodeSize = typeof max !== "number" ? min : (max * (max + 1) - min * (min - 1)) / 2;
       if (
         options.ctx.arrayLength &&
+        !ts.isTupleTypeNode(itemType) &&
         (min !== 0 || max !== undefined) &&
         estimateCodeSize < 30 // "30" is an arbitrary number but roughly around when TS starts to struggle with tuple inference in practice
       ) {
@@ -548,10 +601,9 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
         } else if ((schemaObject.maxItems as number) > 0) {
           // if maxItems is set, then return a union of all permutations of possible tuple types
           const members: ts.TypeNode[] = [];
-          // populate 1 short of min …
           for (let i = 0; i <= (max ?? 0) - min; i++) {
             const elements: ts.TypeNode[] = [];
-            for (let j = min; j < i + min; j++) {
+            for (let j = 0; j < i + min; j++) {
               elements.push(itemType);
             }
             members.push(ts.factory.createTupleTypeNode(elements));
@@ -595,7 +647,7 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
             t === "null" || t === null
               ? NULL
               : transformSchemaObject(
-                  { ...schemaObject, type: t, oneOf: undefined } as SchemaObject, // don’t stack oneOf transforms
+                  { ...schemaObject, type: t, anyOf: undefined, oneOf: undefined } as SchemaObject, // don’t stack anyOf/oneOf transforms
                   options,
                 ),
           );
@@ -605,7 +657,9 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
           if (t === "null" || t === null) {
             uniqueTypes.push(NULL);
           } else {
-            uniqueTypes.push(transformSchemaObject({ ...schemaObject, type: t } as SchemaObject, options));
+            uniqueTypes.push(
+              transformSchemaObject({ ...schemaObject, type: t, anyOf: undefined } as SchemaObject, options),
+            );
           }
         }
       }
@@ -658,22 +712,15 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
           );
         }
 
-        const { $ref, readOnly, writeOnly, hasDefault } =
-          typeof v === "object"
-            ? {
-                $ref: "$ref" in v && v.$ref,
-                readOnly: "readOnly" in v && v.readOnly,
-                writeOnly: "writeOnly" in v && v.writeOnly,
-                hasDefault: "default" in v && v.default !== undefined,
-              }
-            : {};
+        const $ref = typeof v === "object" && "$ref" in v && v.$ref;
+        const resolved = $ref ? options.ctx.resolve<SchemaObject>($ref) : (v as SchemaObject);
+        const readOnly = (v as SchemaObject).readOnly || resolved?.readOnly;
+        const writeOnly = (v as SchemaObject).writeOnly || resolved?.writeOnly;
+        const hasDefault = (v as SchemaObject).default !== undefined;
 
         // handle excludeDeprecated option
-        if (options.ctx.excludeDeprecated) {
-          const resolved = $ref ? options.ctx.resolve<SchemaObject>($ref) : v;
-          if ((resolved as SchemaObject)?.deprecated) {
-            continue;
-          }
+        if (options.ctx.excludeDeprecated && resolved?.deprecated) {
+          continue;
         }
         let optional =
           schemaObject.required?.includes(k) ||
@@ -771,7 +818,7 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
         ts.factory.createPropertySignature(
           /* modifiers     */ undefined,
           /* name          */ tsPropertyIndex("$defs"),
-          /* questionToken */ undefined,
+          /* questionToken */ QUESTION_TOKEN,
           /* type          */ ts.factory.createTypeLiteralNode(defKeys),
         ),
       );

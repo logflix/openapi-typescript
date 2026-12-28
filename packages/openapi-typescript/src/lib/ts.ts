@@ -250,7 +250,11 @@ export function oapiRef(path: string, resolved?: OapiRefResolved, options: OapiR
       return addIndexedAccess(narrowedType, segment);
     }
 
-    return addIndexedAccess(acc, segment);
+    const type = addIndexedAccess(acc, segment);
+    // $defs are optional, because they aren’t a part of the data
+    return segment === "$defs" && !options.deep
+      ? ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("NonNullable"), [type])
+      : type;
   }, leadingType);
 }
 
