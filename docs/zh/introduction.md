@@ -16,7 +16,7 @@ openapi-typescript 使用 Node.js 快速将 [OpenAPI 3.0 & 3.1](https://spec.ope
 - ✅ 从本地或远程加载 YAML 或 JSON 模式
 - ✅ 在毫秒内生成即使是庞大模式的类型
 
-_注意：OpenAPI 2.x 在版本 `5.x` 及更早版本中受支持_
+_注意：如需支持 OpenAPI 2.x，请使用[原版 openapi-typescript](https://www.npmjs.com/package/openapi-typescript/v/5.4.2) 的 `5.x` 版本。_
 
 ## 示例
 
