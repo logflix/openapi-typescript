@@ -51,7 +51,7 @@ npm i -D @logflix/openapi-typescript
 + const { default: createClient } = require("@logflix/openapi-fetch");
 ```
 
-CommonJS の TypeScript プロジェクトでは、`module` を `nodenext` または `node20` に設定してください。`node16` と `node18` ではエラーになります。`dist/*.cjs` ファイルの直接インポートは使用できなくなりました。代わりに `.mjs` ファイルを使用してください。
+CommonJS の TypeScript プロジェクトでは、`module` を `nodenext` または `node20` に設定してください。`node16` と `node18` ではエラーになります。
 
 Jest はデフォルトでは `node_modules` の ES モジュールを読み込まず、「Must use import to load ES Module」というエラーになります。`NODE_OPTIONS=--experimental-vm-modules` を指定して実行するか、Babel でパッケージを変換してください：
 
@@ -89,43 +89,39 @@ module.exports = {
 ### リクエストのオプションとパラメータ
 
 - 0.19.0 以降、未知のリクエストオプション、パスパラメータ、クエリパラメータは型エラーになります。`Request` に独自のプロパティを渡すには、[型を宣言してください（英語）](/openapi-fetch/api#fetch-options)。
-- 0.19.0 以降、パスパラメータがない場合や、`undefined` または `null` の場合は、`/users/{id}` のような URL にリクエストを送信する代わりにエラーをスローします。また、独自の `pathSerializer` はパスパラメータのないリクエストでも実行され、`{}` を受け取ります。
-- `..` のように、リクエストを別のエンドポイントやホストに送信してしまうパスパラメータは、エラーをスローします。独自の `pathSerializer` には適用されません。
+- 0.19.0 以降、パスパラメータがない場合や、`undefined` または `null` の場合は、`/users/{id}` のような URL にリクエストを送信する代わりにエラーをスローします。
+- `..` のように、リクエストを別のエンドポイントやホストに送信してしまうパスパラメータは、エラーをスローします。
 - クエリパラメータの名前はエンコードされます。自分でエンコードしていた場合は、エンコードせずに渡してください。
 
 ## openapi-typescript
 
 ### 生成される型
 
-`allOf` のメンバーが `required` に指定したプロパティは、別のメンバーで定義されていても必須になります。そのため、誤ってオプショナルになっていたプロパティが必須になることがあります。
-
-外部参照の名前が衝突した場合、生成されるコンポーネントのキーに `-2` のような数字の接尾辞が付くことがあります。
+`allOf` のメンバーが `required` に指定したプロパティは、別のメンバーで定義されていても必須になります。外部参照の名前が衝突した場合、コンポーネントのキーに `-2` のような数字の接尾辞が付くことがあります。
 
 ### Redocly の設定
 
-ジェネレーターは Redocly 2 を使用します。Redocly 2 は YAML 1.2 を使用し、一部の設定オプション、プラグイン、ルールが変更されています。たとえば、構造の検証には `struct` ルールを使用します。[Redocly v2 の移行ガイド](https://redocly.com/docs/cli/guides/migrate-to-v2)を参照してください。
+ジェネレーターは Redocly 2 を使用します。Redocly 2 では一部の設定オプション、プラグイン、ルールが変更されています。[Redocly v2 の移行ガイド](https://redocly.com/docs/cli/guides/migrate-to-v2)を参照してください。
 
-作業ディレクトリの `@theme/plugin.js` は、Redocly の設定ファイルがある場合にのみ実行されます。引き続き使用するには、同じ場所に `redocly.yaml` を追加してください。
+`@theme/plugin.js` は、Redocly の設定ファイルがある場合にのみ実行されます。引き続き使用するには、同じ場所に `redocly.yaml` を追加してください。
 
-### CLI
+### 標準入力やメモリから渡すスキーマ
 
-- `--output` と `--redocly` の後に値ではなく別のフラグが続くと、エラーになります。
-- 標準入力で渡された URL は読み込まれなくなりました。代わりに引数として渡してください。
-- 標準入力で渡されたスキーマが参照できるローカルファイルは、作業ディレクトリの親フォルダ以下のものだけです。
-- `--color` と `--no-color` フラグは効果がなくなりました。代わりに `FORCE_COLOR` または `NO_COLOR` を設定してください。
+次の変更は、CLI の標準入力と、Node.js API に `URL` 以外を渡す場合に適用されます：
+
+- スキーマが参照できるローカルファイルは、作業ディレクトリ（`cwd`）の親フォルダ以下のものだけです。
+- 標準入力、`Buffer`、ストリームの内容が URL の場合、その URL は読み込まれなくなりました。代わりに URL 自体を渡してください。
 
 ### Node.js API
 
-- `transform()` などで AST ノードを作成または変更する場合は、`@logflix/openapi-typescript` から `ts` をインポートしてください。別のバージョンの TypeScript で作成したノードは動作しない可能性があります。
+`transform()` などで AST ノードを作成または変更する場合は、このパッケージから `ts` をインポートしてください。別のバージョンの TypeScript で作成したノードは動作しない可能性があります。
 
-  ```diff
-  - import ts from "typescript";
-  + import { ts } from "@logflix/openapi-typescript";
-  ```
+```diff
+- import ts from "typescript";
++ import { ts } from "@logflix/openapi-typescript";
+```
 
-- `redocly` オプションを渡す場合は、`@redocly/openapi-core` 2.98.0 以降の 2.x で設定を作成または読み込んでください。`createConfig()` では、`extends` を第 1 引数に含めます。[例（英語）](/node#redoc-config)を参照してください。
-- 文字列、オブジェクト、`Buffer`、ストリームとして渡されたスキーマが参照できるローカルファイルは、`cwd` の親フォルダ以下のものだけです。`Buffer` やストリームに含まれる URL は読み込まれなくなりました。
-- カラーヘルパー `c` はエクスポートされなくなりました。代わりに `node:util` の `styleText()` を使用してください。
+`redocly` オプションを渡す場合は、`@redocly/openapi-core` 2.98.0 以降の 2.x で設定を作成または読み込んでください（[例（英語）](/node#redoc-config)）。
 
 ---
 

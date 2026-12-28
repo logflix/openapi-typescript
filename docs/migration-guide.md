@@ -51,7 +51,7 @@ All packages are ESM-only. `require()` still works in Node.js 20.19, 22.12 and l
 + const { default: createClient } = require("@logflix/openapi-fetch");
 ```
 
-In a CommonJS TypeScript project, set `module` to `nodenext` or `node20`. The `node16` and `node18` settings report an error. Deep imports of `dist/*.cjs` files no longer work; use the `.mjs` files instead.
+In a CommonJS TypeScript project, set `module` to `nodenext` or `node20`. The `node16` and `node18` settings report an error.
 
 Jest doesn’t load ES modules from `node_modules` by default, and fails with “Must use import to load ES Module”. Either run it with `NODE_OPTIONS=--experimental-vm-modules`, or let Babel transform the packages:
 
@@ -89,43 +89,39 @@ The `FetchResponse` type is replaced with `ResponseData`, and `MaybeOptionalInit
 ### Request options and params
 
 - Unknown request options, path params and query params are type errors since 0.19.0. To pass custom properties to the `Request`, [declare them](/openapi-fetch/api#fetch-options).
-- A missing, `undefined` or `null` path param throws since 0.19.0, instead of sending the request to a URL such as `/users/{id}`. A custom `pathSerializer` also runs for requests without path params, and gets `{}`.
-- A path param that would send the request to another endpoint or host, such as `..`, throws. This doesn’t apply to a custom `pathSerializer`.
+- A missing, `undefined` or `null` path param throws since 0.19.0, instead of sending the request to a URL such as `/users/{id}`.
+- A path param that would send the request to another endpoint or host, such as `..`, throws.
 - Names of query params are encoded. If you encoded them yourself, pass them unencoded.
 
 ## openapi-typescript
 
 ### Generated types
 
-Properties that an `allOf` member lists as `required` are now required, even if another member defines them. This can make properties required that were optional by mistake.
-
-When external references collide, generated component keys can get a numeric suffix such as `-2`.
+Properties that an `allOf` member lists as `required` are now required, even if another member defines them. When external references collide, component keys can get a numeric suffix such as `-2`.
 
 ### Redocly config
 
-The generator uses Redocly 2, which reads YAML 1.2 and changes some config options, plugins, and rules. For example, use the `struct` rule for structural validation. See the [Redocly v2 migration guide](https://redocly.com/docs/cli/guides/migrate-to-v2).
+The generator uses Redocly 2, which changes some config options, plugins, and rules. See the [Redocly v2 migration guide](https://redocly.com/docs/cli/guides/migrate-to-v2).
 
-`@theme/plugin.js` in the working directory only runs if there is a Redocly config. To keep using it, add a `redocly.yaml` next to it.
+`@theme/plugin.js` only runs if there is a Redocly config. To keep using it, add a `redocly.yaml` next to it.
 
-### CLI
+### Schemas from stdin or memory
 
-- `--output` and `--redocly` fail if a flag follows them instead of a value.
-- A URL sent through stdin is no longer loaded. Pass it as the argument instead.
-- A schema sent through stdin can only reference local files in the parent folder of the working directory or below.
-- The `--color` and `--no-color` flags no longer have an effect. Set `FORCE_COLOR` or `NO_COLOR` instead.
+These changes apply to the CLI with stdin, and to the Node.js API with anything other than a `URL`:
+
+- Schemas can only reference local files in the parent folder of the working directory (`cwd`) or below.
+- If stdin, a `Buffer` or a stream contains a URL, it is no longer loaded. Pass the URL itself instead.
 
 ### Node.js API
 
-- If you create or change AST nodes, such as in `transform()`, import `ts` from `@logflix/openapi-typescript`. Nodes from another TypeScript version may not work.
+If you create or change AST nodes, such as in `transform()`, import `ts` from this package. Nodes from another TypeScript version may not work.
 
-  ```diff
-  - import ts from "typescript";
-  + import { ts } from "@logflix/openapi-typescript";
-  ```
+```diff
+- import ts from "typescript";
++ import { ts } from "@logflix/openapi-typescript";
+```
 
-- If you pass the `redocly` option, create or load the config with `@redocly/openapi-core` 2.98.0 or a newer 2.x version. With `createConfig()`, put `extends` in the first argument. See the [example](./node#redoc-config).
-- Schemas passed as a string, object, `Buffer` or stream can only reference local files in the parent folder of `cwd` or below. A URL in a `Buffer` or stream is no longer loaded.
-- The `c` color helper is no longer exported. Use `styleText()` from `node:util` instead.
+If you pass the `redocly` option, create or load the config with `@redocly/openapi-core` 2.98.0 or a newer 2.x version ([example](./node#redoc-config)).
 
 ---
 
