@@ -94,6 +94,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /default-only:
+    get:
+      responses:
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        default:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResourceList"
   /media-json:
     get:
       responses:
@@ -113,6 +128,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResourceList"
   /media-text:
+    head:
+      responses:
+        200:
+          description: OK
+          content:
+            text/html:
+              schema:
+                type: string
     get:
       responses:
         200:
@@ -121,6 +144,15 @@ paths:
             text/html:
               schema:
                 type: string
+  /media-any:
+    get:
+      responses:
+        200:
+          description: OK
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ResourceList"
   /media-multiple:
     get:
       responses:

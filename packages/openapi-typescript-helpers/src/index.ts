@@ -118,11 +118,14 @@ export type OperationRequestBodyContent<T> =
     ? FilterKeys<NonNullable<OperationRequestBodyMediaContent<T>>, MediaType> | undefined
     : FilterKeys<OperationRequestBodyMediaContent<T>, MediaType>;
 
-/** Return all 2XX responses from a Response Object Map */
+/** The 2XX statuses of a Response Object Map, or `default` if it has none */
+export type SuccessStatus<T> = [keyof T & OkStatus] extends [never] ? keyof T & "default" : keyof T & OkStatus;
+
+/** Return all 2XX responses from a Response Object Map, or the default response if it has none */
 export type SuccessResponse<
   T extends Record<string | number, any>,
   Media extends MediaType = MediaType,
-> = GetResponseContent<T, Media, OkStatus>;
+> = GetResponseContent<T, Media, SuccessStatus<T>>;
 
 export type GetResponseContent<
   T extends Record<string | number, any>,

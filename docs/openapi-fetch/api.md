@@ -43,6 +43,14 @@ const client = createClient<paths>({
 });
 ```
 
+To use the `fetch` of [undici](https://undici.nodejs.org), pass its `Request` too, because it doesn’t accept the global one:
+
+```ts
+import { fetch, Request } from "undici";
+
+const client = createClient<paths>({ baseUrl: "https://myapi.dev/v1/", fetch, Request });
+```
+
 If it throws, the `onError()` callbacks of the middleware run, and the method throws the error.
 
 ## Fetch options
@@ -53,18 +61,18 @@ The following options apply to all request methods (`.GET()`, `.POST()`, etc.)
 client.GET("/my-url", options);
 ```
 
-| Name              | Type                                                              | Description                                                                                                                                                                                                                       |
-| :---------------- | :---------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `params`          | ParamsObject                                                      | [path](https://swagger.io/specification/#parameter-locations) and [query](https://swagger.io/specification/#parameter-locations) params for the endpoint                                                                          |
-| `body`            | `{ [name]:value }`                                                | [requestBody](https://spec.openapis.org/oas/latest.html#request-body-object) data for the endpoint                                                                                                                                |
-| `querySerializer` | QuerySerializer                                                   | (optional) Provide a [querySerializer](#queryserializer)                                                                                                                                                                          |
-| `bodySerializer`  | BodySerializer                                                    | (optional) Provide a [bodySerializer](#bodyserializer)                                                                                                                                                                            |
-| `pathSerializer`  | PathSerializer                                                    | (optional) Provide a [pathSerializer](#pathserializer)                                                                                                                                                                            |
-| `parseAs`         | `"json"` \| `"text"` \| `"arrayBuffer"` \| `"blob"` \| `"stream"` | (optional) Parse the response using [a built-in instance method](https://developer.mozilla.org/en-US/docs/Web/API/Response#instance_methods) (default: `"json"`). `"stream"` skips parsing altogether and returns the raw stream. |
-| `baseUrl`         | `string`                                                          | Prefix the fetch URL with this option (e.g. `"https://myapi.dev/v1/"`)                                                                                                                                                            |
-| `fetch`           | `fetch`                                                           | Fetch instance used for requests (default: fetch from `createClient`)                                                                                                                                                             |
-| `middleware`      | `Middleware[]`                                                    | [See docs](/openapi-fetch/middleware-auth)                                                                                                                                                                                        |
-| (Fetch options)   |                                                                   | Any valid fetch option (`headers`, `mode`, `cache`, `signal`, …) ([docs](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options))                                                                                         |
+| Name              | Type                                                              | Description                                                                                                                                                                                                                                                                               |
+| :---------------- | :---------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `params`          | ParamsObject                                                      | [path](https://swagger.io/specification/#parameter-locations) and [query](https://swagger.io/specification/#parameter-locations) params for the endpoint                                                                                                                                  |
+| `body`            | `{ [name]:value }`                                                | [requestBody](https://spec.openapis.org/oas/latest.html#request-body-object) data for the endpoint                                                                                                                                                                                        |
+| `querySerializer` | QuerySerializer                                                   | (optional) Provide a [querySerializer](#queryserializer)                                                                                                                                                                                                                                  |
+| `bodySerializer`  | BodySerializer                                                    | (optional) Provide a [bodySerializer](#bodyserializer)                                                                                                                                                                                                                                    |
+| `pathSerializer`  | PathSerializer                                                    | (optional) Provide a [pathSerializer](#pathserializer)                                                                                                                                                                                                                                    |
+| `parseAs`         | `"json"` \| `"text"` \| `"arrayBuffer"` \| `"blob"` \| `"stream"` | (optional) Parse the response using [a built-in instance method](https://developer.mozilla.org/en-US/docs/Web/API/Response#instance_methods) (default: `"json"`). `"stream"` skips parsing altogether and returns the raw stream. [Required](#parseas) if no successful response is JSON. |
+| `baseUrl`         | `string`                                                          | Prefix the fetch URL with this option (e.g. `"https://myapi.dev/v1/"`)                                                                                                                                                                                                                    |
+| `fetch`           | `fetch`                                                           | Fetch instance used for requests (default: fetch from `createClient`)                                                                                                                                                                                                                     |
+| `middleware`      | `Middleware[]`                                                    | [See docs](/openapi-fetch/middleware-auth)                                                                                                                                                                                                                                                |
+| (Fetch options)   |                                                                   | Any valid fetch option (`headers`, `mode`, `cache`, `signal`, …) ([docs](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options))                                                                                                                                                 |
 
 Any other option is a type error. If your framework adds options to `fetch()`, or you read custom properties from the `Request`, declare them:
 
@@ -74,6 +82,17 @@ declare global {
     customProperty?: string;
   }
 }
+```
+
+### parseAs
+
+At runtime, the client doesn’t know the content types in your schema, so it parses all responses as JSON by default. If an operation only has successful responses of other types, like `text/plain`, leaving out `parseAs` is a type error:
+
+```ts
+const report = await client.GET("/reports/{id}", {
+  params: { path: { id: 123 } },
+  parseAs: "text",
+});
 ```
 
 ## Request methods

@@ -1,3 +1,7 @@
+import { once } from "node:events";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import * as undici from "undici";
 import { describe, expect, test, vi } from "vitest";
 import createClient, { type BodySerializer, type ClientOptions, type FetchOptions } from "../../src/index.js";
 import { createObservedClient, headersToObj } from "../helpers.js";
@@ -368,6 +372,27 @@ describe("request", () => {
     });
 
     await client.GET("/resources", { Request: SpecialRequestImplementation });
+  });
+
+  test("works with undici", async () => {
+    const server = createServer((_req, res) => res.end(JSON.stringify([resource1]))).listen(0);
+    await once(server, "listening");
+    try {
+      const baseUrl = `http://localhost:${(server.address() as AddressInfo).port}`;
+      const client = createClient<paths>({ baseUrl, fetch: undici.fetch, Request: undici.Request });
+      await expect(client.GET("/resources")).resolves.toEqual([resource1]);
+    } finally {
+      server.close();
+    }
+
+    // @ts-expect-error the fetch of undici doesn’t accept the global Request
+    createClient<paths>({ fetch: undici.fetch });
+    // @ts-expect-error the global fetch doesn’t accept the Request of undici
+    createClient<paths>({ Request: undici.Request });
+    createClient<paths>({
+      // @ts-expect-error inline functions still get the type of the global Request
+      fetch: (request) => fetch(request.notAProperty),
+    });
   });
 
   test("passes the schema path and params to a custom fetch", async () => {
