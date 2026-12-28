@@ -2,6 +2,7 @@
 /** Separators (and prefixes, except for "simple") of the path styles */
 const JOINERS = { simple: ",", label: ".", matrix: ";" };
 const METHODS = ["GET", "PUT", "POST", "DELETE", "OPTIONS", "HEAD", "PATCH", "TRACE", "QUERY"];
+const JSON_HEADERS = { "Content-Type": "application/json" };
 const PATH_PARAM_RE = /\{[^{}]+\}/g;
 /** Leading "//" (makes the next segment the host), or a "." or ".." segment (removed by the URL parser) */
 const UNSAFE_PATH_RE = /^\/\/|(?:^|\/)\.\.?(?![^/?#])/;
@@ -48,11 +49,13 @@ export default function createClient(clientOptions) {
     bodySerializer: globalBodySerializer,
     pathSerializer: globalPathSerializer,
     headers: baseHeaders,
-    requestInitExt = undefined,
+    requestInitExt,
     ...baseOptions
   } = { ...clientOptions };
   requestInitExt = supportsRequestInitExt() ? requestInitExt : undefined;
   baseUrl = removeTrailingSlash(baseUrl);
+  const baseQuerySerializer =
+    typeof globalQuerySerializer === "function" ? globalQuerySerializer : createQuerySerializer(globalQuerySerializer);
   const globalMiddlewares = [];
 
   /**
@@ -80,10 +83,7 @@ export default function createClient(clientOptions) {
       finalBaseUrl = removeTrailingSlash(localBaseUrl) ?? baseUrl;
     }
 
-    let querySerializer =
-      typeof globalQuerySerializer === "function"
-        ? globalQuerySerializer
-        : createQuerySerializer(globalQuerySerializer);
+    let querySerializer = baseQuerySerializer;
     if (requestQuerySerializer) {
       querySerializer =
         typeof requestQuerySerializer === "function"
@@ -96,31 +96,27 @@ export default function createClient(clientOptions) {
 
     const pathSerializer = requestPathSerializer || globalPathSerializer || defaultPathSerializer;
 
-    const serializedBody =
-      body === undefined
-        ? undefined
-        : bodySerializer(
-            body,
-            // Note: we declare mergeHeaders() both here and below because it’s a bit of a chicken-or-egg situation:
-            // bodySerializer() needs all headers so we aren’t dropping ones set by the user, however,
-            // the result of this ALSO sets the lowest-priority content-type header. So we re-merge below,
-            // setting the content-type at the very beginning to be overwritten.
-            // Lastly, based on the way headers work, it’s not a simple “present-or-not” check because null intentionally un-sets headers.
-            mergeHeaders(baseHeaders, headers, params.header),
-          );
-    const finalHeaders = mergeHeaders(
-      // with no body, we should not to set Content-Type
-      serializedBody === undefined ||
-        // if serialized body is FormData; browser will correctly set Content-Type & boundary expression
-        serializedBody instanceof FormData
-        ? {}
-        : {
-            "Content-Type": "application/json",
-          },
-      baseHeaders,
-      headers,
-      params.header,
-    );
+    const mergeAllHeaders = (defaultHeaders) => mergeHeaders(defaultHeaders, baseHeaders, headers, params.header);
+    let finalHeaders;
+    let serializedBody;
+    if (body !== undefined) {
+      // defaultBodySerializer() only needs the headers if they change the content type, so usually one merge is enough
+      if (bodySerializer === defaultBodySerializer) {
+        finalHeaders = mergeAllHeaders(JSON_HEADERS);
+      }
+      serializedBody = bodySerializer(
+        body,
+        // Other serializers get only the headers set by the user, without the default Content-Type
+        finalHeaders?.get("Content-Type") === "application/json" ? undefined : mergeAllHeaders(),
+      );
+    }
+    // with no body, we should not set Content-Type
+    // if serialized body is FormData; browser will correctly set Content-Type & boundary expression
+    if (serializedBody === undefined || serializedBody instanceof FormData) {
+      finalHeaders = mergeAllHeaders();
+    }
+    // the default Content-Type comes first, because null in the headers of the user un-sets it
+    finalHeaders ??= mergeAllHeaders(JSON_HEADERS);
 
     // Client level middleware take priority over request-level middleware
     const finalMiddlewares = [...globalMiddlewares, ...requestMiddlewares];
@@ -460,37 +456,25 @@ export function createQuerySerializer(options) {
  * @see https://swagger.io/docs/specification/serialization/#path
  */
 export function defaultPathSerializer(pathname, pathParams) {
-  let nextURL = pathname;
-  for (const match of pathname.match(PATH_PARAM_RE) ?? []) {
-    let name = match.substring(1, match.length - 1);
-    let explode = false;
-    let style = "simple";
-    if (name.endsWith("*")) {
-      explode = true;
-      name = name.substring(0, name.length - 1);
-    }
-    if (name.startsWith(".")) {
-      style = "label";
-      name = name.substring(1);
-    } else if (name.startsWith(";")) {
-      style = "matrix";
-      name = name.substring(1);
+  const nextURL = pathname.replace(PATH_PARAM_RE, (match) => {
+    const explode = match.endsWith("*}");
+    let name = match.slice(1, explode ? -2 : -1);
+    const style = name.startsWith(".") ? "label" : name.startsWith(";") ? "matrix" : "simple";
+    if (style !== "simple") {
+      name = name.slice(1);
     }
     const value = pathParams?.[name];
     if (value === undefined || value === null) {
       throw new Error(`Missing path param "${name}"`);
     }
-    nextURL = nextURL.replace(
-      match,
-      Array.isArray(value)
-        ? serializeArrayParam(name, value, { style, explode })
-        : typeof value === "object"
-          ? () => serializeObjectParam(name, value, { style, explode }) // keys may contain "$"
-          : addPrefix(name, encodeURIComponent(value), style),
-    );
-  }
+    return Array.isArray(value)
+      ? serializeArrayParam(name, value, { style, explode })
+      : typeof value === "object"
+        ? serializeObjectParam(name, value, { style, explode })
+        : addPrefix(name, encodeURIComponent(value), style);
+  });
   // compare with the original, because the base URL and path may contain these on purpose
-  if (nextURL.split(UNSAFE_PATH_RE).length > pathname.split(UNSAFE_PATH_RE).length) {
+  if (nextURL !== pathname && nextURL.split(UNSAFE_PATH_RE).length > pathname.split(UNSAFE_PATH_RE).length) {
     throw new Error("Unsafe path params");
   }
   return nextURL;
