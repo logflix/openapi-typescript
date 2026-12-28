@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,25 +58,6 @@ export type $defs = Record<string, never>;
 export type operations = Record<string, never>;`,
       },
       // options: DEFAULT_OPTIONS,
-    ],
-    [
-      "input > string > URL",
-      {
-        given:
-          "https://raw.githubusercontent.com/Redocly/redocly-cli/13e753a4ca008293dab212ad3b70109166bf93c5/__tests__/lint/oas3.1/openapi.yaml",
-        want: new URL("simple-example.ts", EXAMPLES_DIR),
-        // options: DEFAULT_OPTIONS,
-      },
-    ],
-    [
-      "input > URL > remote",
-      {
-        given: new URL(
-          "https://raw.githubusercontent.com/Redocly/redocly-cli/13e753a4ca008293dab212ad3b70109166bf93c5/__tests__/lint/oas3.1/openapi.yaml",
-        ),
-        want: new URL("simple-example.ts", EXAMPLES_DIR),
-        // options: DEFAULT_OPTIONS,
-      },
     ],
     [
       "input > URL > local",
@@ -1821,6 +1804,37 @@ export type operations = Record<string, never>;`,
       ci?.timeout || 5000,
     );
   }
+
+  describe("input > remote", () => {
+    const server = createServer((req, res) => {
+      if (req.url !== "/openapi.yaml") {
+        res.writeHead(404).end();
+        return;
+      }
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.end(fs.readFileSync(new URL("./simple-example.yaml", EXAMPLES_DIR)));
+    });
+    let url: string;
+
+    beforeAll(async () => {
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+      url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/openapi.yaml`;
+    });
+
+    afterAll(() => {
+      server.close();
+    });
+
+    test.each([
+      ["string", (href: string) => href],
+      ["URL", (href: string) => new URL(href)],
+    ])("%s", async (_, createInput) => {
+      const result = astToString(await openapiTS(createInput(url)));
+      await expect(`${COMMENT_HEADER}${result}`).toMatchFileSnapshot(
+        fileURLToPath(new URL("./simple-example.ts", EXAMPLES_DIR)),
+      );
+    });
+  });
 
   test("doesn’t run a plugin file from the working directory", async () => {
     const previous = process.cwd();
