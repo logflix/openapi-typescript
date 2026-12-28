@@ -10,6 +10,7 @@ import type {
   RequiredKeysOf,
   ResponseObjectMap,
   SuccessResponse,
+  SuccessStatus,
   Writable,
 } from "@logflix/openapi-typescript-helpers";
 
@@ -38,6 +39,19 @@ export interface ClientOptions extends Omit<RequestInit, "headers"> {
   headers?: HeadersOptions;
   /** RequestInit extension object to pass as 2nd argument to fetch when supported (defaults to undefined) */
   requestInitExt?: Record<string, unknown>;
+}
+
+/**
+ * Options with the `fetch` and `Request` of a library like undici, whose types aren’t assignable to the global ones.
+ * Both are required, because a custom fetch may not accept the global `Request`.
+ */
+export interface CustomFetchOptions extends Omit<ClientOptions, "fetch" | "Request"> {
+  fetch: (
+    input: any,
+    init: Record<string, unknown> | undefined,
+    context: FetchContext,
+  ) => Promise<Pick<Response, "ok" | "status" | "text" | "json">>;
+  Request: new (url: string, init?: any) => Pick<Request, "method" | "url">;
 }
 
 export type HeadersOptions =
@@ -209,11 +223,36 @@ export type Middleware =
       onError: MiddlewareOnError;
     };
 
-/** Makes the init param optional unless it has required keys. Only `parseAs` is inferred, so that unknown keys are errors. */
+/** The content types of the successful responses of an operation */
+type SuccessContentType<Responses> = {
+  [Status in SuccessStatus<Responses>]: Responses[Status] extends { content: infer Content } ? keyof Content : never;
+}[SuccessStatus<Responses>];
+
+/** Is there a body, but never as JSON? Then the default `parseAs` would throw an error. */
+type IsNeverJSON<ContentType> = [ContentType] extends [never]
+  ? false
+  : string extends ContentType
+    ? false
+    : [Extract<ContentType, `${string}${"json" | "*"}${string}`>] extends [never]
+      ? true
+      : false;
+
+/** `parseAs` is required if no successful response is JSON. Responses to HEAD have no body. */
+type ParseAsOption<Operation, Method, As extends ParseAs> = Method extends "head"
+  ? { parseAs?: As }
+  : IsNeverJSON<SuccessContentType<ResponseObjectMap<Operation>>> extends true
+    ? { parseAs: As }
+    : { parseAs?: As };
+
+/** The options of an operation. Only `parseAs` is inferred, so that unknown keys are errors. */
+type InitOptions<Operation, Method, As extends ParseAs> = FetchOptions<Operation> &
+  ParseAsOption<Operation, Method, As>;
+
+/** Makes the init param optional unless it has required keys. */
 type InitParam<Params, Method, As extends ParseAs> =
-  RequiredKeysOf<FetchOptions<FilterKeys<Params, Method>>> extends never
-    ? [init?: FetchOptions<FilterKeys<Params, Method>> & { parseAs?: As }]
-    : [init: FetchOptions<FilterKeys<Params, Method>> & { parseAs?: As }];
+  RequiredKeysOf<InitOptions<FilterKeys<Params, Method>, Method, As>> extends never
+    ? [init?: InitOptions<FilterKeys<Params, Method>, Method, As>]
+    : [init: InitOptions<FilterKeys<Params, Method>, Method, As>];
 
 export type ClientMethod<
   Paths extends Record<string, Record<HttpMethod, {}>>,
@@ -311,6 +350,9 @@ export type MethodError<
     : never;
 
 export default function createClient<Paths extends {}, Media extends MediaType = MediaType>(
+  clientOptions: CustomFetchOptions,
+): Client<Paths, Media>;
+export default function createClient<Paths extends {}, Media extends MediaType = MediaType>(
   clientOptions?: ClientOptions,
 ): Client<Paths, Media>;
 
@@ -322,6 +364,9 @@ export declare function wrapAsPathBasedClient<Paths extends {}, Media extends Me
   client: Client<Paths, Media>,
 ): PathBasedClient<Paths, Media>;
 
+export declare function createPathBasedClient<Paths extends {}, Media extends MediaType = MediaType>(
+  clientOptions: CustomFetchOptions,
+): PathBasedClient<Paths, Media>;
 export declare function createPathBasedClient<Paths extends {}, Media extends MediaType = MediaType>(
   clientOptions?: ClientOptions,
 ): PathBasedClient<Paths, Media>;

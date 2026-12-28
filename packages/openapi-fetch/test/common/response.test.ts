@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { type MethodError, type MethodResponse, ResponseError } from "../../src/index.js";
+import { type MethodError, type MethodResponse, ResponseError, wrapAsPathBasedClient } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
 import type { components, paths } from "./schemas/common.js";
 
@@ -25,6 +25,11 @@ describe("response", () => {
       expectTypeOf(data).toEqualTypeOf<MethodResponse<typeof client, "get", "/mismatched-response">>();
     });
 
+    test("uses the default response if there is no 2XX response", async () => {
+      expectTypeOf(await client.GET("/default-only")).toEqualTypeOf<Resource[]>();
+      expectTypeOf(await client.GET("/error-default")).toEqualTypeOf<Resource[]>();
+    });
+
     describe("media union", () => {
       // ⚠️ Warning: DO NOT iterate over type tests! Deduplicating runtime tests
       // is good. But these do not test runtime.
@@ -37,7 +42,7 @@ describe("response", () => {
       });
 
       test("text/html", async () => {
-        expectTypeOf(await client.GET("/media-text")).toEqualTypeOf<string>();
+        expectTypeOf(await client.GET("/media-text", { parseAs: "text" })).toEqualTypeOf<string>();
       });
 
       test("multiple", async () => {
@@ -106,6 +111,29 @@ describe("response", () => {
       expect(data).toBeInstanceOf(ReadableStream);
       const result = await data?.getReader().read();
       expect(result?.value?.length).toBe(2);
+    });
+
+    test("is required if no successful response is JSON", async () => {
+      const client = createObservedClient<paths>({}, async () => new Response("text"));
+      const pathClient = wrapAsPathBasedClient(client);
+
+      // @ts-expect-error parseAs is missing
+      await expect(client.GET("/media-text")).rejects.toThrow(SyntaxError);
+      // @ts-expect-error parseAs is missing
+      await expect(client.GET("/media-text", {})).rejects.toThrow(SyntaxError);
+      // @ts-expect-error parseAs is missing
+      await expect(client.request("get", "/media-text")).rejects.toThrow(SyntaxError);
+      // @ts-expect-error parseAs is missing
+      await expect(pathClient["/media-text"].GET()).rejects.toThrow(SyntaxError);
+
+      const options = { parseAs: "text" } as const;
+      expectTypeOf(await client.request("get", "/media-text", options)).toEqualTypeOf<string>();
+      expectTypeOf(await pathClient["/media-text"].GET(options)).toEqualTypeOf<string>();
+    });
+
+    test("is optional without a body, or if the content type is a wildcard", async () => {
+      await client.HEAD("/media-text");
+      expectTypeOf(await client.GET("/media-any")).toEqualTypeOf<Resource[]>();
     });
 
     test("use the selected content", async () => {
