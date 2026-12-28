@@ -1,5 +1,48 @@
 # openapi-typescript
 
+## 8.1.1
+
+### Patch Changes
+
+- [#40](https://github.com/logflix/openapi-typescript/pull/40) [`1132525`](https://github.com/logflix/openapi-typescript/commit/11325252188afa1d2d3b642543c8b19bcf35f420) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix schemas that gave invalid TypeScript:
+  
+  - With `--path-params-as-types`, paths can match other paths, like `/users/me` or `/users/{id}/pets` and `/users/{id}`. For those schemas, `paths` is a type instead of an interface.
+  - With `--path-params-as-types`, paths can have only boolean params. `/active/{active}` is now `/active/true` and `/active/false`.
+  - A schema in the `oneOf` or `anyOf` of another schema can have that schema in its `allOf`.
+
+- [#42](https://github.com/logflix/openapi-typescript/pull/42) [`c0fc453`](https://github.com/logflix/openapi-typescript/commit/c0fc4532ac575f1711778720762258d09d35977c) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix wrong types of schemas with a discriminator:
+  
+  - If a schema limits the values of the property with an `enum` or `const`, the name of the schema doesn't replace them.
+  - A `mapping` has priority over the name of a schema that is also in a `oneOf` without a mapping.
+  - `allOf` with a discriminated union, and `allOf` outside of a named schema, keep the property as it is.
+  - The discriminator of a parent is found through any number of `allOf` levels, and also if it isn't the first schema in `allOf`.
+  - `required` next to `allOf` applies to schemas that are used in a discriminated union.
+  - With `--enum`, the values use the enum of the property (like `PetType.Cat`) instead of a new one.
+
+- [#45](https://github.com/logflix/openapi-typescript/pull/45) [`e1bf70b`](https://github.com/logflix/openapi-typescript/commit/e1bf70b8b365c01d1d94d09e9c1baa8de20546a1) Thanks [@ranisalt](https://github.com/ranisalt)! - Follow more of the Redocly config:
+  
+  - The CLI uses the settings of each API under `apis`, like `rules` and `decorators`. Before, only the settings at the top of the file applied.
+  - Problems listed in `.redocly.lint-ignore.yaml` no longer stop the generation.
+
+- [#39](https://github.com/logflix/openapi-typescript/pull/39) [`9be0100`](https://github.com/logflix/openapi-typescript/commit/9be0100bcbe4acb4abbb4f1d5f0bd97623531c04) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix schemas that crashed the generator or gave invalid TypeScript:
+  
+  - Property and schema names can contain a percent sign, like `25%`.
+  - With `--enum`, values can be an empty string, and values with the same name after removing special characters get a counter, like `a_b_2`.
+  - With `--make-paths-enum`, paths with the same name keep the names of their params, like `GetBlockBlockId`.
+  - With `--root-types-no-schema-prefix`, names that start with a number get the prefix `Value`.
+  - `--enum-values` works with `--immutable` for enums inside of arrays.
+
+- [#41](https://github.com/logflix/openapi-typescript/pull/41) [`be107c6`](https://github.com/logflix/openapi-typescript/commit/be107c6efc5b4fd3cb2535b840334d710e61d85f) Thanks [@ranisalt](https://github.com/ranisalt)! - Fix schemas that gave wrong types:
+  
+  - `properties` next to `anyOf` apply to all variants, instead of being another variant.
+  - A list of types next to `anyOf` or `oneOf`, like `["object", "null"]`, doesn't make the variants unusable.
+  - Empty objects in `allOf` don't forbid the properties of the other schemas.
+  - With `--array-length`, tuples have between `minItems` and `maxItems` items.
+  - `prefixItems` with `items` gives a tuple that allows more items.
+  - `$defs` in a schema are optional. References to them use `NonNullable`.
+  - With `--enum`, enums can have `null` values.
+  - `readOnly` and `writeOnly` of a referenced schema apply to the property.
+
 ## 8.1.0
 
 ### Minor Changes
