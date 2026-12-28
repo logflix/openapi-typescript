@@ -2,14 +2,7 @@ import { performance } from "node:perf_hooks";
 import ts from "typescript";
 import { addJSDocComment, oapiRef, stringToAST, tsModifiers, tsPropertyIndex } from "../lib/ts.js";
 import { createRef, debug, getEntries } from "../lib/utils.js";
-import type {
-  GlobalContext,
-  OperationObject,
-  ParameterObject,
-  PathItemObject,
-  PathsObject,
-  ReferenceObject,
-} from "../types.js";
+import type { GlobalContext, OperationObject, ParameterObject, PathItemObject, PathsObject } from "../types.js";
 import transformPathItemObject, { METHODS } from "./path-item-object.js";
 
 const PATH_PARAM_RE = /\{[^}]+\}/g;
@@ -116,13 +109,11 @@ function extractPathParams(pathItemObject: PathItemObject, ctx: GlobalContext) {
     }
   }
   const operations = [
-    ...METHODS.filter((method) => method in pathItemObject).map((method) => pathItemObject[method]),
+    ...METHODS.map((method) => pathItemObject[method]),
     ...Object.values(pathItemObject.additionalOperations ?? {}),
   ];
   for (const operation of operations) {
-    const resolvedMethod = (operation as ReferenceObject).$ref
-      ? ctx.resolve<OperationObject>((operation as ReferenceObject).$ref)
-      : (operation as OperationObject);
+    const resolvedMethod = operation && "$ref" in operation ? ctx.resolve<OperationObject>(operation.$ref) : operation;
     if (resolvedMethod?.parameters) {
       for (const p of resolvedMethod.parameters) {
         const resolvedParam = "$ref" in p && p.$ref ? ctx.resolve<ParameterObject>(p.$ref) : (p as ParameterObject);

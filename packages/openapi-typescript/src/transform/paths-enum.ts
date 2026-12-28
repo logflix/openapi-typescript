@@ -12,7 +12,7 @@ export default function makeApiPathsEnum(pathsObject: PathsObject): ts.EnumDecla
     const operations = Object.entries(pathItemObject).flatMap(([key, value]) =>
       key === "additionalOperations"
         ? Object.entries<OperationObject>(value)
-        : (METHODS as string[]).includes(key)
+        : (METHODS as readonly string[]).includes(key)
           ? [[key, value] as [string, OperationObject]]
           : [],
     );

@@ -11,9 +11,9 @@ import type {
 import transformOperationObject, { injectOperationObject } from "./operation-object.js";
 import { transformParametersArray } from "./parameters-array.js";
 
-export type Method = "get" | "put" | "post" | "delete" | "options" | "head" | "patch" | "trace" | "query";
+export const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"] as const;
 
-export const METHODS: Method[] = ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"];
+export type Method = (typeof METHODS)[number];
 
 /**
  * Transform PathItem nodes (4.8.9)
@@ -36,7 +36,7 @@ export default function transformPathItemObject(pathItem: PathItemObject, option
     if (method === "query" && !pathItem.query) {
       continue;
     }
-    type.push(transformOperation(method, pathItem[method], pathItem, createRef([options.path, method]), options));
+    type.push(transformOperation(method, pathItem[method], pathItem, options));
   }
 
   // custom methods
@@ -48,13 +48,10 @@ export default function transformPathItemObject(pathItem: PathItemObject, option
         /* questionToken */ undefined,
         /* type          */ ts.factory.createTypeLiteralNode(
           getEntries(pathItem.additionalOperations, options.ctx).map(([method, operationObject]) =>
-            transformOperation(
-              method,
-              operationObject,
-              pathItem,
-              createRef([options.path, "additionalOperations", method]),
-              options,
-            ),
+            transformOperation(method, operationObject, pathItem, {
+              ...options,
+              path: createRef([options.path, "additionalOperations"]),
+            }),
           ),
         ),
       ),
@@ -69,7 +66,6 @@ function transformOperation(
   method: string,
   operationObject: OperationObject | ReferenceObject | undefined,
   pathItem: PathItemObject,
-  path: string,
   options: TransformNodeOptions,
 ): ts.PropertySignature {
   if (
@@ -102,6 +98,7 @@ function transformOperation(
     }
   }
 
+  const operationOptions = { ...options, path: createRef([options.path, method]) };
   let operationType: ts.TypeNode;
   if ("$ref" in operationObject) {
     operationType = oapiRef(operationObject.$ref);
@@ -114,14 +111,11 @@ function transformOperation(
     injectOperationObject(
       operationId,
       { ...operationObject, parameters: Object.values(keyedParameters) },
-      { ...options, path },
+      operationOptions,
     );
   } else {
     operationType = ts.factory.createTypeLiteralNode(
-      transformOperationObject(
-        { ...operationObject, parameters: Object.values(keyedParameters) },
-        { ...options, path },
-      ),
+      transformOperationObject({ ...operationObject, parameters: Object.values(keyedParameters) }, operationOptions),
     );
   }
   const property = ts.factory.createPropertySignature(

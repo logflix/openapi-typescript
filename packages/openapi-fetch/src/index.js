@@ -265,9 +265,8 @@ export default function createClient(clientOptions) {
 
   return {
     request(method, url, init) {
-      const upperCased = method.toUpperCase();
       // custom methods are case-sensitive
-      return coreFetch(url, { ...init, method: METHODS.includes(upperCased) ? upperCased : method });
+      return coreFetch(url, { ...init, method: METHODS.find((m) => m === method.toUpperCase()) ?? method });
     },
     /** Call an endpoint with GET(), PUT(), etc. */
     ...Object.fromEntries(METHODS.map((method) => [method, (url, init) => coreFetch(url, { ...init, method })])),

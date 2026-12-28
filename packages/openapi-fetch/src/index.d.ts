@@ -226,26 +226,19 @@ type AdditionalOperations<PathItem> = PathItem extends { additionalOperations: i
 /** The custom methods in the `additionalOperations` of any path */
 type AdditionalMethod<Paths> = { [Path in keyof Paths]: keyof AdditionalOperations<Paths[Path]> }[keyof Paths] & string;
 
+/** The operations of a path by method, including the custom ones */
+type AllOperations<PathItem> = PathItem & AdditionalOperations<PathItem>;
+
 /** All paths that have the given method, including custom ones */
-type PathsWithAnyMethod<Paths extends {}, Method extends string> = Method extends HttpMethod
-  ? PathsWithMethod<Paths, Method>
-  : {
-      [Path in keyof Paths]: AdditionalOperations<Paths[Path]> extends { [K in Method]: any } ? Path : never;
-    }[keyof Paths];
+type PathsWithAnyMethod<Paths, Method extends string> = {
+  [Path in keyof Paths]: AllOperations<Paths[Path]> extends { [K in Method]: any } ? Path : never;
+}[keyof Paths];
 
-/** The object that has the operation of the given method */
-type OperationsWithMethod<PathItem, Method extends string> = Method extends HttpMethod
-  ? PathItem
-  : AdditionalOperations<PathItem>;
-
-/** The operation of the given method */
-type OperationWithMethod<PathItem, Method extends string> =
-  FilterKeys<OperationsWithMethod<PathItem, Method>, Method> extends infer Operation extends Record<
-    string | number,
-    any
-  >
-    ? Operation
-    : never;
+/** The operation of the given method, including custom ones */
+type OperationWithMethod<PathItem, Method extends string> = Extract<
+  FilterKeys<AllOperations<PathItem>, Method>,
+  Record<string | number, any>
+>;
 
 export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, {}>>, Media extends MediaType> = <
   Method extends HttpMethod | AdditionalMethod<Paths>,
@@ -254,7 +247,7 @@ export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, 
 >(
   method: Method,
   url: Path,
-  ...init: InitParam<OperationsWithMethod<Paths[Path], Method>, Method, As>
+  ...init: InitParam<AllOperations<Paths[Path]>, Method, As>
 ) => Promise<ResponseData<OperationWithMethod<Paths[Path], Method>, { parseAs: As }, Media>>;
 
 export type ClientForPath<PathInfo extends Record<string | number, any>, Media extends MediaType> = {
