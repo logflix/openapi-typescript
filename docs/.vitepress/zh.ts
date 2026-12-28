@@ -4,15 +4,6 @@ export default defineConfig({
   lang: "zh-Hans",
   description: "在 TypeScript 中使用 OpenAPI 3.0 和 3.1 的模式。",
   themeConfig: {
-    nav: [
-      {
-        text: "版本",
-        items: [
-          { text: "当前版本", link: "/zh/introduction" },
-          { text: "6.x", link: "/6.x/introduction" },
-        ],
-      },
-    ],
     sidebar: {
       "/zh/": [
         {

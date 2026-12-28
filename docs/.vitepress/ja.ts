@@ -4,15 +4,6 @@ export default defineConfig({
   lang: "ja",
   description: "OpenAPI 3.0および3.1のスキーマをTypeScriptで使用する方法。",
   themeConfig: {
-    nav: [
-      {
-        text: "バージョン",
-        items: [
-          { text: "現行版", link: "/ja/introduction" },
-          { text: "6.x", link: "/6.x/introduction" },
-        ],
-      },
-    ],
     sidebar: {
       "/ja/": [
         {
