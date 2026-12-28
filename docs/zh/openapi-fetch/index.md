@@ -6,6 +6,16 @@ title: openapi-fetch
 
 `openapi-fetch`是一个类型安全的`fetch`客户端，用于拉取您的OpenAPI模式。大小为**6.5 kB**，几乎没有运行时。适用于React、Vue、Svelte或纯JS。
 
+| 库                       | 大小（min） | “GET” 请求\*                 |
+| :----------------------- | ----------: | :--------------------------- |
+| openapi-fetch            |    `6.5 kB` | `21.8k` 操作/秒（最快）      |
+| openapi-typescript-fetch |      `3 kB` | `20.5k` 操作/秒（最快）      |
+| feature-fetch            |     `14 kB` | `18.0k` 操作/秒（1.2× 较慢） |
+| superagent               |     `79 kB` | `15.0k` 操作/秒（1.5× 较慢） |
+| axios                    |     `63 kB` | `14.7k` 操作/秒（1.5× 较慢） |
+
+_\* [基准测试结果仅供参考](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-fetch/test/bench/compare.js)，于 2026 年 12 月使用 Node.js 26 和本地服务器测得，因机器和浏览器而异。各库之间的相对性能更为可靠。_
+
 语法灵感来自流行的库，如`react-query`或`Apollo client`，但没有所有这些功能，并且包大小仅为6.5 kB。
 
 ::: code-group

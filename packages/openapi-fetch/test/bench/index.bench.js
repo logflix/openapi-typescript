@@ -1,3 +1,4 @@
+// The clients share one process here, which skews the comparison. compare.js measures the published numbers.
 import { once } from "node:events";
 import { createServer } from "node:http";
 import axios from "axios";
