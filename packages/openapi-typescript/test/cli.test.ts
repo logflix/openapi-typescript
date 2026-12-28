@@ -301,6 +301,61 @@ describe("CLI", () => {
       }
     });
 
+    describe("per-API and ignored rules", () => {
+      const operation = (operationId: string) => ({ operationId, responses: { 200: { description: "OK" } } });
+      const schema = {
+        openapi: "3.1.0",
+        info: { title: "Test", version: "1.0.0" },
+        paths: { "/pets": { get: operation("listPets"), post: operation("createPet") } },
+      };
+      const files = { root: "./api.json", "x-openapi-ts": { output: "./api.ts" } };
+
+      let cwd: string;
+      beforeEach(() => {
+        cwd = fs.mkdtempSync(path.join(os.tmpdir(), "openapi-typescript-"));
+        fs.writeFileSync(path.join(cwd, "api.json"), JSON.stringify(schema));
+      });
+      afterEach(() => {
+        fs.rmSync(cwd, { recursive: true, force: true });
+      });
+
+      const generate = async (config: unknown) => {
+        fs.writeFileSync(path.join(cwd, "redocly.yaml"), JSON.stringify(config));
+        await runCLI([], { cwd });
+        return fs.readFileSync(path.join(cwd, "api.ts"), "utf8");
+      };
+
+      test("decorators of an API", async () => {
+        const decorators = { "filter-in": { property: "operationId", value: ["listPets"] } };
+        const types = await generate({ apis: { pets: { ...files, decorators } } });
+        expect(types).toContain("listPets");
+        expect(types).not.toContain("createPet");
+      });
+
+      test("rules of an API", async () => {
+        const rules = { "operation-summary": "error" };
+        await expect(generate({ apis: { pets: { ...files, rules } } })).rejects.toThrow("summary");
+        await expect(
+          generate({ rules, apis: { pets: { ...files, rules: { "operation-summary": "off" } } } }),
+        ).resolves.toContain("listPets");
+      });
+
+      test("problems in .redocly.lint-ignore.yaml", async () => {
+        const config = { rules: { "operation-summary": "error" }, apis: { pets: files } };
+        const ignore = (...pointers: string[]) =>
+          fs.writeFileSync(
+            path.join(cwd, ".redocly.lint-ignore.yaml"),
+            JSON.stringify({ "api.json": { "operation-summary": pointers } }),
+          );
+
+        ignore("#/paths/~1pets/get/summary", "#/paths/~1pets/post/summary");
+        expect(await generate(config)).toContain("listPets");
+
+        ignore("#/paths/~1pets/get/summary");
+        await expect(generate(config)).rejects.toThrow("#/paths/~1pets/post/summary");
+      });
+    });
+
     test.skipIf(os.platform() === "win32")("lint error", async () => {
       const cwd = new URL("./fixtures/redocly-lint-error", import.meta.url);
 

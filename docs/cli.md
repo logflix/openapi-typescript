@@ -72,6 +72,8 @@ A `redocly.yaml` file isn’t required to use openapi-typescript. By default, th
 npx openapi-typescript --redocly ./path/to/redocly.yaml
 ```
 
+Each entry under `apis` can also have its own `rules` and `decorators`. For example, use [filter-in](https://redocly.com/docs/cli/decorators/filter-in) to only generate types for some operations. Problems listed in a `.redocly.lint-ignore.yaml` file next to the config are ignored.
+
 You can read more about the Redoc’s configuration options [in their docs](https://redocly.com/docs/cli/configuration/).
 
 ## Auth
