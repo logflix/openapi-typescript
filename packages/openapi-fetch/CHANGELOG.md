@@ -1,5 +1,35 @@
 # openapi-fetch
 
+## 0.19.0
+
+### Minor Changes
+
+- [#25](https://github.com/logflix/openapi-typescript/pull/25) [`9335647`](https://github.com/logflix/openapi-typescript/commit/93356474e09b19feafb21c1214f9837ad8b988e2) Thanks [@ranisalt](https://github.com/ranisalt)! - Pass `{ schemaPath, params }` to a custom `fetch` as the third argument, so that it can trace requests by their OpenAPI path.
+
+- [#33](https://github.com/logflix/openapi-typescript/pull/33) [`75e2307`](https://github.com/logflix/openapi-typescript/commit/75e230798ae5aa0657edb1d5a2ab1cffd2bf4184) Thanks [@ranisalt](https://github.com/ranisalt)! - Support the HTTP methods of OpenAPI 3.2: `query`, which also adds `client.QUERY()`, and the custom methods in `additionalOperations`, which you can call with `client.request("COPY", "/url")`. The types of paths that don’t use them are unchanged.
+
+- [#26](https://github.com/logflix/openapi-typescript/pull/26) [`e2b3826`](https://github.com/logflix/openapi-typescript/commit/e2b3826ff9ad3ea9090cad8501292df0f988c360) Thanks [@ranisalt](https://github.com/ranisalt)! - **Breaking:** throw when a path param is missing, `undefined` or `null`, instead of sending the request with its placeholder, such as `/users/{id}`. A custom `pathSerializer` now runs without path params too, and gets `{}`.
+
+- [#36](https://github.com/logflix/openapi-typescript/pull/36) [`6ad0275`](https://github.com/logflix/openapi-typescript/commit/6ad027536920d83ef262b137d9e146c8f875c99f) Thanks [@ranisalt](https://github.com/ranisalt)! - Support `in: querystring` params of OpenAPI 3.2, which you can pass as `params.querystring`.
+
+- [#24](https://github.com/logflix/openapi-typescript/pull/24) [`d1ad25b`](https://github.com/logflix/openapi-typescript/commit/d1ad25b8049395df60943586917f3214a734d2b7) Thanks [@ranisalt](https://github.com/ranisalt)! - **Breaking:** return the data directly, and throw a `ResponseError` if the response is not 2xx.
+  
+  ```diff
+  - const { data, error, response } = await client.GET("/url");
+  + const data = await client.GET("/url");
+  ```
+  
+  The error has the `status`, `body`, `response` and `schemaPath`. The new `MethodError` type gives the type of its `body`. To read the headers of a successful response, use an `onResponse()` middleware.
+  
+  `FetchResponse` is replaced with `ResponseData`, and `MaybeOptionalInit` is removed.
+
+- [#24](https://github.com/logflix/openapi-typescript/pull/24) [`d1ad25b`](https://github.com/logflix/openapi-typescript/commit/d1ad25b8049395df60943586917f3214a734d2b7) Thanks [@ranisalt](https://github.com/ranisalt)! - **Breaking:** make unknown request options, path params and query params type errors. To pass custom properties to the `Request`, declare them in the global `RequestInit` interface. Also add the missing type of the `Request` option.
+
+### Patch Changes
+
+- Updated dependencies [[`75e2307`](https://github.com/logflix/openapi-typescript/commit/75e230798ae5aa0657edb1d5a2ab1cffd2bf4184)]:
+  - @logflix/openapi-typescript-helpers@0.3.0
+
 ## 0.18.0
 
 ### Minor Changes
