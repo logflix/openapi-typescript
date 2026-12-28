@@ -14,10 +14,10 @@ Styling fixes are also welcome (contrast improvements, styling bugs, general fro
 
 ## Additions & Larger edits
 
-Opening a [draft pull request](https://github.com/logflix/openapi-typescript/pulls) with a short outline of your plan would be appreciated for all of the following:
+[Opening an issue](https://github.com/logflix/openapi-typescript/issues) would be appreciated for all of the following:
 
 - Adding a new section or page
 - Restructuring the docs
 - Major rewrites
 
-All of the above are welcome! But if you open a finished PR without discussing the plan ahead of time, it will probably be rejected. Be sure to save your own time by talking about big changes first!
+All of the above are welcome! But if you just opened a PR without discussing the plan ahead-of-time, it will probably be rejected. Be sure to save your own time by talking about big changes first!
