@@ -1,5 +1,11 @@
 # openapi-typescript-helpers
 
+## 0.3.0
+
+### Minor Changes
+
+- [#33](https://github.com/logflix/openapi-typescript/pull/33) [`75e2307`](https://github.com/logflix/openapi-typescript/commit/75e230798ae5aa0657edb1d5a2ab1cffd2bf4184) Thanks [@ranisalt](https://github.com/ranisalt)! - Support the HTTP methods of OpenAPI 3.2: `query`, which also adds `client.QUERY()`, and the custom methods in `additionalOperations`, which you can call with `client.request("COPY", "/url")`. The types of paths that don’t use them are unchanged.
+
 ## 0.2.0
 
 ### Minor Changes

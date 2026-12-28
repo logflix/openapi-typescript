@@ -1,5 +1,21 @@
 # openapi-typescript
 
+## 8.1.0
+
+### Minor Changes
+
+- [#36](https://github.com/logflix/openapi-typescript/pull/36) [`6ad0275`](https://github.com/logflix/openapi-typescript/commit/6ad027536920d83ef262b137d9e146c8f875c99f) Thanks [@ranisalt](https://github.com/ranisalt)! - Support the `defaultMapping` of discriminators in OpenAPI 3.2. The discriminator property of the fallback schema stays as it is in the schema, instead of being required and having the name of the schema.
+
+- [#33](https://github.com/logflix/openapi-typescript/pull/33) [`75e2307`](https://github.com/logflix/openapi-typescript/commit/75e230798ae5aa0657edb1d5a2ab1cffd2bf4184) Thanks [@ranisalt](https://github.com/ranisalt)! - Support the HTTP methods of OpenAPI 3.2: `query`, which also adds `client.QUERY()`, and the custom methods in `additionalOperations`, which you can call with `client.request("COPY", "/url")`. The types of paths that don’t use them are unchanged.
+
+- [#36](https://github.com/logflix/openapi-typescript/pull/36) [`6ad0275`](https://github.com/logflix/openapi-typescript/commit/6ad027536920d83ef262b137d9e146c8f875c99f) Thanks [@ranisalt](https://github.com/ranisalt)! - Support `in: querystring` params of OpenAPI 3.2, which you can pass as `params.querystring`.
+
+- [#34](https://github.com/logflix/openapi-typescript/pull/34) [`caf8cff`](https://github.com/logflix/openapi-typescript/commit/caf8cff5ee0dcd7de594e1b5ba6259cf565b6a2f) Thanks [@ranisalt](https://github.com/ranisalt)! - Support the media types of OpenAPI 3.2: `itemSchema`, whose type is an array of the items, and `components.mediaTypes`. Also follow the `$ref` of a media type in a response, which was `unknown`.
+
+### Patch Changes
+
+- [#31](https://github.com/logflix/openapi-typescript/pull/31) [`e11e2b4`](https://github.com/logflix/openapi-typescript/commit/e11e2b44e12277d5af30654c1ab42f5e920016b7) Thanks [@ranisalt](https://github.com/ranisalt)! - Point the documentation links in CLI error messages to the docs of this fork.
+
 ## 8.0.0
 
 ### Major Changes
