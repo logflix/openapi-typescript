@@ -11,24 +11,6 @@ description: このプロジェクトに関する追加情報
 
 # openapi-typescriptについて
 
-## 利用者
-
-- [**Bigcommerce**](https://github.com/bigcommerce/bigcommerce-api-node): BigCommerce API 用の Node SDK
-- [**Budibase**](https://github.com/Budibase/budibase): 内部ツール、ワークフロー、および管理ダッシュボードを作成するためのローコードプラットフォーム
-- [**Fedora `fmn`**](https://github.com/fedora-infra/fmn): Fedora メッセージインフラストラクチャのツールと API
-- [**Fingerprint**](https://github.com/fingerprintjs/fingerprintjs-pro-server-api-node-sdk): 大規模なアプリケーション向けのデバイスフィンガープリンティング
-- [**Google Firebase CLI**](https://github.com/firebase/firebase-tools): Google Firebase プラットフォーム用の公式 CLI
-- [**GitHub Octokit**](https://github.com/octokit): GitHub API の公式 SDK
-- [**Lotus**](https://github.com/uselotus/lotus): オープンソースの価格設定およびパッケージングインフラストラクチャ
-- [**Jitsu**](https://github.com/jitsucom/jitsu): モダンでオープンソースのデータ収集/データパイプライン
-- [**Medusa**](https://github.com/medusajs/medusa): デジタルコマースの構築ブロック
-- [**Netlify**](https://netlify.com): モダンな開発プラットフォーム
-- [**Nuxt**](https://github.com/unjs/nitro): 直感的な Vue フレームワーク
-- [**Relevance AI**](https://github.com/RelevanceAI/relevance-js-sdk): AI チェーンの構築と展開
-- [**Revolt**](https://github.com/revoltchat/api): オープンソースのユーザー優先チャットプラットフォーム
-- [**Spacebar**](https://github.com/spacebarchat): 無料でオープンソースの自ホスト可能な Discord 互換のチャット/音声/ビデオプラットフォーム
-- [**Supabase**](https://github.com/supabase/supabase): オープンソースの Firebase 代替
-
 ## プロジェクトの目標
 
 ### openapi-typescript
@@ -45,14 +27,18 @@ description: このプロジェクトに関する追加情報
 2. ネイティブの Fetch API を尊重しつつ、（`await res.json()` などの）ボイラープレートを削減すること。
 3. 可能な限り軽量で高性能であること。
 
-## メインテナー
+## メンテナー
 
-This library is currently maintained by these amazing individuals:
+このフォークは [Logflix](https://github.com/logflix) がメンテナンスしています。
+
+## オリジナルプロジェクト
+
+このプロジェクトは、Drew Powers 氏が作成した [openapi-typescript](https://github.com/openapi-ts/openapi-typescript) のフォークです。オリジナルプロジェクトは、以下の方々がメンテナンスしていました：
 
 <VPTeamMembers size="small" :members="data.maintainers" />
 
 ## 貢献者
 
-And thanks to 100+ amazing contributors, without whom these projects wouldn’t be possible:
+また、オリジナルプロジェクトに貢献した100名以上のコントリビューターに感謝します。皆さんなしでは、このフォークは存在しませんでした：
 
 <Contributors :contributors="data.contributors" />

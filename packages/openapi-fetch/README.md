@@ -1,18 +1,8 @@
 <img src="../../docs/public/assets/openapi-fetch.svg" alt="openapi-fetch" width="216" height="40" />
 
-openapi-fetch is a type-safe fetch client that pulls in your OpenAPI schema. Weighs **6 kb** and has virtually zero runtime. Works with React, Vue, Svelte, or vanilla JS.
+openapi-fetch is a type-safe fetch client that pulls in your OpenAPI schema. Weighs **6.5 kB** and has virtually zero runtime. Works with React, Vue, Svelte, or vanilla JS.
 
-| Library                  | Size (min) | “GET” request\*            |
-| :----------------------- | ---------: | :------------------------- |
-| openapi-fetch            |     `6 kB` | `300k` ops/s (fastest)     |
-| openapi-typescript-fetch |     `3 kB` | `300k` ops/s (fastest)     |
-| feature-fetch            |    `15 kB` | `300k` ops/s (fastest)     |
-| axios                    |    `32 kB` | `225k` ops/s (1.3× slower) |
-| superagent               |    `55 kB` | `50k` ops/s (6× slower)    |
-
-_\* [Benchmarks are approximate](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-fetch/test/bench/index.bench.js) to just show rough baseline and will differ among machines and browsers. The relative performance between libraries is more reliable._
-
-The syntax is inspired by popular libraries like react-query or Apollo client, but without all the bells and whistles and in a 6 kb package.
+The syntax is inspired by popular libraries like react-query or Apollo client, but without all the bells and whistles and in a 6.5 kB package.
 
 ```ts
 import createClient from "@logflix/openapi-fetch";
@@ -45,7 +35,7 @@ Notice there are no generics, and no manual typing. Your endpoint’s request an
 - ✅ No manual typing of your API
 - ✅ Eliminates `any` types that hide bugs
 - ✅ Also eliminates `as` type overrides that can also hide bugs
-- ✅ All of this in a **6 kb** client package 🎉
+- ✅ All of this in a **6.5 kB** client package 🎉
 
 ## Setup
 

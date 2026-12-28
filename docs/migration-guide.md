@@ -79,4 +79,4 @@ The biggest change is the handling of `string`s—in 6.x a string could refer to
 
 ---
 
-[See the full CHANGELOG](https://github.com/openapi-ts/openapi-typescript/blob/main/packages/openapi-typescript/CHANGELOG.md)
+[See the full CHANGELOG](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-typescript/CHANGELOG.md)

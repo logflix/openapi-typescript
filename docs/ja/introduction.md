@@ -7,7 +7,7 @@ description: クイックスタート
 
 openapi-typescriptは、[OpenAPI 3.0 & 3.1](https://spec.openapis.org/oas/latest.html) スキーマをNode.jsを使用して素早くTypeScriptに変換します。Java/node-gyp/OpenAPIサーバーの実行は不要です。
 
-このコードは[MITライセンス](https://github.com/openapi-ts/openapi-typescript/blob/main/packages/openapi-typescript/LICENSE)で保護されており、無料で利用可能です。
+このコードは[MITライセンス](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-typescript/LICENSE)で保護されており、無料で利用可能です。
 
 ::: tip
 
@@ -26,7 +26,7 @@ _注: OpenAPI 2.xはバージョン `5.x` およびそれ以前でサポート�
 
 ## 使用例
 
-👀 [使用例を見る](https://github.com/openapi-ts/openapi-typescript/blob/main/packages/openapi-typescript/examples/)
+👀 [使用例を見る](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-typescript/examples/)
 
 ## セットアップ
 
