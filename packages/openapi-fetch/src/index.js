@@ -474,14 +474,13 @@ export function defaultBodySerializer(body, headers) {
   if (body instanceof FormData) {
     return body;
   }
-  if (headers) {
-    const contentType =
-      headers.get instanceof Function
-        ? (headers.get("Content-Type") ?? headers.get("content-type"))
-        : (headers["Content-Type"] ?? headers["content-type"]);
-    if (contentType === "application/x-www-form-urlencoded") {
-      return new URLSearchParams(body).toString();
-    }
+  const contentType = headers && mergeHeaders(headers).get("Content-Type");
+  if (contentType === "application/x-www-form-urlencoded") {
+    return new URLSearchParams(body).toString();
+  }
+  // strings of other types, like text/plain, are sent as they are
+  if (typeof body === "string" && contentType && !/json/i.test(contentType)) {
+    return body;
   }
   return JSON.stringify(body);
 }

@@ -286,6 +286,23 @@ describe("request", () => {
       expect(bodyText).toBe("key1=value1&key2=value2");
     });
 
+    test.each([
+      ["text/plain", "Hello"],
+      ["text/plain;charset=UTF-8", "Hello"],
+      ["application/xml", "Hello"],
+      ["application/json", '"Hello"'],
+      ["application/vnd.api+json", '"Hello"'],
+      ["Application/JSON", '"Hello"'],
+      [undefined, '"Hello"'],
+    ])("string body with Content-Type %s", async (contentType, expected) => {
+      const { bodyText } = await fireRequestAndGetBodyInformation({
+        method: "POST",
+        fetchOptions: { body: "Hello", headers: { "Content-Type": contentType } },
+      });
+
+      expect(bodyText).toBe(expected);
+    });
+
     test("custom `bodySerializer` gets only the headers set by the user", async () => {
       const bodySerializer = vi.fn((_body: unknown, _headers?: any) => "body");
       let contentType: string | null = null;
