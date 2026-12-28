@@ -89,6 +89,7 @@ The `FetchResponse` type is replaced with `ResponseData`, and `MaybeOptionalInit
 ### Request options and params
 
 - Unknown request options, path params and query params are type errors since 0.19.0. To pass custom properties to the `Request`, [declare them](/openapi-fetch/api#fetch-options).
+- `parseAs` is required since 0.20.0 if no successful response of an operation is JSON, such as when it only returns `text/plain`. Pass the format to read, such as [`parseAs: "text"`](/openapi-fetch/api#parseas).
 - A missing, `undefined` or `null` path param throws since 0.19.0, instead of sending the request to a URL such as `/users/{id}`.
 - A path param that would send the request to another endpoint or host, such as `..`, throws.
 - Names of query params are encoded. If you encoded them yourself, pass them unencoded.
