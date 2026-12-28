@@ -6,6 +6,16 @@ title: openapi-fetch
 
 openapi-fetch is a type-safe fetch client that pulls in your OpenAPI schema. Weighs **6.5 kB** and has virtually zero runtime. Works with React, Vue, Svelte, or vanilla JS.
 
+| Library                  | Size (min) | “GET” request\*             |
+| :----------------------- | ---------: | :-------------------------- |
+| openapi-fetch            |   `6.5 kB` | `21.8k` ops/s (fastest)     |
+| openapi-typescript-fetch |     `3 kB` | `20.5k` ops/s (fastest)     |
+| feature-fetch            |    `14 kB` | `18.0k` ops/s (1.2× slower) |
+| superagent               |    `79 kB` | `15.0k` ops/s (1.5× slower) |
+| axios                    |    `63 kB` | `14.7k` ops/s (1.5× slower) |
+
+_\* [Benchmarks are approximate](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-fetch/test/bench/compare.js), measured in December 2026 with Node.js 26 against a local server, and will differ among machines and browsers. The relative performance between libraries is more reliable._
+
 The syntax is inspired by popular libraries like react-query or Apollo client, but without all the bells and whistles and in a 6.5 kB package.
 
 ::: code-group

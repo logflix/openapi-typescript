@@ -6,6 +6,16 @@ title: openapi-fetch
 
 openapi-fetchは、あなたのOpenAPIスキーマを取り込み、型安全なfetchクライアントを提供します。このライブラリはわずか **6.5 kB** で、ほとんどのランタイムを持たず、React、Vue、Svelte、あるいはバニラJSとも動作します。
 
+| ライブラリ               | サイズ (min) | “GET” リクエスト\*        |
+| :----------------------- | -----------: | :------------------------ |
+| openapi-fetch            |     `6.5 kB` | `21.8k` ops/s (最速)      |
+| openapi-typescript-fetch |       `3 kB` | `20.5k` ops/s (最速)      |
+| feature-fetch            |      `14 kB` | `18.0k` ops/s (1.2倍遅い) |
+| superagent               |      `79 kB` | `15.0k` ops/s (1.5倍遅い) |
+| axios                    |      `63 kB` | `14.7k` ops/s (1.5倍遅い) |
+
+_\* [ベンチマークはおおよそのものです](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-fetch/test/bench/compare.js)。2026年12月に Node.js 26 とローカルサーバーで測定しました。実際のパフォーマンスはマシンやブラウザによって異なる場合があります。ライブラリ間の相対的なパフォーマンスはより信頼性があります。_
+
 このシンタックスは、React QueryやApollo Clientのような人気のライブラリにインスパイアされたものでありながら、すべての装飾を省き、6.5 kBというコンパクトなパッケージに収まっています。
 
 ::: code-group
