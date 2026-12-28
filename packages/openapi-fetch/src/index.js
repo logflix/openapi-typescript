@@ -46,8 +46,8 @@ export default function createClient(clientOptions) {
     requestInitExt,
     ...baseOptions
   } = { ...clientOptions };
-  // only Node.js 18+ (undici) supports this
-  if (!(typeof process === "object" && Number.parseInt(process?.versions?.node) >= 18 && process.versions.undici)) {
+  // only Node.js (undici) supports this
+  if (!globalThis.process?.versions?.undici) {
     requestInitExt = undefined;
   }
   baseUrl = removeTrailingSlash(baseUrl);
