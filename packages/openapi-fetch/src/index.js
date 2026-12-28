@@ -481,7 +481,7 @@ export function defaultPathSerializer(pathname, pathParams) {
     }
     const value = pathParams?.[name];
     if (value === undefined || value === null) {
-      continue;
+      throw new Error(`Missing path param "${name}"`);
     }
     nextURL = nextURL.replace(
       match,
@@ -524,10 +524,7 @@ export function defaultBodySerializer(body, headers) {
  * @type {import("./index.js").createFinalURL}
  */
 export function createFinalURL(pathname, options) {
-  let finalURL = `${options.baseUrl}${pathname}`;
-  if (options.params?.path) {
-    finalURL = options.pathSerializer(finalURL, options.params.path);
-  }
+  let finalURL = options.pathSerializer(`${options.baseUrl}${pathname}`, options.params.path ?? {});
   let search = options.querySerializer(options.params.query ?? {});
   if (search.startsWith("?")) {
     search = search.substring(1);
