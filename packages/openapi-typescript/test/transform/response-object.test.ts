@@ -82,6 +82,20 @@ describe("transformResponseObject", () => {
 }`,
       },
     ],
+    [
+      "$ref to a media type (3.2)",
+      {
+        given: { content: { "application/json": { $ref: "#/components/mediaTypes/User" } } },
+        want: `{
+    headers: {
+        [name: string]: unknown;
+    };
+    content: {
+        "application/json": components["mediaTypes"]["User"];
+    };
+}`,
+      },
+    ],
   ];
 
   for (const [testName, { given, want, options = DEFAULT_OPTIONS, ci }] of tests) {

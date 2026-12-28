@@ -913,6 +913,40 @@ export type ItemDTO = components['schemas']['ItemDTO'];
     );
   }
 
+  test("mediaTypes (3.2)", () => {
+    const result = astToString(
+      transformComponentsObject(
+        {
+          mediaTypes: {
+            User: { schema: { type: "object", properties: { id: { type: "string" } } } },
+            Users: { itemSchema: { $ref: "#/components/schemas/User" } },
+            Alias: { $ref: "#/components/mediaTypes/User" },
+          },
+        },
+        { ...DEFAULT_OPTIONS, rootTypes: true },
+      ),
+    );
+    expect(result).toBe(`{
+    schemas: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+    mediaTypes: {
+        User: {
+            id?: string;
+        };
+        Users: components["schemas"]["User"][];
+        Alias: components["mediaTypes"]["User"];
+    };
+}
+export type MediaTypeUser = components['mediaTypes']['User'];
+export type MediaTypeUsers = components['mediaTypes']['Users'];
+export type MediaTypeAlias = components['mediaTypes']['Alias'];
+`);
+  });
+
   test("options > rootTypes: component names are escaped", () => {
     const result = astToString(
       transformComponentsObject(
