@@ -39,7 +39,7 @@
   "size-limit": [
     {
       "path": "packages/openapi-fetch/dist/index.mjs",
-      "limit": "6.6 kB",
+      "limit": "6.5 kB",
       "brotli": false
     }
   ]

@@ -427,33 +427,26 @@ export function createQuerySerializer(options) {
     if (typeof queryParams === "string") {
       return encodeURIComponent(queryParams);
     }
+    const allowReserved = options?.allowReserved;
     const search = [];
-    if (queryParams && typeof queryParams === "object") {
-      for (const key in queryParams) {
-        const name = encodeKey(key);
-        const value = queryParams[key];
-        if (value === undefined || value === null) {
-          continue;
-        }
-        const { allowReserved = false } = options ?? {};
-        if (Array.isArray(value)) {
-          if (value.length) {
-            search.push(
-              serializeArrayParam(name, value, { style: "form", explode: true, ...options?.array, allowReserved }),
-            );
-          }
-        } else if (typeof value === "object") {
+    for (const key in queryParams) {
+      const name = encodeKey(key);
+      const value = queryParams[key];
+      if (value === undefined || value === null) {
+        continue;
+      }
+      if (Array.isArray(value)) {
+        if (value.length) {
           search.push(
-            serializeObjectParam(name, value, {
-              style: "deepObject",
-              explode: true,
-              ...options?.object,
-              allowReserved,
-            }),
+            serializeArrayParam(name, value, { style: "form", explode: true, ...options?.array, allowReserved }),
           );
-        } else {
-          search.push(serializePrimitiveParam(name, value, options));
         }
+      } else if (typeof value === "object") {
+        search.push(
+          serializeObjectParam(name, value, { style: "deepObject", explode: true, ...options?.object, allowReserved }),
+        );
+      } else {
+        search.push(serializePrimitiveParam(name, value, options));
       }
     }
     return search.join("&");
@@ -528,10 +521,7 @@ export function defaultBodySerializer(body, headers) {
  */
 export function createFinalURL(pathname, options) {
   let finalURL = options.pathSerializer(`${options.baseUrl}${pathname}`, options.params.path ?? {});
-  let search = options.querySerializer(options.params.querystring ?? options.params.query ?? {});
-  if (search.startsWith("?")) {
-    search = search.substring(1);
-  }
+  const search = options.querySerializer(options.params.querystring ?? options.params.query ?? {}).replace(/^\?/, "");
   if (search) {
     finalURL += `?${search}`;
   }

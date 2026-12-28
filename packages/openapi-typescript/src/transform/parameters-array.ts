@@ -64,47 +64,45 @@ export function transformParametersArray(
     }
   }
 
+  let operationParameters = workingParameters.map((param) => ({
+    original: param,
+    resolved: "$ref" in param ? options.ctx.resolve<ParameterObject>(param.$ref) : param,
+  }));
+
+  // this is the only array type in the spec, so we have to one-off sort here
+  if (options.ctx.alphabetize) {
+    operationParameters.sort((a, b) => (a.resolved?.name ?? "").localeCompare(b.resolved?.name ?? ""));
+  }
+  if (options.ctx.excludeDeprecated) {
+    operationParameters = operationParameters.filter(
+      ({ resolved }) => !resolved?.deprecated && !resolved?.schema?.deprecated,
+    );
+  }
+
+  const createProperty = (name: string, original: ParameterObject | ReferenceObject, resolved: ParameterObject) => {
+    const property = ts.factory.createPropertySignature(
+      /* modifiers     */ tsModifiers({ readonly: options.ctx.immutable }),
+      /* name          */ tsPropertyIndex(name),
+      /* questionToken */ resolved.in === "path" || resolved.required ? undefined : QUESTION_TOKEN,
+      /* type          */ "$ref" in original
+        ? oapiRef(original.$ref, resolved)
+        : transformParameterObject(resolved, {
+            ...options,
+            path: createRef([options.path, "parameters", resolved.in, resolved.name]),
+          }),
+    );
+    addJSDocComment(resolved, property);
+    return property;
+  };
+
   // parameters
   const paramType: ts.TypeElement[] = [];
   for (const paramIn of ["query", "header", "path", "cookie"] as ParameterObject["in"][]) {
     const paramLocType: ts.TypeElement[] = [];
-    let operationParameters = workingParameters.map((param) => ({
-      original: param,
-      resolved: "$ref" in param ? options.ctx.resolve<ParameterObject>(param.$ref) : param,
-    }));
-
-    // this is the only array type in the spec, so we have to one-off sort here
-    if (options.ctx.alphabetize) {
-      operationParameters.sort((a, b) => (a.resolved?.name ?? "").localeCompare(b.resolved?.name ?? ""));
-    }
-    if (options.ctx.excludeDeprecated) {
-      operationParameters = operationParameters.filter(
-        ({ resolved }) => !resolved?.deprecated && !resolved?.schema?.deprecated,
-      );
-    }
     for (const { original, resolved } of operationParameters) {
-      if (resolved?.in !== paramIn) {
-        continue;
+      if (resolved?.in === paramIn) {
+        paramLocType.push(createProperty(resolved.name, original, resolved));
       }
-      let optional: ts.QuestionToken | undefined;
-      if (paramIn !== "path" && !(resolved as ParameterObject).required) {
-        optional = QUESTION_TOKEN;
-      }
-      const subType =
-        "$ref" in original
-          ? oapiRef(original.$ref, resolved)
-          : transformParameterObject(resolved as ParameterObject, {
-              ...options,
-              path: createRef([options.path, "parameters", resolved.in, resolved.name]),
-            });
-      const property = ts.factory.createPropertySignature(
-        /* modifiers     */ tsModifiers({ readonly: options.ctx.immutable }),
-        /* name          */ tsPropertyIndex(resolved?.name),
-        /* questionToken */ optional,
-        /* type          */ subType,
-      );
-      addJSDocComment(resolved, property);
-      paramLocType.push(property);
     }
     const allOptional = paramLocType.every((node) => !!node.questionToken);
     paramType.push(
@@ -117,27 +115,11 @@ export function transformParametersArray(
     );
   }
 
-  // querystring was added in 3.2, so leave it out of the operations that don’t have it
-  for (const param of workingParameters) {
-    const resolved = "$ref" in param ? options.ctx.resolve<ParameterObject>(param.$ref) : param;
-    if (resolved?.in !== "querystring" || (options.ctx.excludeDeprecated && resolved.deprecated)) {
-      continue;
-    }
-    // there can only be one, and its name isn’t sent, so it has no name here either
-    const property = ts.factory.createPropertySignature(
-      /* modifiers     */ tsModifiers({ readonly: options.ctx.immutable }),
-      /* name          */ tsPropertyIndex("querystring"),
-      /* questionToken */ resolved.required ? undefined : QUESTION_TOKEN,
-      /* type          */ "$ref" in param
-        ? oapiRef(param.$ref, resolved)
-        : transformParameterObject(resolved, {
-            ...options,
-            path: createRef([options.path, "parameters", "querystring", resolved.name]),
-          }),
-    );
-    addJSDocComment(resolved, property);
-    paramType.push(property);
-    break;
+  // querystring was added in 3.2, so leave it out of the operations that don’t have it.
+  // There can only be one, and its name isn’t sent, so it has no name here either.
+  const querystring = operationParameters.find(({ resolved }) => resolved?.in === "querystring");
+  if (querystring?.resolved) {
+    paramType.push(createProperty("querystring", querystring.original, querystring.resolved));
   }
 
   type.push(

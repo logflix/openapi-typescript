@@ -180,6 +180,11 @@ function patchDiscriminatorEnum(
   discriminatorRef: string,
   options: OpenAPITSOptions,
 ): boolean {
+  // the fallback is valid with any value
+  if (isDefaultMapping(discriminator, ref)) {
+    return false;
+  }
+
   const resolvedSchema = resolveRef<SchemaObject>(schema, ref, {
     silent: options.silent ?? false,
   });
@@ -296,7 +301,7 @@ export function scanDiscriminators(
     }
 
     for (const [mappedRef, { inferred, defined }] of Object.entries(mapping)) {
-      if (refsHandled.includes(mappedRef) || isDefaultMapping(discriminator, mappedRef)) {
+      if (refsHandled.includes(mappedRef)) {
         continue;
       }
 
@@ -336,7 +341,7 @@ export function scanDiscriminators(
         const discriminator = objects[item.$ref];
         const mappedValues: string[] = [];
 
-        if (discriminator.mapping && !isDefaultMapping(discriminator, ref)) {
+        if (discriminator.mapping) {
           for (const mappedValue in discriminator.mapping) {
             if (discriminator.mapping[mappedValue] === ref) {
               mappedValues.push(mappedValue);
