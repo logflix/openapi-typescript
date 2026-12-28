@@ -18687,7 +18687,7 @@ export interface components {
                 readonly score: number | null;
             } | null;
             cvss_severities?: components["schemas"]["cvss-severities"];
-            epss?: components["schemas"]["security-advisory-epss"];
+            readonly epss?: components["schemas"]["security-advisory-epss"];
             cwes: {
                 /** @description The Common Weakness Enumeration (CWE) identifier. */
                 cwe_id: string;
@@ -20777,7 +20777,7 @@ export interface components {
         };
         /** @description Details pertaining to one vulnerable version range for the advisory. */
         "dependabot-alert-security-vulnerability": {
-            package: components["schemas"]["dependabot-alert-package"];
+            readonly package: components["schemas"]["dependabot-alert-package"];
             /**
              * @description The severity of the vulnerability.
              * @enum {string}
@@ -20816,7 +20816,7 @@ export interface components {
                 readonly vector_string: string | null;
             };
             cvss_severities?: components["schemas"]["cvss-severities"];
-            epss?: components["schemas"]["security-advisory-epss"];
+            readonly epss?: components["schemas"]["security-advisory-epss"];
             /** @description Details for the advisory pertaining to Common Weakness Enumeration. */
             readonly cwes: {
                 /** @description The unique CWE ID. */
@@ -20895,7 +20895,7 @@ export interface components {
         "alert-auto-dismissed-at": string | null;
         /** @description A Dependabot alert. */
         "dependabot-alert-with-repository": {
-            number: components["schemas"]["alert-number"];
+            readonly number: components["schemas"]["alert-number"];
             /**
              * @description The state of the Dependabot alert.
              * @enum {string}
@@ -20903,7 +20903,7 @@ export interface components {
             readonly state: "auto_dismissed" | "dismissed" | "fixed" | "open";
             /** @description Details for the vulnerable dependency. */
             readonly dependency: {
-                package?: components["schemas"]["dependabot-alert-package"];
+                readonly package?: components["schemas"]["dependabot-alert-package"];
                 /** @description The full path to the dependency manifest file, relative to the root of the repository. */
                 readonly manifest_path?: string;
                 /**
@@ -20912,13 +20912,13 @@ export interface components {
                  */
                 readonly scope?: "development" | "runtime" | null;
             };
-            security_advisory: components["schemas"]["dependabot-alert-security-advisory"];
-            security_vulnerability: components["schemas"]["dependabot-alert-security-vulnerability"];
-            url: components["schemas"]["alert-url"];
-            html_url: components["schemas"]["alert-html-url"];
-            created_at: components["schemas"]["alert-created-at"];
-            updated_at: components["schemas"]["alert-updated-at"];
-            dismissed_at: components["schemas"]["alert-dismissed-at"];
+            readonly security_advisory: components["schemas"]["dependabot-alert-security-advisory"];
+            readonly security_vulnerability: components["schemas"]["dependabot-alert-security-vulnerability"];
+            readonly url: components["schemas"]["alert-url"];
+            readonly html_url: components["schemas"]["alert-html-url"];
+            readonly created_at: components["schemas"]["alert-created-at"];
+            readonly updated_at: components["schemas"]["alert-updated-at"];
+            readonly dismissed_at: components["schemas"]["alert-dismissed-at"];
             dismissed_by: components["schemas"]["nullable-simple-user"];
             /**
              * @description The reason that the alert was dismissed.
@@ -20927,8 +20927,8 @@ export interface components {
             dismissed_reason: "fix_started" | "inaccurate" | "no_bandwidth" | "not_used" | "tolerable_risk" | null;
             /** @description An optional comment associated with the alert's dismissal. */
             dismissed_comment: string | null;
-            fixed_at: components["schemas"]["alert-fixed-at"];
-            auto_dismissed_at?: components["schemas"]["alert-auto-dismissed-at"];
+            readonly fixed_at: components["schemas"]["alert-fixed-at"];
+            readonly auto_dismissed_at?: components["schemas"]["alert-auto-dismissed-at"];
             repository: components["schemas"]["simple-repository"];
         };
         /**
@@ -20947,11 +20947,11 @@ export interface components {
          */
         "secret-scanning-alert-resolution": "false_positive" | "wont_fix" | "revoked" | "used_in_tests" | null;
         "organization-secret-scanning-alert": {
-            number?: components["schemas"]["alert-number"];
-            created_at?: components["schemas"]["alert-created-at"];
-            updated_at?: components["schemas"]["nullable-alert-updated-at"];
-            url?: components["schemas"]["alert-url"];
-            html_url?: components["schemas"]["alert-html-url"];
+            readonly number?: components["schemas"]["alert-number"];
+            readonly created_at?: components["schemas"]["alert-created-at"];
+            readonly updated_at?: components["schemas"]["nullable-alert-updated-at"];
+            readonly url?: components["schemas"]["alert-url"];
+            readonly html_url?: components["schemas"]["alert-html-url"];
             /**
              * Format: uri
              * @description The REST API URL of the code locations for this alert.
@@ -23197,16 +23197,16 @@ export interface components {
             classifications?: components["schemas"]["code-scanning-alert-classification"][];
         };
         "code-scanning-organization-alert-items": {
-            number: components["schemas"]["alert-number"];
-            created_at: components["schemas"]["alert-created-at"];
-            updated_at?: components["schemas"]["alert-updated-at"];
-            url: components["schemas"]["alert-url"];
-            html_url: components["schemas"]["alert-html-url"];
-            instances_url: components["schemas"]["alert-instances-url"];
+            readonly number: components["schemas"]["alert-number"];
+            readonly created_at: components["schemas"]["alert-created-at"];
+            readonly updated_at?: components["schemas"]["alert-updated-at"];
+            readonly url: components["schemas"]["alert-url"];
+            readonly html_url: components["schemas"]["alert-html-url"];
+            readonly instances_url: components["schemas"]["alert-instances-url"];
             state: components["schemas"]["code-scanning-alert-state"];
-            fixed_at?: components["schemas"]["alert-fixed-at"];
+            readonly fixed_at?: components["schemas"]["alert-fixed-at"];
             dismissed_by: components["schemas"]["nullable-simple-user"];
-            dismissed_at: components["schemas"]["alert-dismissed-at"];
+            readonly dismissed_at: components["schemas"]["alert-dismissed-at"];
             dismissed_reason: components["schemas"]["code-scanning-alert-dismissed-reason"];
             dismissed_comment?: components["schemas"]["code-scanning-alert-dismissed-comment"];
             rule: components["schemas"]["code-scanning-alert-rule-summary"];
@@ -29085,16 +29085,16 @@ export interface components {
             repository: components["schemas"]["minimal-repository"];
         };
         "code-scanning-alert-items": {
-            number: components["schemas"]["alert-number"];
-            created_at: components["schemas"]["alert-created-at"];
-            updated_at?: components["schemas"]["alert-updated-at"];
-            url: components["schemas"]["alert-url"];
-            html_url: components["schemas"]["alert-html-url"];
-            instances_url: components["schemas"]["alert-instances-url"];
+            readonly number: components["schemas"]["alert-number"];
+            readonly created_at: components["schemas"]["alert-created-at"];
+            readonly updated_at?: components["schemas"]["alert-updated-at"];
+            readonly url: components["schemas"]["alert-url"];
+            readonly html_url: components["schemas"]["alert-html-url"];
+            readonly instances_url: components["schemas"]["alert-instances-url"];
             state: components["schemas"]["code-scanning-alert-state"];
-            fixed_at?: components["schemas"]["alert-fixed-at"];
+            readonly fixed_at?: components["schemas"]["alert-fixed-at"];
             dismissed_by: components["schemas"]["nullable-simple-user"];
-            dismissed_at: components["schemas"]["alert-dismissed-at"];
+            readonly dismissed_at: components["schemas"]["alert-dismissed-at"];
             dismissed_reason: components["schemas"]["code-scanning-alert-dismissed-reason"];
             dismissed_comment?: components["schemas"]["code-scanning-alert-dismissed-comment"];
             rule: components["schemas"]["code-scanning-alert-rule-summary"];
@@ -29128,16 +29128,16 @@ export interface components {
             help_uri?: string | null;
         };
         "code-scanning-alert": {
-            number: components["schemas"]["alert-number"];
-            created_at: components["schemas"]["alert-created-at"];
-            updated_at?: components["schemas"]["alert-updated-at"];
-            url: components["schemas"]["alert-url"];
-            html_url: components["schemas"]["alert-html-url"];
-            instances_url: components["schemas"]["alert-instances-url"];
+            readonly number: components["schemas"]["alert-number"];
+            readonly created_at: components["schemas"]["alert-created-at"];
+            readonly updated_at?: components["schemas"]["alert-updated-at"];
+            readonly url: components["schemas"]["alert-url"];
+            readonly html_url: components["schemas"]["alert-html-url"];
+            readonly instances_url: components["schemas"]["alert-instances-url"];
             state: components["schemas"]["code-scanning-alert-state"];
-            fixed_at?: components["schemas"]["alert-fixed-at"];
+            readonly fixed_at?: components["schemas"]["alert-fixed-at"];
             dismissed_by: components["schemas"]["nullable-simple-user"];
-            dismissed_at: components["schemas"]["alert-dismissed-at"];
+            readonly dismissed_at: components["schemas"]["alert-dismissed-at"];
             dismissed_reason: components["schemas"]["code-scanning-alert-dismissed-reason"];
             dismissed_comment?: components["schemas"]["code-scanning-alert-dismissed-comment"];
             rule: components["schemas"]["code-scanning-alert-rule"];
@@ -29164,7 +29164,7 @@ export interface components {
         "code-scanning-autofix": {
             status: components["schemas"]["code-scanning-autofix-status"];
             description: components["schemas"]["code-scanning-autofix-description"];
-            started_at: components["schemas"]["code-scanning-autofix-started-at"];
+            readonly started_at: components["schemas"]["code-scanning-autofix-started-at"];
         };
         /** @description Commit an autofix for a code scanning alert */
         "code-scanning-autofix-commits": {
@@ -29206,14 +29206,14 @@ export interface components {
             category?: components["schemas"]["code-scanning-analysis-category"];
             /** @example error reading field xyz */
             error: string;
-            created_at: components["schemas"]["code-scanning-analysis-created-at"];
+            readonly created_at: components["schemas"]["code-scanning-analysis-created-at"];
             /** @description The total number of results in the analysis. */
             results_count: number;
             /** @description The total number of rules used in the analysis. */
             rules_count: number;
             /** @description Unique identifier for this analysis. */
             id: number;
-            url: components["schemas"]["code-scanning-analysis-url"];
+            readonly url: components["schemas"]["code-scanning-analysis-url"];
             sarif_id: components["schemas"]["code-scanning-analysis-sarif-id"];
             tool: components["schemas"]["code-scanning-analysis-tool"];
             deletable: boolean;
@@ -30475,7 +30475,7 @@ export interface components {
         };
         /** @description A Dependabot alert. */
         "dependabot-alert": {
-            number: components["schemas"]["alert-number"];
+            readonly number: components["schemas"]["alert-number"];
             /**
              * @description The state of the Dependabot alert.
              * @enum {string}
@@ -30483,7 +30483,7 @@ export interface components {
             readonly state: "auto_dismissed" | "dismissed" | "fixed" | "open";
             /** @description Details for the vulnerable dependency. */
             readonly dependency: {
-                package?: components["schemas"]["dependabot-alert-package"];
+                readonly package?: components["schemas"]["dependabot-alert-package"];
                 /** @description The full path to the dependency manifest file, relative to the root of the repository. */
                 readonly manifest_path?: string;
                 /**
@@ -30492,13 +30492,13 @@ export interface components {
                  */
                 readonly scope?: "development" | "runtime" | null;
             };
-            security_advisory: components["schemas"]["dependabot-alert-security-advisory"];
-            security_vulnerability: components["schemas"]["dependabot-alert-security-vulnerability"];
-            url: components["schemas"]["alert-url"];
-            html_url: components["schemas"]["alert-html-url"];
-            created_at: components["schemas"]["alert-created-at"];
-            updated_at: components["schemas"]["alert-updated-at"];
-            dismissed_at: components["schemas"]["alert-dismissed-at"];
+            readonly security_advisory: components["schemas"]["dependabot-alert-security-advisory"];
+            readonly security_vulnerability: components["schemas"]["dependabot-alert-security-vulnerability"];
+            readonly url: components["schemas"]["alert-url"];
+            readonly html_url: components["schemas"]["alert-html-url"];
+            readonly created_at: components["schemas"]["alert-created-at"];
+            readonly updated_at: components["schemas"]["alert-updated-at"];
+            readonly dismissed_at: components["schemas"]["alert-dismissed-at"];
             dismissed_by: components["schemas"]["nullable-simple-user"];
             /**
              * @description The reason that the alert was dismissed.
@@ -30507,8 +30507,8 @@ export interface components {
             dismissed_reason: "fix_started" | "inaccurate" | "no_bandwidth" | "not_used" | "tolerable_risk" | null;
             /** @description An optional comment associated with the alert's dismissal. */
             dismissed_comment: string | null;
-            fixed_at: components["schemas"]["alert-fixed-at"];
-            auto_dismissed_at?: components["schemas"]["alert-auto-dismissed-at"];
+            readonly fixed_at: components["schemas"]["alert-fixed-at"];
+            readonly auto_dismissed_at?: components["schemas"]["alert-auto-dismissed-at"];
         };
         /**
          * Dependabot Secret
@@ -33215,11 +33215,11 @@ export interface components {
          */
         "repository-rule-detailed": (components["schemas"]["repository-rule-creation"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-update"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-deletion"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-required-linear-history"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-merge-queue"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-required-deployments"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-required-signatures"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-pull-request"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-required-status-checks"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-non-fast-forward"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-commit-message-pattern"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-commit-author-email-pattern"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-committer-email-pattern"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-branch-name-pattern"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-tag-name-pattern"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-workflows"] & components["schemas"]["repository-rule-ruleset-info"]) | (components["schemas"]["repository-rule-code-scanning"] & components["schemas"]["repository-rule-ruleset-info"]);
         "secret-scanning-alert": {
-            number?: components["schemas"]["alert-number"];
-            created_at?: components["schemas"]["alert-created-at"];
-            updated_at?: components["schemas"]["nullable-alert-updated-at"];
-            url?: components["schemas"]["alert-url"];
-            html_url?: components["schemas"]["alert-html-url"];
+            readonly number?: components["schemas"]["alert-number"];
+            readonly created_at?: components["schemas"]["alert-created-at"];
+            readonly updated_at?: components["schemas"]["nullable-alert-updated-at"];
+            readonly url?: components["schemas"]["alert-url"];
+            readonly html_url?: components["schemas"]["alert-html-url"];
             /**
              * Format: uri
              * @description The REST API URL of the code locations for this alert.
@@ -40075,11 +40075,11 @@ export interface components {
          */
         "secret-scanning-alert-resolution-webhook": "false_positive" | "wont_fix" | "revoked" | "used_in_tests" | "pattern_deleted" | "pattern_edited" | null;
         "secret-scanning-alert-webhook": {
-            number?: components["schemas"]["alert-number"];
-            created_at?: components["schemas"]["alert-created-at"];
-            updated_at?: components["schemas"]["nullable-alert-updated-at"];
-            url?: components["schemas"]["alert-url"];
-            html_url?: components["schemas"]["alert-html-url"];
+            readonly number?: components["schemas"]["alert-number"];
+            readonly created_at?: components["schemas"]["alert-created-at"];
+            readonly updated_at?: components["schemas"]["nullable-alert-updated-at"];
+            readonly url?: components["schemas"]["alert-url"];
+            readonly html_url?: components["schemas"]["alert-html-url"];
             /**
              * Format: uri
              * @description The REST API URL of the code locations for this alert.
@@ -105595,7 +105595,7 @@ export interface operations {
                         /** @description A reference for the action on the integrator's system. The maximum size is 20 characters. */
                         identifier: string;
                     }[];
-                } | ({
+                } & (({
                     /** @enum {unknown} */
                     status?: "completed";
                 } & {
@@ -105605,7 +105605,7 @@ export interface operations {
                     status?: "queued" | "in_progress";
                 } & {
                     [key: string]: unknown;
-                });
+                }));
             };
         };
         responses: {
@@ -113373,7 +113373,7 @@ export interface operations {
                          */
                         path: "/" | "/docs";
                     };
-                } | unknown | unknown | unknown | unknown | unknown;
+                } & (unknown | unknown | unknown | unknown | unknown);
             };
         };
         responses: {
@@ -113420,7 +113420,7 @@ export interface operations {
                          */
                         path?: "/" | "/docs";
                     };
-                } | unknown | unknown) | null;
+                } & (unknown | unknown)) | null;
             };
         };
         responses: {
@@ -114769,7 +114769,7 @@ export interface operations {
                     reviewers?: string[];
                     /** @description An array of team `slug`s that will be requested. */
                     team_reviewers?: string[];
-                } | unknown | unknown;
+                } & (unknown | unknown);
             };
         };
         responses: {

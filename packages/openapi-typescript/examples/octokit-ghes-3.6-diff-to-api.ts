@@ -3326,11 +3326,11 @@ export interface components {
             visibility?: string;
         };
         "organization-secret-scanning-alert": {
-            number?: components["schemas"]["alert-number"];
-            created_at?: components["schemas"]["alert-created-at"];
-            updated_at?: components["schemas"]["nullable-alert-updated-at"];
-            url?: components["schemas"]["alert-url"];
-            html_url?: components["schemas"]["alert-html-url"];
+            readonly number?: components["schemas"]["alert-number"];
+            readonly created_at?: components["schemas"]["alert-created-at"];
+            readonly updated_at?: components["schemas"]["nullable-alert-updated-at"];
+            readonly url?: components["schemas"]["alert-url"];
+            readonly html_url?: components["schemas"]["alert-html-url"];
             /**
              * Format: uri
              * @description The REST API URL of the code locations for this alert.
@@ -3945,14 +3945,14 @@ export interface components {
             category?: components["schemas"]["code-scanning-analysis-category"];
             /** @example error reading field xyz */
             error: string;
-            created_at: components["schemas"]["code-scanning-analysis-created-at"];
+            readonly created_at: components["schemas"]["code-scanning-analysis-created-at"];
             /** @description The total number of results in the analysis. */
             results_count: number;
             /** @description The total number of rules used in the analysis. */
             rules_count: number;
             /** @description Unique identifier for this analysis. */
             id: number;
-            url: components["schemas"]["code-scanning-analysis-url"];
+            readonly url: components["schemas"]["code-scanning-analysis-url"];
             sarif_id: components["schemas"]["code-scanning-analysis-sarif-id"];
             tool: components["schemas"]["code-scanning-analysis-tool"];
             deletable: boolean;
@@ -4455,11 +4455,11 @@ export interface components {
             reactions?: components["schemas"]["reaction-rollup"];
         };
         "secret-scanning-alert": {
-            number?: components["schemas"]["alert-number"];
-            created_at?: components["schemas"]["alert-created-at"];
-            updated_at?: components["schemas"]["alert-updated-at"];
-            url?: components["schemas"]["alert-url"];
-            html_url?: components["schemas"]["alert-html-url"];
+            readonly number?: components["schemas"]["alert-number"];
+            readonly created_at?: components["schemas"]["alert-created-at"];
+            readonly updated_at?: components["schemas"]["alert-updated-at"];
+            readonly url?: components["schemas"]["alert-url"];
+            readonly html_url?: components["schemas"]["alert-html-url"];
             /**
              * Format: uri
              * @description The REST API URL of the code locations for this alert.

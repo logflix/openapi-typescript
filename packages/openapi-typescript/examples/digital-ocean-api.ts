@@ -7003,8 +7003,8 @@ export interface components {
          */
         ssh_key_name: string;
         sshKeys: {
-            id?: components["schemas"]["ssh_key_id"];
-            fingerprint?: components["schemas"]["ssh_key_fingerprint"];
+            readonly id?: components["schemas"]["ssh_key_id"];
+            readonly fingerprint?: components["schemas"]["ssh_key_fingerprint"];
             /**
              * @description The entire public key string that was uploaded. Embedded into the root user's `authorized_keys` file if you include this key during Droplet creation.
              * @example ssh-rsa AEXAMPLEaC1yc2EAAAADAQABAAAAQQDDHr/jh2Jy4yALcK4JyWbVkPRaWmhck3IgCoeOO3z1e2dBowLh64QAM+Qb72pxekALga2oi4GvT+TlWNhzPH4V example
@@ -8296,7 +8296,7 @@ export interface components {
              * @example 9e7bc2ac-205a-45d6-919c-e1ac5e73f962
              */
             id?: string;
-            status?: components["schemas"]["apps_dedicated_egress_ip_status"];
+            readonly status?: components["schemas"]["apps_dedicated_egress_ip_status"];
         };
         /** @description An application's configuration and status. */
         app: {
@@ -12872,7 +12872,7 @@ export interface components {
              * @example 45.55.96.47
              */
             ip?: string;
-            region?: components["schemas"]["region"] & Record<string, never>;
+            region?: components["schemas"]["region"];
             /**
              * @description The Droplet that the floating IP has been assigned to. When you query a floating IP, if it is assigned to a Droplet, the entire Droplet object will be returned. If it is not assigned, the value will be null.
              * @example null
@@ -14840,7 +14840,7 @@ export interface components {
              * @example 45.55.96.47
              */
             ip?: string;
-            region?: components["schemas"]["region"] & Record<string, never>;
+            region?: components["schemas"]["region"];
             /**
              * @description The Droplet that the reserved IP has been assigned to. When you query a reserved IP, if it is assigned to a Droplet, the entire Droplet object will be returned. If it is not assigned, the value will be null.
              * @example null
