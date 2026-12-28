@@ -22,6 +22,29 @@ createClient<paths>(options);
 | `pathSerializer`  | PathSerializer  | (optional) Provide a [pathSerializer](#pathserializer)                                                                                  |
 | (Fetch options)   |                 | Any valid fetch option (`headers`, `mode`, `cache`, `signal` …) ([docs](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options) |
 
+### Custom fetch
+
+A custom `fetch` wraps the whole request, unlike [middleware](#middleware), whose callbacks run before or after it. Use it for tracing, retries, timeouts or concurrency limits. It gets the `Request`, the `requestInitExt` option, and the original OpenAPI path and params:
+
+```ts
+const client = createClient<paths>({
+  baseUrl: "https://myapi.dev/v1/",
+  fetch: (request, init, { schemaPath }) =>
+    // group the spans of all users under "GET /users/{user_id}"
+    tracer.startActiveSpan(`${request.method} ${schemaPath}`, async (span) => {
+      try {
+        const response = await fetch(request.clone(), init);
+        // retry once if the server is unavailable
+        return response.status === 503 && request.method === "GET" ? await fetch(request, init) : response;
+      } finally {
+        span.end();
+      }
+    }),
+});
+```
+
+If it throws, the `onError()` callbacks of the middleware run, and the method throws the error.
+
 ## Fetch options
 
 The following options apply to all request methods (`.GET()`, `.POST()`, etc.)
