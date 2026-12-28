@@ -162,17 +162,7 @@ export default function transformComponentsObject(componentsObject: ComponentsOb
   return [ts.factory.createTypeLiteralNode(type), ...rootTypes];
 }
 
-export function singularizeComponentKey(
-  key:
-    | `x-${string}`
-    | "schemas"
-    | "responses"
-    | "parameters"
-    | "requestBodies"
-    | "headers"
-    | "pathItems"
-    | "mediaTypes",
-): string {
+export function singularizeComponentKey(key: ComponentTransforms): string {
   switch (key) {
     // Handle special singular case
     case "requestBodies":
