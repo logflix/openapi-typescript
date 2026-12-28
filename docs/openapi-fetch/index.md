@@ -4,11 +4,11 @@ title: openapi-fetch
 
 <img src="/assets/openapi-fetch.svg" alt="openapi-fetch" width="216" height="40" />
 
-openapi-fetch is a type-safe fetch client that pulls in your OpenAPI schema. Weighs **6.2 kB** and has virtually zero runtime. Works with React, Vue, Svelte, or vanilla JS.
+openapi-fetch is a type-safe fetch client that pulls in your OpenAPI schema. Weighs **6.1 kB** and has virtually zero runtime. Works with React, Vue, Svelte, or vanilla JS.
 
 | Library                  | Size (min) | “GET” request\*             |
 | :----------------------- | ---------: | :-------------------------- |
-| openapi-fetch            |   `6.2 kB` | `21.8k` ops/s (fastest)     |
+| openapi-fetch            |   `6.1 kB` | `21.8k` ops/s (fastest)     |
 | openapi-typescript-fetch |     `3 kB` | `20.5k` ops/s (fastest)     |
 | feature-fetch            |    `14 kB` | `18.0k` ops/s (1.2× slower) |
 | superagent               |    `79 kB` | `15.0k` ops/s (1.5× slower) |
@@ -16,7 +16,7 @@ openapi-fetch is a type-safe fetch client that pulls in your OpenAPI schema. Wei
 
 _\* [Benchmarks are approximate](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-fetch/test/bench/compare.js), measured in December 2026 with Node.js 26 against a local server, and will differ among machines and browsers. The relative performance between libraries is more reliable._
 
-The syntax is inspired by popular libraries like react-query or Apollo client, but without all the bells and whistles and in a 6.2 kB package.
+The syntax is inspired by popular libraries like react-query or Apollo client, but without all the bells and whistles and in a 6.1 kB package.
 
 ::: code-group
 
@@ -53,7 +53,7 @@ Notice there are no generics, and no manual typing. Your endpoint’s request an
 - ✅ No manual typing of your API
 - ✅ Eliminates `any` types that hide bugs
 - ✅ Also eliminates `as` type overrides that can also hide bugs
-- ✅ All of this in a **6.2 kB** client package 🎉
+- ✅ All of this in a **6.1 kB** client package 🎉
 
 ## Setup
 
