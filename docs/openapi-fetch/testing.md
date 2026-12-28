@@ -74,10 +74,7 @@ test("my API call", async () => {
     baseUrl: BASE_URL,
   });
 
-  const { data, error } = await client.GET("/api/v1/foo");
-
-  expect(data).toEqual(rawData);
-  expect(error).toBeUndefined();
+  await expect(client.GET("/api/v1/foo")).resolves.toEqual(rawData);
 });
 ```
 

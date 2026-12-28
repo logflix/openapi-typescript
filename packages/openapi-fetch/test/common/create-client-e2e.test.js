@@ -25,8 +25,7 @@ test("requestInitExt", async () => {
       Request,
       requestInitExt: { dispatcher },
     });
-    const { data, response } = await client.GET("/v1/foo", { parseAs: "text" });
-    expect(response.ok).toBe(true);
+    const data = await client.GET("/v1/foo", { parseAs: "text" });
     expect(data).toBe("bar");
   } finally {
     await dispatcher.close();

@@ -43,6 +43,16 @@ client.GET("/my-url", options);
 | `middleware`      | `Middleware[]`                                                    | [See docs](/openapi-fetch/middleware-auth)                                                                                                                                                                                        |
 | (Fetch options)   |                                                                   | Any valid fetch option (`headers`, `mode`, `cache`, `signal`, …) ([docs](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options))                                                                                         |
 
+Any other option is a type error. If your framework adds options to `fetch()`, or you read custom properties from the `Request`, declare them:
+
+```ts
+declare global {
+  interface RequestInit {
+    customProperty?: string;
+  }
+}
+```
+
 ## wrapAsPathBasedClient
 
 **wrapAsPathBasedClient** wraps the result of `createClient()` to return a [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)-based client that allows path-indexed calls:
@@ -168,7 +178,7 @@ When serializing yourself, the string will be kept exactly as-authored, so you�
 Similar to [querySerializer](#queryserializer), bodySerializer allows you to customize how the requestBody is serialized if you don’t want the default [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) behavior. You probably only need this when using `multipart/form-data`:
 
 ```ts
-const { data, error } = await client.PUT("/submit", {
+const data = await client.PUT("/submit", {
   body: {
     name: "",
     query: { version: 2 },
@@ -199,7 +209,7 @@ or when instantiating the client.
 To send a body request in `application/x-www-form-urlencoded` format, which is commonly used to transmit key-value pairs in APIs like OAuth 2.0, pass the appropriate header and body as an object. `openapi-fetch` will automatically encode the body to the correct format.
 
 ```ts
-const { data, error } = await client.POST("/tokens", {
+const data = await client.POST("/tokens", {
   body: {
     clientId: "someClientId",
     clientSecret: "someClientSecret",
@@ -229,7 +239,7 @@ const client = createClient({
   },
 });
 
-const { data, error } = await client.GET("/users/{id}", {
+const data = await client.GET("/users/{id}", {
   params: { path: { id: 5 } },
 });
 

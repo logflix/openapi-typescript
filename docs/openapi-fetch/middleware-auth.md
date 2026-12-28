@@ -4,7 +4,7 @@ title: Middleware & Auth
 
 # Middleware & Auth
 
-Middleware allows you to modify either the request, response, or both for all fetches as well as handling errors thrown by `fetch`. One of the most common usecases is authentication, but can also be used for logging/telemetry, throwing errors, or handling specific edge cases.
+Middleware allows you to modify either the request, response, or both for all fetches as well as handling errors thrown by `fetch`. One of the most common usecases is authentication, but can also be used for logging/telemetry, or handling specific edge cases.
 
 ## Middleware
 
@@ -94,19 +94,6 @@ When a middleware returns a `Response`:
 - Subsequent `onRequest` handlers are skipped
 - `onResponse` handlers are skipped
 
-### Throwing
-
-Middleware can also be used to throw an error that `fetch()` wouldn’t normally, useful in libraries like [TanStack Query](https://tanstack.com/query/latest):
-
-```ts
-onResponse({ response }) {
-  if (!response.ok) {
-    // Will produce error messages like "https://example.org/api/v1/example: 404 Not Found".
-    throw new Error(`${response.url}: ${response.status} ${response.statusText}`)
-  }
-}
-```
-
 ### Error Handling
 
 The `onError` callback allows you to handle errors thrown by `fetch`. Common errors are `TypeError`s which can occur when there is a network or CORS error or `DOMException`s when the request is aborted using an `AbortController`.
@@ -140,7 +127,7 @@ onError({ error }) {
 
 ::: tip
 
-`onError` _does not_ handle error responses with `4xx` or `5xx` HTTP status codes, since these are considered "successful" responses but with a bad status code. In these cases you need to check the response's status property or `ok()` method via the `onResponse` callback.
+`onError` _does not_ handle error responses with `4xx` or `5xx` HTTP status codes, for which the method throws a [`ResponseError`](/openapi-fetch/#response) after the middleware. To handle them in a middleware, check the response's status property or `ok()` method via the `onResponse` callback.
 
 :::
 

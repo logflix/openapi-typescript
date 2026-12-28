@@ -61,22 +61,16 @@ describe("createPathBasedClient", () => {
         },
       });
 
-      const { data, error } = await client["/posts/{id}"].GET({
+      const data = await client["/posts/{id}"].GET({
         params: { path: { id: 123 } },
       });
 
       expect(actualPathname).toBe("/posts/123");
 
-      // Check typing of data.
-      if (error) {
-        // Fail, but we need the if above for type inference.
-        expect(error).toBeUndefined();
-      } else {
-        // @ts-expect-error
-        void data.not_a_blogpost_property;
-        // Check typing of result value.
-        expect(data.title).toBe("Blog post title");
-      }
+      // @ts-expect-error
+      void data.not_a_blogpost_property;
+      // Check typing of result value.
+      expect(data.title).toBe("Blog post title");
     });
 
     test('properly binds "this" inside PathCallForwarder', async () => {

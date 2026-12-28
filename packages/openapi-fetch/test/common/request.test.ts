@@ -9,6 +9,13 @@ const resource1: Resource = { id: 123 };
 const resource2: Resource = { id: 456 };
 const resource3: Resource = { id: 789 };
 
+// The way to allow custom properties, like the ones that some frameworks add to fetch()
+declare global {
+  interface RequestInit {
+    customProperty?: string;
+  }
+}
+
 describe("request", () => {
   describe("headers", () => {
     test("default headers are preserved", async () => {
@@ -354,7 +361,7 @@ describe("request", () => {
 
     const customFetch = createCustomFetch({});
     const client = createClient<paths>({ baseUrl: "https://fakeurl.example", fetch: customFetch });
-    client.GET("/resources", {
+    await client.GET("/resources", {
       customProperty: "value",
     });
   });

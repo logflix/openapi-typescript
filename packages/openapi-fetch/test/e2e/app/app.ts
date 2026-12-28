@@ -9,7 +9,7 @@ const client = createClient<paths>({
  * Test 1: GET /api/v1/get
  */
 async function testGet() {
-  const { data } = await client.GET("/get");
+  const data = await client.GET("/get");
   if (!data) {
     throw new Error("/get: No data");
   }
@@ -19,7 +19,7 @@ async function testGet() {
  * Test 2: POST /api/v1/post
  */
 async function testPost() {
-  const { data } = await client.POST("/post", { body: { message: "POST" } });
+  const data = await client.POST("/post", { body: { message: "POST" } });
   if (!data) {
     throw new Error("/post: No data");
   }
@@ -29,7 +29,7 @@ async function testPost() {
  * Test 3: PUT /api/v1/multi-form
  */
 async function testMultiForm() {
-  const { data } = await client.POST("/multi-form", {
+  const data = await client.POST("/multi-form", {
     body: {
       message: "Form",
       file: new File(["Hello, World!"], "hello.txt") as unknown as string,

@@ -108,18 +108,25 @@ export type RequestBodyOption<T> =
 
 export type FetchOptions<T> = RequestOptions<T> & Omit<RequestInit, "body" | "headers">;
 
+/** The parsed body of a successful response, or `undefined` if it has none */
 // Readable<T> strips $Write markers (writeOnly properties excluded from response)
-export type FetchResponse<T extends Record<string | number, any>, Options, Media extends MediaType> =
-  | {
-      data: ParseAsResponse<Readable<SuccessResponse<ResponseObjectMap<T>, Media>>, Options>;
-      error?: never;
-      response: Response;
-    }
-  | {
-      data?: never;
-      error: Readable<ErrorResponse<ResponseObjectMap<T>, Media>>;
-      response: Response;
-    };
+export type ResponseData<T extends Record<string | number, any>, Options, Media extends MediaType> = [
+  SuccessResponse<ResponseObjectMap<T>, Media>,
+] extends [never]
+  ? undefined
+  : ParseAsResponse<Readable<SuccessResponse<ResponseObjectMap<T>, Media>>, Options>;
+
+/** Thrown when the response status is not 2xx */
+export declare class ResponseError<Body = unknown> extends Error {
+  constructor(schemaPath: string, response: Response, body?: Body);
+  /** The original OpenAPI schema path (including curly braces) */
+  schemaPath: string;
+  /** The original response, whose body is already read */
+  response: Response;
+  status: number;
+  /** The parsed body, its text if it isn’t JSON, or `undefined` if it is empty */
+  body: Body;
+}
 
 export type RequestOptions<T> = ParamsOption<T> &
   RequestBodyOption<T> & {
@@ -129,6 +136,7 @@ export type RequestOptions<T> = ParamsOption<T> &
     pathSerializer?: PathSerializer;
     parseAs?: ParseAs;
     fetch?: ClientOptions["fetch"];
+    Request?: ClientOptions["Request"];
     headers?: HeadersOptions;
     middleware?: Middleware[];
   };
@@ -189,42 +197,35 @@ export type Middleware =
       onError: MiddlewareOnError;
     };
 
-/** This type helper makes the 2nd function param required if params/requestBody are required; otherwise, optional */
-export type MaybeOptionalInit<Params, Location extends keyof Params> =
-  RequiredKeysOf<FetchOptions<FilterKeys<Params, Location>>> extends never
-    ? FetchOptions<FilterKeys<Params, Location>> | undefined
-    : FetchOptions<FilterKeys<Params, Location>>;
-
-// The final init param to accept.
-// - Determines if the param is optional or not.
-// - Performs arbitrary [key: string] addition.
-// Note: the addition MUST happen after all the inference happens (otherwise TS can’t infer if init is required or not).
-type InitParam<Init> =
-  RequiredKeysOf<Init> extends never ? [(Init & { [key: string]: unknown })?] : [Init & { [key: string]: unknown }];
+/** Makes the init param optional unless it has required keys. Only `parseAs` is inferred, so that unknown keys are errors. */
+type InitParam<Params, Method extends keyof Params, As extends ParseAs> =
+  RequiredKeysOf<FetchOptions<FilterKeys<Params, Method>>> extends never
+    ? [init?: FetchOptions<FilterKeys<Params, Method>> & { parseAs?: As }]
+    : [init: FetchOptions<FilterKeys<Params, Method>> & { parseAs?: As }];
 
 export type ClientMethod<
   Paths extends Record<string, Record<HttpMethod, {}>>,
   Method extends HttpMethod,
   Media extends MediaType,
-> = <Path extends PathsWithMethod<Paths, Method>, Init extends MaybeOptionalInit<Paths[Path], Method>>(
+> = <Path extends PathsWithMethod<Paths, Method>, As extends ParseAs = "json">(
   url: Path,
-  ...init: InitParam<Init>
-) => Promise<FetchResponse<Paths[Path][Method], Init, Media>>;
+  ...init: InitParam<Paths[Path], Method, As>
+) => Promise<ResponseData<Paths[Path][Method], { parseAs: As }, Media>>;
 
 export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, {}>>, Media extends MediaType> = <
   Method extends HttpMethod,
   Path extends PathsWithMethod<Paths, Method>,
-  Init extends MaybeOptionalInit<Paths[Path], Method>,
+  As extends ParseAs = "json",
 >(
   method: Method,
   url: Path,
-  ...init: InitParam<Init>
-) => Promise<FetchResponse<Paths[Path][Method], Init, Media>>;
+  ...init: InitParam<Paths[Path], Method, As>
+) => Promise<ResponseData<Paths[Path][Method], { parseAs: As }, Media>>;
 
 export type ClientForPath<PathInfo extends Record<string | number, any>, Media extends MediaType> = {
-  [Method in keyof PathInfo as Uppercase<string & Method>]: <Init extends MaybeOptionalInit<PathInfo, Method>>(
-    ...init: InitParam<Init>
-  ) => Promise<FetchResponse<PathInfo[Method], Init, Media>>;
+  [Method in keyof PathInfo as Uppercase<string & Method>]: <As extends ParseAs = "json">(
+    ...init: InitParam<PathInfo, Method, As>
+  ) => Promise<ResponseData<PathInfo[Method], { parseAs: As }, Media>>;
 };
 
 export interface Client<Paths extends {}, Media extends MediaType = MediaType> {
@@ -261,7 +262,17 @@ export type MethodResponse<
   Options = {},
 > =
   CreatedClient extends Client<infer Paths extends { [key: string]: any }, infer Media extends MediaType>
-    ? NonNullable<FetchResponse<Paths[Path][Method], Options, Media>["data"]>
+    ? ResponseData<Paths[Path][Method], Options, Media>
+    : never;
+
+/** The `body` type of a `ResponseError` thrown by a method */
+export type MethodError<
+  CreatedClient extends Client<any, any>,
+  Method extends HttpMethod,
+  Path extends ClientPathsWithMethod<CreatedClient, Method>,
+> =
+  CreatedClient extends Client<infer Paths extends { [key: string]: any }, infer Media extends MediaType>
+    ? Readable<ErrorResponse<ResponseObjectMap<Paths[Path][Method]>, Media>>
     : never;
 
 export default function createClient<Paths extends {}, Media extends MediaType = MediaType>(

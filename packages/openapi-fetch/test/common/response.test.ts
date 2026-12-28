@@ -1,5 +1,5 @@
-import { assertType, describe, expect, expectTypeOf, test } from "vitest";
-import type { MethodResponse } from "../../src/index.js";
+import { describe, expect, expectTypeOf, test } from "vitest";
+import { type MethodError, type MethodResponse, ResponseError } from "../../src/index.js";
 import { createObservedClient } from "../helpers.js";
 import type { components, paths } from "./schemas/common.js";
 
@@ -7,129 +7,68 @@ type Resource = components["schemas"]["Resource"];
 type Error = components["schemas"]["Error"];
 
 describe("response", () => {
-  describe("data/error", () => {
+  describe("data", () => {
+    const client = createObservedClient<paths>();
+
     test("valid path", async () => {
-      const client = createObservedClient<paths>();
-
-      const result = await client.GET("/resources");
-
-      // 1. assert data & error may be undefined initially
-      assertType<Resource[] | undefined>(result.data);
-      assertType<Error | undefined>(result.error);
-
-      // 2. assert data is not undefined inside condition block
-      if (result.data) {
-        assertType<NonNullable<Resource[]>>(result.data);
-        assertType<undefined>(result.error);
-      }
-      // 2b. inverse should work, too
-      if (!result.error) {
-        assertType<NonNullable<Resource[]>>(result.data);
-        assertType<undefined>(result.error);
-      }
-
-      // 3. assert error is not undefined inside condition block
-      if (result.error) {
-        assertType<undefined>(result.data);
-        assertType<NonNullable<Error>>(result.error);
-      }
-      // 3b. inverse should work, too
-      if (!result.data) {
-        assertType<undefined>(result.data);
-        assertType<NonNullable<Error>>(result.error);
-      }
+      expectTypeOf(await client.GET("/resources")).toEqualTypeOf<Resource[]>();
     });
 
     test("invalid path", async () => {
-      const client = createObservedClient<paths>();
-
-      const result = await client.GET(
-        // @ts-expect-error this should throw an error
-        "/not-a-real-path",
-        {},
-      );
-
-      //@ts-expect-error impossible to determine data type for invalid path
-      assertType<never>(result.data);
-      assertType<undefined>(result.error);
+      // @ts-expect-error this should throw an error
+      await client.GET("/not-a-real-path", {});
     });
 
     test("returns union for mismatched response", async () => {
-      const client = createObservedClient<paths>();
-      const result = await client.GET("/mismatched-response");
-      if (result.data) {
-        expectTypeOf(result.data).toEqualTypeOf<Resource | Resource[]>();
-      } else {
-        expectTypeOf(result.error).extract<{ code: number }>().toEqualTypeOf<{ code: number; message: string }>();
-        expectTypeOf(result.error).exclude<{ code: number }>().toEqualTypeOf<never>();
-      }
-    });
-
-    test("returns union for mismatched errors", async () => {
-      const client = createObservedClient<paths>();
-      const result = await client.GET("/mismatched-errors");
-      if (result.data) {
-        expectTypeOf(result.data).toEqualTypeOf<Resource>();
-        expectTypeOf(result.data).toEqualTypeOf<MethodResponse<typeof client, "get", "/mismatched-errors">>();
-      } else {
-        expectTypeOf(result.data).toBeUndefined();
-        expectTypeOf(result.error).extract<{ code: number }>().toEqualTypeOf<{ code: number; message: string }>();
-        expectTypeOf(result.error).exclude<{ code: number }>().toEqualTypeOf(undefined);
-      }
+      const data = await client.GET("/mismatched-response");
+      expectTypeOf(data).toEqualTypeOf<Resource | Resource[]>();
+      expectTypeOf(data).toEqualTypeOf<MethodResponse<typeof client, "get", "/mismatched-response">>();
     });
 
     describe("media union", () => {
-      const client = createObservedClient<paths>();
-
       // ⚠️ Warning: DO NOT iterate over type tests! Deduplicating runtime tests
       // is good. But these do not test runtime.
       test("application/json", async () => {
-        const { data } = await client.GET("/media-json");
-        assertType<Resource[] | undefined>(data);
+        expectTypeOf(await client.GET("/media-json")).toEqualTypeOf<Resource[]>();
       });
 
       test("application/vnd.api+json", async () => {
-        const { data } = await client.GET("/media-vnd-json");
-        assertType<Resource[] | undefined>(data);
+        expectTypeOf(await client.GET("/media-vnd-json")).toEqualTypeOf<Resource[]>();
       });
 
       test("text/html", async () => {
-        const { data } = await client.GET("/media-text");
-        assertType<string | undefined>(data);
+        expectTypeOf(await client.GET("/media-text")).toEqualTypeOf<string>();
       });
 
       test("multiple", async () => {
-        const { data } = await client.GET("/media-multiple");
-        assertType<{ foo: string } | { bar: string } | { baz: string } | string | undefined>(data);
+        expectTypeOf(await client.GET("/media-multiple")).toEqualTypeOf<
+          { foo: string } | { bar: string } | { baz: string } | string
+        >();
       });
-
-      test("invalid", async () => {
-        const { data } = await client.GET(
-          // @ts-expect-error not a real path
-          "/invalid",
-          {},
-        );
-        assertType<unknown>(data);
-      });
-    });
-
-    test("`default` is an error", async () => {
-      const client = createObservedClient<paths>({ headers: { "Cache-Control": "max-age=10000000" } }, async () =>
-        Response.json({ code: 500, message: "An unexpected error occurred" }, { status: 500 }),
-      );
-
-      const { error } = await client.GET("/error-default");
-      if (error) {
-        assertType<Error>(error);
-      }
     });
   });
 
-  describe("response object", () => {
-    test.each([200, 404, 500] as const)("%s", async (status) => {
-      const client = createObservedClient<paths>({}, async () => Response.json({ status, message: "OK" }, { status }));
-      const result = await client.GET(status === 200 ? "/resources" : `/error-${status}`);
-      expect(result.response.status).toBe(status);
+  describe("error", () => {
+    test.each([404, 500] as const)("throws on %s", async (status) => {
+      const response = Response.json({ code: status, message: "Oops" }, { status });
+      const client = createObservedClient<paths>({}, async () => response);
+      const error = await client.GET(`/error-${status}`).catch((error) => error);
+      expect(error).toBeInstanceOf(ResponseError);
+      expect(error).toMatchObject({
+        name: "ResponseError",
+        message: `/error-${status} responded with status ${status}`,
+        schemaPath: `/error-${status}`,
+        status,
+        body: { code: status, message: "Oops" },
+      });
+      expect(error.response).toBe(response);
+    });
+
+    test("types", () => {
+      type Client = ReturnType<typeof createObservedClient<paths>>;
+      expectTypeOf<MethodError<Client, "get", "/error-default">>().toEqualTypeOf<Error>();
+      expectTypeOf<MethodError<Client, "get", "/mismatched-errors">>().toEqualTypeOf<Error | undefined>();
+      expectTypeOf<ResponseError["body"]>().toBeUnknown();
     });
   });
 
@@ -138,68 +77,43 @@ describe("response", () => {
 
     test("json with empty response", async () => {
       const client = createObservedClient<paths>({}, async () => new Response());
-      const { data, error } = (await client.GET("/empty-json", {
-        parseAs: "json",
-      })) satisfies { data?: undefined };
-      if (error) {
-        throw new Error("parseAs json: error");
-      }
-
+      const data = await client.GET("/empty-json", { parseAs: "json" });
+      expectTypeOf(data).toBeUndefined();
       expect(data).toBe(undefined);
     });
 
     test("text", async () => {
-      const { data, error } = (await client.GET("/resources", {
-        parseAs: "text",
-      })) satisfies { data?: string };
-      if (error) {
-        throw new Error("parseAs text: error");
-      }
+      const data = await client.GET("/resources", { parseAs: "text" });
+      expectTypeOf(data).toEqualTypeOf<string>();
       expect(data).toBe("{}");
     });
 
     test("arrayBuffer", async () => {
-      const { data, error } = (await client.GET("/resources", {
-        parseAs: "arrayBuffer",
-      })) satisfies { data?: ArrayBuffer };
-      if (error) {
-        throw new Error("parseAs arrayBuffer: error");
-      }
+      const data = await client.GET("/resources", { parseAs: "arrayBuffer" });
+      expectTypeOf(data).toEqualTypeOf<ArrayBuffer>();
       expect(data.byteLength).toBe("{}".length);
     });
 
     test("blob", async () => {
-      const { data, error } = (await client.GET("/resources", {
-        parseAs: "blob",
-      })) satisfies { data?: Blob };
-      if (error) {
-        throw new Error("parseAs blob: error");
-      }
+      const data = await client.GET("/resources", { parseAs: "blob" });
+      expectTypeOf(data).toEqualTypeOf<Blob>();
       expect(data.constructor.name).toBe("Blob");
     });
 
     test("stream", async () => {
-      const { data } = (await client.GET("/resources", {
-        parseAs: "stream",
-      })) satisfies { data?: ReadableStream<Uint8Array> | null };
-      if (!data) {
-        throw new Error("parseAs stream: error");
-      }
-
+      const data = await client.GET("/resources", { parseAs: "stream" });
+      expectTypeOf(data).toEqualTypeOf<Response["body"]>();
       expect(data).toBeInstanceOf(ReadableStream);
-      const reader = data.getReader();
-      const result = await reader.read();
-      expect(result.value?.length).toBe(2);
+      const result = await data?.getReader().read();
+      expect(result?.value?.length).toBe(2);
     });
 
     test("use the selected content", async () => {
       const client = createObservedClient<paths, "application/ld+json">({}, async () => Response.json({ bar: "bar" }));
-      const { data } = await client.GET("/media-multiple", {
+      const data = await client.GET("/media-multiple", {
         headers: { Accept: "application/ld+json" },
       });
-      if (data) {
-        assertType<{ bar: string }>(data);
-      }
+      expectTypeOf(data).toEqualTypeOf<{ bar: string }>();
     });
   });
 
@@ -213,10 +127,7 @@ describe("response", () => {
         }),
       );
 
-      const { data, error, response } = await client.GET("/resources");
-      expect(response.status).toBe(200);
-      expect(error).toBeUndefined();
-      expect(data).toEqual(mock);
+      await expect(client.GET("/resources")).resolves.toEqual(mock);
     });
   });
   describe("Content-Length: 0 without chunked", () => {
@@ -228,10 +139,7 @@ describe("response", () => {
         }),
       );
 
-      const { data, error, response } = await client.GET("/resources");
-      expect(response.status).toBe(200);
-      expect(error).toBeUndefined();
-      expect(data).toBeUndefined();
+      await expect(client.GET("/resources")).resolves.toBeUndefined();
     });
   });
 });

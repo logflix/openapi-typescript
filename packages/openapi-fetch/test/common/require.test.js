@@ -5,6 +5,6 @@ import { expect, test } from "vitest";
 test("require() from CommonJS", async () => {
   const { default: createClient } = createRequire(import.meta.url)("@logflix/openapi-fetch");
   const client = createClient({ baseUrl: "https://example.com", fetch: async () => Response.json({ id: 1 }) });
-  const { data } = await client.GET("/pets");
+  const data = await client.GET("/pets");
   expect(data).toEqual({ id: 1 });
 });
