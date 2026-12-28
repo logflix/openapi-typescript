@@ -1,20 +1,5 @@
-import openapiTS, {
-  astToString,
-  type OpenAPI3,
-  type OpenAPITSOptions,
-  type PathsObject,
-  type SchemaObject,
-} from "../src/index.js";
-import { getTypeErrors } from "./type-errors.js";
-
-async function generate(schema: Partial<OpenAPI3>, options?: OpenAPITSOptions) {
-  return astToString(
-    await openapiTS(
-      { openapi: "3.1.0", info: { title: "Test", version: "1.0" }, ...schema },
-      { silent: true, ...options },
-    ),
-  );
-}
+import type { OpenAPITSOptions, PathsObject, SchemaObject } from "../src/index.js";
+import { generate, getTypeErrors } from "./test-helpers.js";
 
 /** Type that is only equal to itself */
 const EQUAL = `

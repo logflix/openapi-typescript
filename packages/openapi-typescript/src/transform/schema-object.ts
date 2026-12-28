@@ -246,11 +246,11 @@ export function transformSchemaObjectWithComposition(
 
         if (resolved && isUnionMember(resolved, item.$ref, options)) {
           // the parent includes this schema in its own oneOf/anyOf, so a reference to it would be circular
-          const parent: SchemaObject = { ...resolved, oneOf: undefined, anyOf: undefined };
-          if (!hasOwnType(parent)) {
-            continue;
+          const { type: _type, oneOf: _oneOf, anyOf: _anyOf, ...parent } = resolved;
+          itemType = transformInlineParent(parent as SchemaObject, item.$ref, options);
+          if (itemType === UNKNOWN) {
+            continue; // nothing left
           }
-          itemType = transformInlineParent(parent, item.$ref, options);
         } else {
           itemType = transformSchemaObject(item, options);
         }
@@ -355,15 +355,21 @@ function isUnionMember(parent: SchemaObject, parentRef: string, options: Transfo
   const visited = new Set<string>();
 
   // note: this uses the same paths as transformSchemaObject(), where members of allOf have the path of their schema
+  function isInUnion(schema: SchemaObject, path: string): boolean {
+    return (["anyOf", "oneOf"] as const).some((key) =>
+      schema[key]?.some((item, i) => isInSchema(item, createRef([path, key, String(i)]))),
+    );
+  }
+
   function isInSchema(schema: SchemaObject | ReferenceObject | undefined, path: string): boolean {
+    if (path === options.path) {
+      return true;
+    }
     if (!schema || typeof schema !== "object") {
       return false;
     }
     if ("$ref" in schema) {
       const ref = createRef([schema.$ref]);
-      if (ref === options.path) {
-        return true;
-      }
       if (visited.has(ref)) {
         return false;
       }
@@ -373,49 +379,16 @@ function isUnionMember(parent: SchemaObject, parentRef: string, options: Transfo
     return isInUnion(schema, path) || (schema.allOf ?? []).some((item) => isInSchema(item, path));
   }
 
-  function isInUnion(schema: SchemaObject, path: string): boolean {
-    return (["anyOf", "oneOf"] as const).some((key) =>
-      schema[key]?.some((item, i) => {
-        const itemPath = createRef([path, key, String(i)]);
-        return itemPath === options.path || isInSchema(item, itemPath);
-      }),
-    );
-  }
-
   return isInUnion(parent, createRef([parentRef]));
 }
 
-/** Does this schema have a type without its oneOf/anyOf? */
-function hasOwnType(schemaObject: SchemaObject): boolean {
-  return (
-    [schemaObject.type ?? []].flat().some((type) => type !== "object" && type !== "null") ||
-    !!schemaObject.allOf?.length ||
-    (["properties", "patternProperties", "additionalProperties"] as const).some((key) => {
-      const value = hasKey(schemaObject, key) && schemaObject[key];
-      return value === true || (!!value && typeof value === "object" && Object.keys(value).length > 0);
-    })
-  );
-}
-
-/** Transform a parent in the place of a reference to it, without declaring its enums again */
+/** Transform a parent in the place of a reference to it */
 function transformInlineParent(parent: SchemaObject, $ref: string, options: TransformNodeOptions): ts.TypeNode {
   const { injectFooter } = options.ctx;
-  const parentFooter: ts.Node[] = [];
-  const type = transformSchemaObject(parent, {
-    ...options,
-    path: createRef([$ref]),
-    schema: parent,
-    ctx: { ...options.ctx, injectFooter: parentFooter },
-  });
-  // keep the helper types, like WithRequired
-  for (const node of parentFooter) {
-    if (
-      ts.isTypeAliasDeclaration(node) &&
-      !injectFooter.some((other) => ts.isTypeAliasDeclaration(other) && other.name.text === node.name.text)
-    ) {
-      injectFooter.push(node);
-    }
-  }
+  const { length } = injectFooter;
+  const type = transformSchemaObject(parent, { ...options, path: createRef([$ref]), schema: parent });
+  // the parent declares its own enums, so only keep the helper types, like WithRequired
+  injectFooter.push(...injectFooter.splice(length).filter(ts.isTypeAliasDeclaration));
   return type;
 }
 
