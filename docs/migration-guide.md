@@ -125,4 +125,4 @@ If you pass the `redocly` option, create or load the config with `@redocly/opena
 
 ---
 
-For all changes, see the changelogs of [openapi-typescript](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-typescript/CHANGELOG.md) and [openapi-fetch](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-fetch/CHANGELOG.md). If something is missing from this guide, [open an issue](https://github.com/logflix/openapi-typescript/issues).
+For fixes and new features, see [Changes from the original](/changes). For the changes in each version, see the changelogs of [openapi-typescript](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-typescript/CHANGELOG.md) and [openapi-fetch](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-fetch/CHANGELOG.md). If something is missing from this guide, [open an issue](https://github.com/logflix/openapi-typescript/issues).
