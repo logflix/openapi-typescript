@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: "OpenAPI TypeScript"
-  tagline: Convert OpenAPI 3.0/3.1 schemas to TypeScript types and create type-safe fetching.
+  tagline: Convert OpenAPI 3.0/3.1/3.2 schemas to TypeScript types and create type-safe fetching.
   actions:
     - theme: brand
       text: Get Started

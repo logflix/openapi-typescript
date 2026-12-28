@@ -196,6 +196,25 @@ When serializing yourself, the string will be kept exactly as-authored, so youâ€
 
 :::
 
+### Whole query string
+
+In OpenAPI 3.2, an `in: querystring` parameter describes the whole query string. Pass its value as `params.querystring`:
+
+```ts
+await client.GET("/search", {
+  params: { querystring: { tags: ["typescript"], page: 2 } }, // ?tags=typescript&page=2
+});
+```
+
+Objects are serialized like query params, and strings are escaped. For any other format, such as JSON, use the function syntax:
+
+```ts
+await client.GET("/search", {
+  params: { querystring: { page: 2 } },
+  querySerializer: (querystring) => encodeURIComponent(JSON.stringify(querystring)),
+});
+```
+
 ## bodySerializer
 
 Similar to [querySerializer](#queryserializer), bodySerializer allows you to customize how the requestBody is serialized if you donâ€™t want the default [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) behavior. You probably only need this when using `multipart/form-data`:

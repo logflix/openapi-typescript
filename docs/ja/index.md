@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: "OpenAPI TypeScript"
-  tagline: "OpenAPI 3.0/3.1 スキーマを TypeScriptの型に変換し、型安全なフェッチングを可能にします。"
+  tagline: "OpenAPI 3.0/3.1/3.2 スキーマを TypeScriptの型に変換し、型安全なフェッチングを可能にします。"
   actions:
     - theme: brand
       text: "始める"

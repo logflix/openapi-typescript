@@ -424,6 +424,9 @@ export function serializeArrayParam(name, value, options) {
  */
 export function createQuerySerializer(options) {
   return function querySerializer(queryParams) {
+    if (typeof queryParams === "string") {
+      return encodeURIComponent(queryParams);
+    }
     const search = [];
     if (queryParams && typeof queryParams === "object") {
       for (const key in queryParams) {
@@ -525,7 +528,7 @@ export function defaultBodySerializer(body, headers) {
  */
 export function createFinalURL(pathname, options) {
   let finalURL = options.pathSerializer(`${options.baseUrl}${pathname}`, options.params.path ?? {});
-  let search = options.querySerializer(options.params.query ?? {});
+  let search = options.querySerializer(options.params.querystring ?? options.params.query ?? {});
   if (search.startsWith("?")) {
     search = search.substring(1);
   }

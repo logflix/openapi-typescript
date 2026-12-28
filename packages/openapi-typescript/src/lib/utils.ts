@@ -39,6 +39,11 @@ export function createDiscriminatorProperty(
   );
 }
 
+/** Is this schema the fallback of a discriminator? It’s also valid without the property, or with any other value of it. */
+export function isDefaultMapping({ defaultMapping }: DiscriminatorObject, ref: string): boolean {
+  return !!defaultMapping && (defaultMapping === ref || createRef(["components", "schemas", defaultMapping]) === ref);
+}
+
 /** Create a $ref pointer (even from other $refs) */
 export function createRef(parts: (number | string | undefined | null)[]): string {
   let pointer = "#";
@@ -291,7 +296,7 @@ export function scanDiscriminators(
     }
 
     for (const [mappedRef, { inferred, defined }] of Object.entries(mapping)) {
-      if (refsHandled.includes(mappedRef)) {
+      if (refsHandled.includes(mappedRef) || isDefaultMapping(discriminator, mappedRef)) {
         continue;
       }
 
@@ -331,7 +336,7 @@ export function scanDiscriminators(
         const discriminator = objects[item.$ref];
         const mappedValues: string[] = [];
 
-        if (discriminator.mapping) {
+        if (discriminator.mapping && !isDefaultMapping(discriminator, ref)) {
           for (const mappedValue in discriminator.mapping) {
             if (discriminator.mapping[mappedValue] === ref) {
               mappedValues.push(mappedValue);

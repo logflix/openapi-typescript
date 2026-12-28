@@ -116,6 +116,30 @@ export function transformParametersArray(
       ),
     );
   }
+
+  // querystring was added in 3.2, so leave it out of the operations that don’t have it
+  for (const param of workingParameters) {
+    const resolved = "$ref" in param ? options.ctx.resolve<ParameterObject>(param.$ref) : param;
+    if (resolved?.in !== "querystring" || (options.ctx.excludeDeprecated && resolved.deprecated)) {
+      continue;
+    }
+    // there can only be one, and its name isn’t sent, so it has no name here either
+    const property = ts.factory.createPropertySignature(
+      /* modifiers     */ tsModifiers({ readonly: options.ctx.immutable }),
+      /* name          */ tsPropertyIndex("querystring"),
+      /* questionToken */ resolved.required ? undefined : QUESTION_TOKEN,
+      /* type          */ "$ref" in param
+        ? oapiRef(param.$ref, resolved)
+        : transformParameterObject(resolved, {
+            ...options,
+            path: createRef([options.path, "parameters", "querystring", resolved.name]),
+          }),
+    );
+    addJSDocComment(resolved, property);
+    paramType.push(property);
+    break;
+  }
+
   type.push(
     ts.factory.createPropertySignature(
       /* modifiers     */ tsModifiers({ readonly: options.ctx.immutable }),
