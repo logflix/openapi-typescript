@@ -2,15 +2,8 @@ import { performance } from "node:perf_hooks";
 import ts from "typescript";
 import { addJSDocComment, oapiRef, stringToAST, tsModifiers, tsPropertyIndex } from "../lib/ts.js";
 import { createRef, debug, getEntries } from "../lib/utils.js";
-import type {
-  GlobalContext,
-  OperationObject,
-  ParameterObject,
-  PathItemObject,
-  PathsObject,
-  ReferenceObject,
-} from "../types.js";
-import transformPathItemObject, { type Method } from "./path-item-object.js";
+import type { GlobalContext, OperationObject, ParameterObject, PathItemObject, PathsObject } from "../types.js";
+import transformPathItemObject, { METHODS } from "./path-item-object.js";
 
 const PATH_PARAM_RE = /\{[^}]+\}/g;
 
@@ -115,13 +108,12 @@ function extractPathParams(pathItemObject: PathItemObject, ctx: GlobalContext) {
       params[resolved.name] = resolved;
     }
   }
-  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as Method[]) {
-    if (!(method in pathItemObject)) {
-      continue;
-    }
-    const resolvedMethod = (pathItemObject[method] as ReferenceObject).$ref
-      ? ctx.resolve<OperationObject>((pathItemObject[method] as ReferenceObject).$ref)
-      : (pathItemObject[method] as OperationObject);
+  const operations = [
+    ...METHODS.map((method) => pathItemObject[method]),
+    ...Object.values(pathItemObject.additionalOperations ?? {}),
+  ];
+  for (const operation of operations) {
+    const resolvedMethod = operation && "$ref" in operation ? ctx.resolve<OperationObject>(operation.$ref) : operation;
     if (resolvedMethod?.parameters) {
       for (const p of resolvedMethod.parameters) {
         const resolvedParam = "$ref" in p && p.$ref ? ctx.resolve<ParameterObject>(p.$ref) : (p as ParameterObject);

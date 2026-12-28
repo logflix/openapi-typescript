@@ -1,7 +1,7 @@
 // settings & const
 /** Separators (and prefixes, except for "simple") of the path styles */
 const JOINERS = { simple: ",", label: ".", matrix: ";" };
-const METHODS = ["GET", "PUT", "POST", "DELETE", "OPTIONS", "HEAD", "PATCH", "TRACE"];
+const METHODS = ["GET", "PUT", "POST", "DELETE", "OPTIONS", "HEAD", "PATCH", "TRACE", "QUERY"];
 const PATH_PARAM_RE = /\{[^{}]+\}/g;
 /** Leading "//" (makes the next segment the host), or a "." or ".." segment (removed by the URL parser) */
 const UNSAFE_PATH_RE = /^\/\/|(?:^|\/)\.\.?(?![^/?#])/;
@@ -265,7 +265,8 @@ export default function createClient(clientOptions) {
 
   return {
     request(method, url, init) {
-      return coreFetch(url, { ...init, method: method.toUpperCase() });
+      // custom methods are case-sensitive
+      return coreFetch(url, { ...init, method: METHODS.find((m) => m === method.toUpperCase()) ?? method });
     },
     /** Call an endpoint with GET(), PUT(), etc. */
     ...Object.fromEntries(METHODS.map((method) => [method, (url, init) => coreFetch(url, { ...init, method })])),

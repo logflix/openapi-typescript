@@ -377,6 +377,21 @@ describe("transformPathsObject", () => {
     ],
   ];
 
+  test("options > pathParamsAsTypes: reads the params of query and additionalOperations (3.2)", () => {
+    const parameters = [{ name: "id", in: "path" as const, required: true, schema: { type: "integer" as const } }];
+    const result = astToString(
+      transformPathsObject(
+        {
+          "/a/{id}": { query: { parameters } },
+          "/b/{id}": { additionalOperations: { COPY: { parameters } } },
+        },
+        { ...DEFAULT_OPTIONS, pathParamsAsTypes: true },
+      ),
+    );
+    expect(result).toContain("[path: `/a/${number}`]");
+    expect(result).toContain("[path: `/b/${number}`]");
+  });
+
   test("options > pathParamsAsTypes: the path can’t end the template literal", () => {
     const result = astToString(
       transformPathsObject(
