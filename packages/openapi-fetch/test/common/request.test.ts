@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import createClient, { type BodySerializer, type FetchOptions } from "../../src/index.js";
+import createClient, { type BodySerializer, type ClientOptions, type FetchOptions } from "../../src/index.js";
 import { createObservedClient, headersToObj } from "../helpers.js";
 import type { components, paths } from "./schemas/common.js";
 
@@ -341,6 +341,24 @@ describe("request", () => {
     });
 
     await client.GET("/resources", { Request: SpecialRequestImplementation });
+  });
+
+  test("passes the schema path and params to a custom fetch", async () => {
+    const customFetch = vi.fn<NonNullable<ClientOptions["fetch"]>>(async () => Response.json({}));
+    const client = createClient<paths>({ baseUrl: "https://fakeurl.example", fetch: customFetch });
+    const params = { path: { id: 1 } };
+
+    await client.GET("/resources/{id}", { params });
+    expect(customFetch).toHaveBeenLastCalledWith(expect.any(Request), undefined, {
+      schemaPath: "/resources/{id}",
+      params,
+    });
+
+    await client.GET("/resources");
+    expect(customFetch).toHaveBeenLastCalledWith(expect.any(Request), undefined, {
+      schemaPath: "/resources",
+      params: {},
+    });
   });
 
   test("can attach custom properties to request", async () => {

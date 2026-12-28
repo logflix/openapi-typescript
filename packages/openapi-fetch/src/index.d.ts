@@ -13,12 +13,20 @@ import type {
   Writable,
 } from "@logflix/openapi-typescript-helpers";
 
+/** What a custom fetch can’t read from the Request */
+export type FetchContext = Pick<MiddlewareCallbackParams, "schemaPath" | "params">;
+
 /** Options for each client instance */
 export interface ClientOptions extends Omit<RequestInit, "headers"> {
   /** set the common root URL for all API requests */
   baseUrl?: string;
   /** custom fetch (defaults to globalThis.fetch) */
-  fetch?: (input: Request) => Promise<Response>;
+  fetch?: (
+    input: Request,
+    /** the `requestInitExt` option */
+    init: Record<string, unknown> | undefined,
+    context: FetchContext,
+  ) => Promise<Response>;
   /** custom Request (defaults to globalThis.Request) */
   Request?: typeof Request;
   /** global querySerializer */

@@ -180,7 +180,7 @@ export default function createClient(clientOptions) {
       finalMiddlewares.reverse();
       // fetch!
       try {
-        response = await fetch(request, requestInitExt);
+        response = await fetch(request, requestInitExt, { schemaPath, params });
       } catch (error) {
         let errorAfterMiddleware = error;
         // middleware (error)
