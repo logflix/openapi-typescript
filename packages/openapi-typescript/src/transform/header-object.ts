@@ -18,17 +18,10 @@ export default function transformHeaderObject(headerObject: HeaderObject, option
   if (headerObject.content) {
     const type: ts.TypeElement[] = [];
     for (const [contentType, mediaTypeObject] of getEntries(headerObject.content ?? {}, options.ctx)) {
-      const nextPath = `${options.path ?? "#"}/${escapePointerFragment(contentType)}`;
-      const mediaType =
-        "$ref" in mediaTypeObject
-          ? transformSchemaObject(mediaTypeObject, {
-              ...options,
-              path: nextPath,
-            })
-          : transformMediaTypeObject(mediaTypeObject, {
-              ...options,
-              path: nextPath,
-            });
+      const mediaType = transformMediaTypeObject(mediaTypeObject, {
+        ...options,
+        path: `${options.path ?? "#"}/${escapePointerFragment(contentType)}`,
+      });
       const property = ts.factory.createPropertySignature(
         /* modifiers     */ tsModifiers({ readonly: options.ctx.immutable }),
         /* name          */ tsPropertyIndex(contentType),

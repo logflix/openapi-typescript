@@ -5,6 +5,7 @@ import { addJSDocComment, NEVER, QUESTION_TOKEN, tsModifiers, tsPropertyIndex } 
 import { createRef, debug, getEntries } from "../lib/utils.js";
 import type { ComponentsObject, GlobalContext, SchemaObject, TransformNodeOptions } from "../types.js";
 import transformHeaderObject from "./header-object.js";
+import transformMediaTypeObject from "./media-type-object.js";
 import transformParameterObject from "./parameter-object.js";
 import transformPathItemObject from "./path-item-object.js";
 import transformRequestBodyObject from "./request-body-object.js";
@@ -48,6 +49,7 @@ const transformers: Record<ComponentTransforms, (node: any, options: TransformNo
   requestBodies: transformRequestBodyObject,
   headers: transformHeaderObject,
   pathItems: transformPathItemObject,
+  mediaTypes: transformMediaTypeObject,
 };
 
 /**
@@ -58,6 +60,11 @@ export default function transformComponentsObject(componentsObject: ComponentsOb
   const type: ts.TypeElement[] = [];
   const rootTypeAliases: { [key: string]: ts.TypeAliasDeclaration } = {};
   for (const key of Object.keys(transformers) as ComponentTransforms[]) {
+    // mediaTypes was added in 3.2, so leave it out of the schemas that don’t have it
+    if (key === "mediaTypes" && !componentsObject.mediaTypes) {
+      continue;
+    }
+
     const componentT = performance.now();
 
     const items: ts.TypeElement[] = [];
@@ -155,9 +162,7 @@ export default function transformComponentsObject(componentsObject: ComponentsOb
   return [ts.factory.createTypeLiteralNode(type), ...rootTypes];
 }
 
-export function singularizeComponentKey(
-  key: `x-${string}` | "schemas" | "responses" | "parameters" | "requestBodies" | "headers" | "pathItems",
-): string {
+export function singularizeComponentKey(key: ComponentTransforms): string {
   switch (key) {
     // Handle special singular case
     case "requestBodies":

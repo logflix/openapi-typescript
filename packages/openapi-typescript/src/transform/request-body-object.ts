@@ -3,7 +3,6 @@ import { addJSDocComment, NEVER, QUESTION_TOKEN, tsModifiers, tsPropertyIndex } 
 import { createRef, getEntries } from "../lib/utils.js";
 import type { RequestBodyObject, TransformNodeOptions } from "../types.js";
 import transformMediaTypeObject from "./media-type-object.js";
-import transformSchemaObject from "./schema-object.js";
 
 /**
  * Transform RequestBodyObject nodes (4.8.13)
@@ -15,17 +14,10 @@ export default function transformRequestBodyObject(
 ): ts.TypeNode {
   const type: ts.TypeElement[] = [];
   for (const [contentType, mediaTypeObject] of getEntries(requestBodyObject.content ?? {}, options.ctx)) {
-    const nextPath = createRef([options.path, "content", contentType]);
-    const mediaType =
-      "$ref" in mediaTypeObject
-        ? transformSchemaObject(mediaTypeObject, {
-            ...options,
-            path: nextPath,
-          })
-        : transformMediaTypeObject(mediaTypeObject, {
-            ...options,
-            path: nextPath,
-          });
+    const mediaType = transformMediaTypeObject(mediaTypeObject, {
+      ...options,
+      path: createRef([options.path, "content", contentType]),
+    });
     const property = ts.factory.createPropertySignature(
       /* modifiers     */ tsModifiers({ readonly: options.ctx.immutable }),
       /* name          */ tsPropertyIndex(contentType),

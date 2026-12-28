@@ -140,6 +140,8 @@ export interface ComponentsObject extends Extensable {
   callbacks?: Record<string, CallbackObject | ReferenceObject>;
   /** An object to hold reusable Path Item Objects. */
   pathItems?: Record<string, PathItemObject | ReferenceObject>;
+  /** (3.2) An object to hold reusable Media Type Objects. */
+  mediaTypes?: Record<string, MediaTypeObject | ReferenceObject>;
 }
 
 /**
@@ -290,6 +292,8 @@ export interface RequestBodyObject extends Extensable {
 export interface MediaTypeObject extends Extensable {
   /** The schema defining the content of the request, response, or parameter. */
   schema?: SchemaObject | ReferenceObject;
+  /** (3.2) A schema describing each item within a sequential media type, such as text/event-stream. */
+  itemSchema?: SchemaObject | ReferenceObject;
   /** Example of the media type. The example object SHOULD be in the correct format as specified by the media type. The example field is mutually exclusive of the examples field. Furthermore, if referencing a schema which contains an example, the example value SHALL override the example provided by the schema. */
   example?: any;
   /** Examples of the media type. Each example object SHOULD match the media type and specified schema if present. The examples field is mutually exclusive of the example field. Furthermore, if referencing a schema which contains an example, the examples value SHALL override the example provided by the schema. */
@@ -336,7 +340,7 @@ export interface ResponseObject extends Extensable {
   /** Maps a header name to its definition. [RFC7230] states header names are case insensitive. If a response header is defined with the name "Content-Type", it SHALL be ignored. */
   headers?: { [name: string]: HeaderObject | ReferenceObject };
   /** A map containing descriptions of potential response payloads. The key is a media type or media type range and the value describes it. For responses that match multiple keys, only the most specific key is applicable. e.g. text/plain overrides text */
-  content?: { [contentType: string]: MediaTypeObject };
+  content?: { [contentType: string]: MediaTypeObject | ReferenceObject };
   /** A map of operations links that can be followed from the response. The key of the map is a short name for the link, following the naming constraints of the names for Component Objects. */
   links?: { [name: string]: LinkObject | ReferenceObject };
 }
