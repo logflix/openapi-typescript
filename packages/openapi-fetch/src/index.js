@@ -1,19 +1,13 @@
 // settings & const
-/** Separators (and prefixes, except for "simple") of the path styles */
-const JOINERS = { simple: ",", label: ".", matrix: ";" };
+/** Prefixes (and separators of exploded params) of the path styles, except for "simple" */
+const PREFIXES = { label: ".", matrix: ";" };
+/** Path styles by the character before the param name (none for "simple") */
+const PATH_STYLES = { ".": "label", ";": "matrix" };
 const METHODS = ["GET", "PUT", "POST", "DELETE", "OPTIONS", "HEAD", "PATCH", "TRACE", "QUERY"];
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const PATH_PARAM_RE = /\{[^{}]+\}/g;
 /** Leading "//" (makes the next segment the host), or a "." or ".." segment (removed by the URL parser) */
 const UNSAFE_PATH_RE = /^\/\/|(?:^|\/)\.\.?(?![^/?#])/;
-
-const supportsRequestInitExt = () => {
-  return (
-    typeof process === "object" &&
-    Number.parseInt(process?.versions?.node?.substring(0, 2)) >= 18 &&
-    process.versions.undici
-  );
-};
 
 /**
  * Returns a cheap, non-cryptographically-secure random ID
@@ -52,7 +46,10 @@ export default function createClient(clientOptions) {
     requestInitExt,
     ...baseOptions
   } = { ...clientOptions };
-  requestInitExt = supportsRequestInitExt() ? requestInitExt : undefined;
+  // only Node.js 18+ (undici) supports this
+  if (!(typeof process === "object" && Number.parseInt(process?.versions?.node) >= 18 && process.versions.undici)) {
+    requestInitExt = undefined;
+  }
   baseUrl = removeTrailingSlash(baseUrl);
   const baseQuerySerializer =
     typeof globalQuerySerializer === "function" ? globalQuerySerializer : createQuerySerializer(globalQuerySerializer);
@@ -77,22 +74,17 @@ export default function createClient(clientOptions) {
       body,
       middleware: requestMiddlewares = [],
       ...init
-    } = fetchOptions || {};
-    let finalBaseUrl = baseUrl;
-    if (localBaseUrl) {
-      finalBaseUrl = removeTrailingSlash(localBaseUrl) ?? baseUrl;
-    }
+    } = fetchOptions;
+    const finalBaseUrl = localBaseUrl ? removeTrailingSlash(localBaseUrl) : baseUrl;
 
-    let querySerializer = baseQuerySerializer;
-    if (requestQuerySerializer) {
-      querySerializer =
-        typeof requestQuerySerializer === "function"
-          ? requestQuerySerializer
-          : createQuerySerializer({
-              ...(typeof globalQuerySerializer === "object" ? globalQuerySerializer : {}),
-              ...requestQuerySerializer,
-            });
-    }
+    const querySerializer = !requestQuerySerializer
+      ? baseQuerySerializer
+      : typeof requestQuerySerializer === "function"
+        ? requestQuerySerializer
+        : createQuerySerializer({
+            ...(typeof globalQuerySerializer === "object" && globalQuerySerializer),
+            ...requestQuerySerializer,
+          });
 
     const pathSerializer = requestPathSerializer || globalPathSerializer || defaultPathSerializer;
 
@@ -144,6 +136,13 @@ export default function createClient(clientOptions) {
       }
     }
 
+    /** Call a middleware hook, if there is one */
+    const callHook = (middleware, hook, context) =>
+      middleware &&
+      typeof middleware === "object" &&
+      typeof middleware[hook] === "function" &&
+      middleware[hook]({ request, schemaPath, params, options, id, ...context });
+
     if (finalMiddlewares.length) {
       id = randomID();
 
@@ -157,7 +156,7 @@ export default function createClient(clientOptions) {
         pathSerializer,
       });
       for (const m of finalMiddlewares) {
-        const result = await callHook(m, "onRequest", { request, schemaPath, params, options, id });
+        const result = await callHook(m, "onRequest");
         if (result) {
           if (result instanceof Request) {
             request = result;
@@ -177,41 +176,34 @@ export default function createClient(clientOptions) {
       // fetch!
       try {
         response = await fetch(request, requestInitExt, { schemaPath, params });
-      } catch (error) {
-        let errorAfterMiddleware = error;
+      } catch (thrown) {
+        let error = thrown;
         // middleware (error)
         for (const m of finalMiddlewares) {
-          const result = await callHook(m, "onError", {
-            request,
-            error: errorAfterMiddleware,
-            schemaPath,
-            params,
-            options,
-            id,
-          });
+          const result = await callHook(m, "onError", { error });
           if (result) {
             // if error is handled by returning a response, skip remaining middleware
             if (result instanceof Response) {
-              errorAfterMiddleware = undefined;
+              error = undefined;
               response = result;
               break;
             }
             if (!(result instanceof Error)) {
               throw new Error("onError: must return new Response() or instance of Error");
             }
-            errorAfterMiddleware = result;
+            error = result;
           }
         }
 
         // rethrow error if not handled by middleware
-        if (errorAfterMiddleware) {
-          throw errorAfterMiddleware;
+        if (error) {
+          throw error;
         }
       }
 
       // middleware (response)
       for (const m of finalMiddlewares) {
-        const result = await callHook(m, "onResponse", { request, response, schemaPath, params, options, id });
+        const result = await callHook(m, "onResponse", { response });
         if (result) {
           if (!(result instanceof Response)) {
             throw new Error("onResponse: must return new Response() when modifying the response");
@@ -222,20 +214,16 @@ export default function createClient(clientOptions) {
     }
 
     const contentLength = response.headers.get("Content-Length");
-    // handle empty content
-    if (
+    const isEmpty =
       response.status === 204 ||
       request.method === "HEAD" ||
-      (contentLength === "0" && !response.headers.get("Transfer-Encoding")?.includes("chunked"))
-    ) {
-      if (response.ok) {
-        return undefined;
-      }
-      throw new ResponseError(schemaPath, response);
-    }
+      (contentLength === "0" && !response.headers.get("Transfer-Encoding")?.includes("chunked"));
 
     // parse response (falling back to .text() when necessary)
     if (response.ok) {
+      if (isEmpty) {
+        return undefined;
+      }
       // if "stream", skip parsing entirely
       if (parseAs === "stream") {
         return response.body;
@@ -249,12 +237,14 @@ export default function createClient(clientOptions) {
     }
 
     // handle errors (use text() when no content-length to safely handle empty bodies from proxies)
-    const raw = await response.text();
-    let errorBody = raw || undefined; // consistent with status 204 handling
-    try {
-      errorBody = JSON.parse(raw); // attempt to parse as JSON
-    } catch {
-      // noop - keep as raw text
+    let errorBody;
+    if (!isEmpty) {
+      const raw = await response.text();
+      try {
+        errorBody = JSON.parse(raw); // attempt to parse as JSON
+      } catch {
+        errorBody = raw || undefined; // keep as raw text (consistent with status 204 handling)
+      }
     }
     throw new ResponseError(schemaPath, response, errorBody);
   }
@@ -323,11 +313,9 @@ export function createPathBasedClient(clientOptions) {
 
 // utils
 
-/** Call a middleware hook, if there is one */
-function callHook(middleware, hook, context) {
-  if (middleware && typeof middleware === "object" && typeof middleware[hook] === "function") {
-    return middleware[hook](context);
-  }
+/** Encode a param value, unless reserved characters are allowed */
+function encodeValue(value, allowReserved) {
+  return allowReserved === true ? value : encodeURIComponent(value);
 }
 
 /** Encode characters in a param name or key that would change the structure of the URL */
@@ -348,7 +336,7 @@ export function serializePrimitiveParam(name, value, options) {
       "Deeply-nested arrays/objects aren’t supported. Provide your own `querySerializer()` to handle these.",
     );
   }
-  return `${name}=${options?.allowReserved === true ? value : encodeURIComponent(value)}`;
+  return `${name}=${encodeValue(value, options?.allowReserved)}`;
 }
 
 /**
@@ -361,26 +349,29 @@ export function serializeObjectParam(name, value, options) {
   }
   const { style, explode, allowReserved } = options;
   const isDeepObject = style === "deepObject";
+  const isExploded = explode !== false || isDeepObject;
   const values = [];
   for (const k in value) {
     const key = encodeKey(k);
-    if (explode === false && !isDeepObject) {
-      values.push(key, allowReserved === true ? value[k] : encodeURIComponent(value[k]));
-    } else {
+    if (isExploded) {
       values.push(serializePrimitiveParam(isDeepObject ? `${name}[${key}]` : key, value[k], options));
+    } else {
+      values.push(key, encodeValue(value[k], allowReserved));
     }
   }
-  if (explode === false && !isDeepObject) {
-    // note: values are always joined by comma in explode: false (but joiner can prefix)
-    return addPrefix(name, values.join(","), style, style === "form");
-  }
-  const joiner = JOINERS[style] || "&";
-  return (style === "label" || style === "matrix" ? joiner : "") + values.join(joiner);
+  // note: values are always joined by comma in explode: false (but joiner can prefix)
+  return isExploded ? joinExploded(values, style) : addPrefix(name, values.join(","), style, style === "form");
+}
+
+/** Join the values of an exploded param */
+function joinExploded(values, style) {
+  const prefix = PREFIXES[style] || "";
+  return prefix + values.join(prefix || (style === "simple" ? "," : "&"));
 }
 
 /** Add what comes before the values of a non-exploded param */
 function addPrefix(name, final, style, isNamed) {
-  return (style === "label" ? "." : style === "matrix" ? `;${name}=` : isNamed ? `${name}=` : "") + final;
+  return (PREFIXES[style] || "") + (isNamed || style === "matrix" ? `${name}=` : "") + final;
 }
 
 /**
@@ -393,26 +384,16 @@ export function serializeArrayParam(name, value, options) {
   }
 
   const { style, explode, allowReserved } = options;
-  const isUnnamed = style === "simple" || style === "label";
+  const isExploded = explode !== false;
+  const isNamed = style !== "simple" && style !== "label";
   // spreading turns the holes of sparse arrays into undefined
-  const values = (explode === false ? value : [...value]).map((v) =>
-    explode !== false && !isUnnamed
-      ? serializePrimitiveParam(name, v, options)
-      : allowReserved === true
-        ? v
-        : encodeURIComponent(v),
+  const values = (isExploded ? [...value] : value).map((v) =>
+    isExploded && isNamed ? serializePrimitiveParam(name, v, options) : encodeValue(v, allowReserved),
   );
-  if (explode === false) {
-    // note: for arrays, joiners vary wildly based on style + explode behavior
-    return addPrefix(
-      name,
-      values.join({ spaceDelimited: "%20", pipeDelimited: "|" }[style] || ","),
-      style,
-      style !== "simple",
-    );
-  }
-  const joiner = JOINERS[style] || "&";
-  return (style === "label" || style === "matrix" ? joiner : "") + values.join(joiner);
+  // note: for arrays, joiners vary wildly based on style + explode behavior
+  return isExploded
+    ? joinExploded(values, style)
+    : addPrefix(name, values.join({ spaceDelimited: "%20", pipeDelimited: "|" }[style] || ","), style, isNamed);
 }
 
 /**
@@ -459,7 +440,7 @@ export function defaultPathSerializer(pathname, pathParams) {
   const nextURL = pathname.replace(PATH_PARAM_RE, (match) => {
     const explode = match.endsWith("*}");
     let name = match.slice(1, explode ? -2 : -1);
-    const style = name.startsWith(".") ? "label" : name.startsWith(";") ? "matrix" : "simple";
+    const style = PATH_STYLES[name[0]] || "simple";
     if (style !== "simple") {
       name = name.slice(1);
     }
@@ -467,11 +448,9 @@ export function defaultPathSerializer(pathname, pathParams) {
     if (value === undefined || value === null) {
       throw new Error(`Missing path param "${name}"`);
     }
-    return Array.isArray(value)
-      ? serializeArrayParam(name, value, { style, explode })
-      : typeof value === "object"
-        ? serializeObjectParam(name, value, { style, explode })
-        : addPrefix(name, encodeURIComponent(value), style);
+    return typeof value === "object"
+      ? (Array.isArray(value) ? serializeArrayParam : serializeObjectParam)(name, value, { style, explode })
+      : addPrefix(name, encodeURIComponent(value), style);
   });
   // compare with the original, because the base URL and path may contain these on purpose
   if (nextURL !== pathname && nextURL.split(UNSAFE_PATH_RE).length > pathname.split(UNSAFE_PATH_RE).length) {
@@ -505,12 +484,9 @@ export function defaultBodySerializer(body, headers) {
  * @type {import("./index.js").createFinalURL}
  */
 export function createFinalURL(pathname, options) {
-  let finalURL = options.pathSerializer(`${options.baseUrl}${pathname}`, options.params.path ?? {});
+  const finalURL = options.pathSerializer(`${options.baseUrl}${pathname}`, options.params.path ?? {});
   const search = options.querySerializer(options.params.querystring ?? options.params.query ?? {}).replace(/^\?/, "");
-  if (search) {
-    finalURL += `?${search}`;
-  }
-  return finalURL;
+  return search ? `${finalURL}?${search}` : finalURL;
 }
 
 /**
@@ -545,7 +521,7 @@ export function mergeHeaders(...allHeaders) {
  */
 export function removeTrailingSlash(url) {
   if (url.endsWith("/")) {
-    return url.substring(0, url.length - 1);
+    return url.slice(0, -1);
   }
   return url;
 }
