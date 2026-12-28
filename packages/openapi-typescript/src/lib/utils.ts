@@ -39,6 +39,11 @@ export function createDiscriminatorProperty(
   );
 }
 
+/** Is this schema the fallback of a discriminator? It’s also valid without the property, or with any other value of it. */
+export function isDefaultMapping({ defaultMapping }: DiscriminatorObject, ref: string): boolean {
+  return !!defaultMapping && (defaultMapping === ref || createRef(["components", "schemas", defaultMapping]) === ref);
+}
+
 /** Create a $ref pointer (even from other $refs) */
 export function createRef(parts: (number | string | undefined | null)[]): string {
   let pointer = "#";
@@ -175,6 +180,11 @@ function patchDiscriminatorEnum(
   discriminatorRef: string,
   options: OpenAPITSOptions,
 ): boolean {
+  // the fallback is valid with any value
+  if (isDefaultMapping(discriminator, ref)) {
+    return false;
+  }
+
   const resolvedSchema = resolveRef<SchemaObject>(schema, ref, {
     silent: options.silent ?? false,
   });

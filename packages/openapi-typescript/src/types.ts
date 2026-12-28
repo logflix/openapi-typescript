@@ -140,6 +140,8 @@ export interface ComponentsObject extends Extensable {
   callbacks?: Record<string, CallbackObject | ReferenceObject>;
   /** An object to hold reusable Path Item Objects. */
   pathItems?: Record<string, PathItemObject | ReferenceObject>;
+  /** (3.2) An object to hold reusable Media Type Objects. */
+  mediaTypes?: Record<string, MediaTypeObject | ReferenceObject>;
 }
 
 /**
@@ -179,6 +181,10 @@ export interface PathItemObject extends Extensable {
   patch?: OperationObject | ReferenceObject;
   /** A definition of a TRACE operation on this path. */
   trace?: OperationObject | ReferenceObject;
+  /** (3.2) A definition of a QUERY operation on this path. */
+  query?: OperationObject | ReferenceObject;
+  /** (3.2) A map of additional operations on this path. The map key is the HTTP method with the same capitalization that is to be sent in the request. */
+  additionalOperations?: Record<string, OperationObject | ReferenceObject>;
   /** An alternative server array to service all operations in this path. */
   servers?: ServerObject[];
   /** A list of parameters that are applicable for all the operations described under this path. These parameters can be overridden at the operation level, but cannot be removed there. The list MUST NOT include duplicated parameters. A unique parameter is defined by a combination of a name and location. The list can use the Reference Object to link to parameters that are defined at the OpenAPI Object’s components/parameters. */
@@ -241,8 +247,8 @@ export interface ParameterObject extends Extensable {
    * - For all other cases, the `name` corresponds to the parameter name used by the `in` property.
    */
   name: string;
-  /** REQUIRED. The location of the parameter. Possible values are "query", "header", "path" or "cookie".*/
-  in: "query" | "header" | "path" | "cookie";
+  /** REQUIRED. The location of the parameter. Possible values are "query", "querystring" (3.2), "header", "path" or "cookie".*/
+  in: "query" | "querystring" | "header" | "path" | "cookie";
   /** A brief description of the parameter. This could contain examples of use. CommonMark syntax MAY be used for rich text representation. */
   description?: string;
   /** Determines whether this parameter is mandatory. If the parameter location is "path", this property is REQUIRED and its value MUST be true. Otherwise, the property MAY be included and its default value is false. */
@@ -286,6 +292,8 @@ export interface RequestBodyObject extends Extensable {
 export interface MediaTypeObject extends Extensable {
   /** The schema defining the content of the request, response, or parameter. */
   schema?: SchemaObject | ReferenceObject;
+  /** (3.2) A schema describing each item within a sequential media type, such as text/event-stream. */
+  itemSchema?: SchemaObject | ReferenceObject;
   /** Example of the media type. The example object SHOULD be in the correct format as specified by the media type. The example field is mutually exclusive of the examples field. Furthermore, if referencing a schema which contains an example, the example value SHALL override the example provided by the schema. */
   example?: any;
   /** Examples of the media type. Each example object SHOULD match the media type and specified schema if present. The examples field is mutually exclusive of the example field. Furthermore, if referencing a schema which contains an example, the examples value SHALL override the example provided by the schema. */
@@ -332,7 +340,7 @@ export interface ResponseObject extends Extensable {
   /** Maps a header name to its definition. [RFC7230] states header names are case insensitive. If a response header is defined with the name "Content-Type", it SHALL be ignored. */
   headers?: { [name: string]: HeaderObject | ReferenceObject };
   /** A map containing descriptions of potential response payloads. The key is a media type or media type range and the value describes it. For responses that match multiple keys, only the most specific key is applicable. e.g. text/plain overrides text */
-  content?: { [contentType: string]: MediaTypeObject };
+  content?: { [contentType: string]: MediaTypeObject | ReferenceObject };
   /** A map of operations links that can be followed from the response. The key of the map is a short name for the link, following the naming constraints of the names for Component Objects. */
   links?: { [name: string]: LinkObject | ReferenceObject };
 }
@@ -520,6 +528,8 @@ export interface DiscriminatorObject {
   propertyName: string;
   /** An object to hold mappings between payload values and schema names or references. */
   mapping?: Record<string, string>;
+  /** (3.2) The schema name or reference of the fallback, for payloads whose discriminator value is missing or isn’t mapped. */
+  defaultMapping?: string;
   /** If this exists, then a discriminator type should be added to objects matching this path */
   oneOf?: string[];
 }

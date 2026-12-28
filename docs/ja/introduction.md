@@ -5,7 +5,7 @@ description: クイックスタート
 
 <img src="/assets/openapi-ts.svg" alt="openapi-typescript" width="200" height="40" />
 
-openapi-typescriptは、[OpenAPI 3.0 & 3.1](https://spec.openapis.org/oas/latest.html) スキーマをNode.jsを使用して素早くTypeScriptに変換します。Java/node-gyp/OpenAPIサーバーの実行は不要です。
+openapi-typescriptは、[OpenAPI 3.0, 3.1 & 3.2](https://spec.openapis.org/oas/latest.html) スキーマをNode.jsを使用して素早くTypeScriptに変換します。Java/node-gyp/OpenAPIサーバーの実行は不要です。
 
 このコードは[MITライセンス](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-typescript/LICENSE)で保護されており、無料で利用可能です。
 
@@ -17,7 +17,7 @@ OpenAPI初心者ですか？Speakeasyの [Intro to OpenAPI](https://www.speakeas
 
 ## 特徴
 
-- ✅ OpenAPI 3.0および3.1をサポート（[discriminators](https://spec.openapis.org/oas/v3.1.0#discriminator-object)のような高度な機能を含む）
+- ✅ OpenAPI 3.0、3.1および3.2をサポート（[discriminators](https://spec.openapis.org/oas/v3.1.0#discriminator-object)のような高度な機能を含む）
 - ✅ 従来のコード生成より優れている**実行時に依存しない型**を生成
 - ✅ YAMLまたはJSONから、ローカルまたはリモートでスキーマを読み込む
 - ✅ 巨大なスキーマであってもミリ秒単位で型を生成

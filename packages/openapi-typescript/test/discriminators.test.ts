@@ -644,3 +644,73 @@ export type operations = Record<string, never>;`,
     );
   }
 });
+
+describe("3.2 discriminators > defaultMapping", () => {
+  async function generateSchemas(schemas: any) {
+    const result = astToString(
+      await openapiTS({ openapi: "3.2.0", info: { title: "test", version: "1.0" }, components: { schemas } }),
+    );
+    return result.slice(result.indexOf("    schemas: {"), result.indexOf("    responses: never;"));
+  }
+
+  const Cat = { type: "object", required: ["petType"], properties: { petType: { type: "string" } } };
+  const OtherPet = { type: "object", properties: { petType: { type: "string" } } };
+
+  test.each(["OtherPet", "#/components/schemas/OtherPet"])(
+    "oneOf: keeps the property of %s",
+    async (defaultMapping) => {
+      const result = await generateSchemas({
+        Pet: {
+          oneOf: [{ $ref: "#/components/schemas/Cat" }, { $ref: "#/components/schemas/OtherPet" }],
+          discriminator: { propertyName: "petType", defaultMapping },
+        },
+        Cat: structuredClone(Cat),
+        OtherPet: structuredClone(OtherPet),
+      });
+      expect(result).toBe(`    schemas: {
+        Pet: components["schemas"]["Cat"] | components["schemas"]["OtherPet"];
+        Cat: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            petType: "Cat";
+        };
+        OtherPet: {
+            petType?: string;
+        };
+    };
+`);
+    },
+  );
+
+  test("allOf: keeps the property of the parent", async () => {
+    const allOf = [{ $ref: "#/components/schemas/Pet" }];
+    const result = await generateSchemas({
+      Pet: {
+        ...structuredClone(OtherPet),
+        discriminator: {
+          propertyName: "petType",
+          mapping: { other: "#/components/schemas/OtherPet" },
+          defaultMapping: "OtherPet",
+        },
+      },
+      Cat: { allOf: structuredClone(allOf) },
+      OtherPet: { allOf: structuredClone(allOf) },
+      Parrot: { allOf: [{ $ref: "#/components/schemas/OtherPet" }] },
+    });
+    expect(result).toBe(`    schemas: {
+        Pet: {
+            petType?: string;
+        };
+        Cat: {
+            petType: "Cat";
+        } & Omit<components["schemas"]["Pet"], "petType">;
+        OtherPet: components["schemas"]["Pet"];
+        Parrot: {
+            petType: "Parrot";
+        } & Omit<components["schemas"]["OtherPet"], "petType">;
+    };
+`);
+  });
+});

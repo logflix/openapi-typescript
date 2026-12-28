@@ -76,6 +76,31 @@ declare global {
 }
 ```
 
+## Request methods
+
+A client has one method for each HTTP method: `.GET()`, `.PUT()`, `.POST()`, `.DELETE()`, `.OPTIONS()`, `.HEAD()`, `.PATCH()`, `.TRACE()` and `.QUERY()`. Each only accepts the paths that have that method in your schema.
+
+[QUERY](https://www.rfc-editor.org/rfc/rfc10008) (OpenAPI 3.2) is like `GET`, but with a request body. Use it for searches that are too large or complex for the URL:
+
+```ts
+const data = await client.QUERY("/posts", {
+  body: { tags: ["typescript", "openapi"] },
+});
+```
+
+### request
+
+`.request()` takes the HTTP method as its first argument. It’s also how you call the custom methods in the [additionalOperations](https://spec.openapis.org/oas/v3.2.0.html#path-item-object) of a path (OpenAPI 3.2):
+
+```ts
+await client.request("get", "/posts");
+await client.request("COPY", "/posts/{id}", {
+  params: { path: { id: 123 } },
+});
+```
+
+Custom methods are case-sensitive, and are sent as written in your schema.
+
 ## wrapAsPathBasedClient
 
 **wrapAsPathBasedClient** wraps the result of `createClient()` to return a [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)-based client that allows path-indexed calls:
@@ -88,6 +113,8 @@ pathBasedClient["/my-url"].GET(fetchOptions);
 ```
 
 The `fetchOptions` are the same than for the base client.
+
+It doesn’t have custom methods. Call those with [request()](#request) on the base client.
 
 A path based client can lead to better type inference but comes at a runtime cost due to the use of a Proxy.
 
@@ -195,6 +222,25 @@ const client = createClient({
 When serializing yourself, the string will be kept exactly as-authored, so you’ll have to call [encodeURI](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURI) or [encodeURIComponent](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent) to escape special characters.
 
 :::
+
+### Whole query string
+
+In OpenAPI 3.2, an `in: querystring` parameter describes the whole query string. Pass its value as `params.querystring`:
+
+```ts
+await client.GET("/search", {
+  params: { querystring: { tags: ["typescript"], page: 2 } }, // ?tags=typescript&page=2
+});
+```
+
+Objects are serialized like query params, and strings are escaped. For any other format, such as JSON, use the function syntax:
+
+```ts
+await client.GET("/search", {
+  params: { querystring: { page: 2 } },
+  querySerializer: (querystring) => encodeURIComponent(JSON.stringify(querystring)),
+});
+```
 
 ## bodySerializer
 

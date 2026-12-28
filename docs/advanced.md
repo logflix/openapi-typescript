@@ -72,6 +72,32 @@ To generate in this fashion, `--enum` needs to be specified on the [command line
 
 Alternatively you can use `x-enumNames` and `x-enumDescriptions` ([NSwag/NJsonSchema](https://github.com/RicoSuter/NJsonSchema/wiki/Enums#enum-names-and-descriptions)).
 
+## Streams
+
+In OpenAPI 3.2, `itemSchema` describes each item of a stream, such as `text/event-stream` or `application/jsonl`. The type of the whole content is an array of the items, unless it also has a `schema`:
+
+::: code-group
+
+```yaml [my-openapi-3-schema.yaml]
+/events:
+  get:
+    responses:
+      200:
+        description: OK
+        content:
+          text/event-stream:
+            itemSchema:
+              $ref: "#/components/schemas/Event"
+```
+
+```ts [my-openapi-3-schema.d.ts]
+"text/event-stream": components["schemas"]["Event"][];
+```
+
+:::
+
+[openapi-fetch](/openapi-fetch/) doesn’t parse streams. Use `parseAs: "stream"` to get the raw body, and parse its items yourself.
+
 ## Styleguide
 
 Loose recommendations to improve type generation.

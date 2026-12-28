@@ -5,6 +5,10 @@ apis:
     root: ./common/schemas/common.yaml
     x-openapi-ts:
       output: ./common/schemas/common.d.ts
+  querystring:
+    root: ./common/schemas/querystring.yaml
+    x-openapi-ts:
+      output: ./common/schemas/querystring.d.ts
   http-get:
     root: ./http-methods/schemas/get.yaml
     x-openapi-ts:
@@ -37,6 +41,10 @@ apis:
     root: ./http-methods/schemas/trace.yaml
     x-openapi-ts:
       output: ./http-methods/schemas/trace.d.ts
+  http-query:
+    root: ./http-methods/schemas/query.yaml
+    x-openapi-ts:
+      output: ./http-methods/schemas/query.d.ts
   middleware:
     root: ./middleware/schemas/middleware.yaml
     x-openapi-ts:

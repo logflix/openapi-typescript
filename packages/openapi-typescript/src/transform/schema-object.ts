@@ -24,7 +24,7 @@ import {
   UNDEFINED,
   UNKNOWN,
 } from "../lib/ts.js";
-import { createDiscriminatorProperty, createRef, getEntries } from "../lib/utils.js";
+import { createDiscriminatorProperty, createRef, getEntries, isDefaultMapping } from "../lib/utils.js";
 import type { ReferenceObject, SchemaObject, TransformNodeOptions } from "../types.js";
 
 /**
@@ -275,7 +275,7 @@ export function transformSchemaObjectWithComposition(
 
       const discriminator =
         ("$ref" in item && options.ctx.discriminators.objects[item.$ref]) || (item as any).discriminator;
-      if (discriminator) {
+      if (discriminator && !isDefaultMapping(discriminator, options.path ?? "")) {
         output.push(tsOmit(itemType, [discriminator.propertyName]));
       } else {
         output.push(itemType);
@@ -579,7 +579,7 @@ function transformSchemaObjectCore(schemaObject: SchemaObject, options: Transfor
       !schemaObject.discriminator &&
       !options.ctx.discriminators.refsHandled.includes(options.path ?? "") &&
       options.ctx.discriminators.objects[options.path ?? ""];
-    if (discriminator) {
+    if (discriminator && !isDefaultMapping(discriminator, options.path ?? "")) {
       coreObjectType.unshift(
         createDiscriminatorProperty(discriminator, {
           path: options.path ?? "",

@@ -45,7 +45,10 @@ export type HeadersOptions =
   | Record<string, string | number | boolean | (string | number | boolean)[] | null | undefined>;
 
 export type QuerySerializer<T> = (
-  query: T extends { parameters: any } ? NonNullable<T["parameters"]["query"]> : Record<string, unknown>,
+  /** `params.query`, or `params.querystring` if the operation has it */
+  query: T extends { parameters: infer Params extends Record<string, any> }
+    ? NonNullable<Params["querystring" extends keyof Params ? "querystring" : "query"]>
+    : Record<string, unknown>,
 ) => string;
 
 /** @see https://swagger.io/docs/specification/serialization/#query */
@@ -160,6 +163,7 @@ export type MergedOptions<T = unknown> = {
 
 export interface MiddlewareRequestParams {
   query?: Record<string, unknown>;
+  querystring?: unknown;
   header?: Record<string, unknown>;
   path?: Record<string, unknown>;
   cookie?: Record<string, unknown>;
@@ -206,7 +210,7 @@ export type Middleware =
     };
 
 /** Makes the init param optional unless it has required keys. Only `parseAs` is inferred, so that unknown keys are errors. */
-type InitParam<Params, Method extends keyof Params, As extends ParseAs> =
+type InitParam<Params, Method, As extends ParseAs> =
   RequiredKeysOf<FetchOptions<FilterKeys<Params, Method>>> extends never
     ? [init?: FetchOptions<FilterKeys<Params, Method>> & { parseAs?: As }]
     : [init: FetchOptions<FilterKeys<Params, Method>> & { parseAs?: As }];
@@ -220,23 +224,44 @@ export type ClientMethod<
   ...init: InitParam<Paths[Path], Method, As>
 ) => Promise<ResponseData<Paths[Path][Method], { parseAs: As }, Media>>;
 
+/** The `additionalOperations` of a path, by method */
+type AdditionalOperations<PathItem> = PathItem extends { additionalOperations: infer Operations } ? Operations : {};
+
+/** The custom methods in the `additionalOperations` of any path */
+type AdditionalMethod<Paths> = { [Path in keyof Paths]: keyof AdditionalOperations<Paths[Path]> }[keyof Paths] & string;
+
+/** The operations of a path by method, including the custom ones */
+type AllOperations<PathItem> = PathItem & AdditionalOperations<PathItem>;
+
+/** All paths that have the given method, including custom ones */
+type PathsWithAnyMethod<Paths, Method extends string> = {
+  [Path in keyof Paths]: AllOperations<Paths[Path]> extends { [K in Method]: any } ? Path : never;
+}[keyof Paths];
+
+/** The operation of the given method, including custom ones */
+type OperationWithMethod<PathItem, Method extends string> = Extract<
+  FilterKeys<AllOperations<PathItem>, Method>,
+  Record<string | number, any>
+>;
+
 export type ClientRequestMethod<Paths extends Record<string, Record<HttpMethod, {}>>, Media extends MediaType> = <
-  Method extends HttpMethod,
-  Path extends PathsWithMethod<Paths, Method>,
+  Method extends HttpMethod | AdditionalMethod<Paths>,
+  Path extends PathsWithAnyMethod<Paths, Method>,
   As extends ParseAs = "json",
 >(
   method: Method,
   url: Path,
-  ...init: InitParam<Paths[Path], Method, As>
-) => Promise<ResponseData<Paths[Path][Method], { parseAs: As }, Media>>;
+  ...init: InitParam<AllOperations<Paths[Path]>, Method, As>
+) => Promise<ResponseData<OperationWithMethod<Paths[Path], Method>, { parseAs: As }, Media>>;
 
 export type ClientForPath<PathInfo extends Record<string | number, any>, Media extends MediaType> = {
-  [Method in keyof PathInfo as Uppercase<string & Method>]: <As extends ParseAs = "json">(
+  [Method in keyof PathInfo as Method extends HttpMethod ? Uppercase<Method> : never]: <As extends ParseAs = "json">(
     ...init: InitParam<PathInfo, Method, As>
   ) => Promise<ResponseData<PathInfo[Method], { parseAs: As }, Media>>;
 };
 
 export interface Client<Paths extends {}, Media extends MediaType = MediaType> {
+  /** Call an endpoint with any method, including the custom ones in `additionalOperations` */
   request: ClientRequestMethod<Paths, Media>;
   /** Call a GET endpoint */
   GET: ClientMethod<Paths, "get", Media>;
@@ -254,6 +279,8 @@ export interface Client<Paths extends {}, Media extends MediaType = MediaType> {
   PATCH: ClientMethod<Paths, "patch", Media>;
   /** Call a TRACE endpoint */
   TRACE: ClientMethod<Paths, "trace", Media>;
+  /** Call a QUERY endpoint */
+  QUERY: ClientMethod<Paths, "query", Media>;
   /** Register middleware */
   use(...middleware: Middleware[]): void;
   /** Unregister middleware */
@@ -350,6 +377,7 @@ export declare function createFinalURL<O>(
     baseUrl: string;
     params: {
       query?: Record<string, unknown>;
+      querystring?: unknown;
       path?: Record<string, unknown>;
     };
     querySerializer: QuerySerializer<O>;

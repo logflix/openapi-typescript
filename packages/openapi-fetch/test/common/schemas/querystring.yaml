@@ -1,0 +1,53 @@
+openapi: 3.2.0
+info:
+  title: openapi-fetch
+  version: "1.0"
+paths:
+  /form:
+    get:
+      parameters:
+        - name: filters
+          in: querystring
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                required: [tags]
+                properties:
+                  tags:
+                    type: array
+                    items:
+                      type: string
+                  page:
+                    type: integer
+      responses:
+        204:
+          description: No Content
+  /json:
+    get:
+      parameters:
+        - name: filters
+          in: querystring
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page:
+                    type: integer
+      responses:
+        204:
+          description: No Content
+  /jsonpath:
+    get:
+      parameters:
+        - name: selector
+          in: querystring
+          content:
+            application/jsonpath:
+              schema:
+                type: string
+      responses:
+        204:
+          description: No Content
