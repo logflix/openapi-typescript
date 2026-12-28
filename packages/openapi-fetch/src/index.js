@@ -102,13 +102,13 @@ export default function createClient(clientOptions) {
         finalHeaders?.get("Content-Type") === "application/json" ? undefined : mergeAllHeaders(),
       );
     }
-    // with no body, we should not set Content-Type
-    // if serialized body is FormData; browser will correctly set Content-Type & boundary expression
-    if (serializedBody === undefined || serializedBody instanceof FormData) {
-      finalHeaders = mergeAllHeaders();
-    }
-    // the default Content-Type comes first, because null in the headers of the user un-sets it
-    finalHeaders ??= mergeAllHeaders(JSON_HEADERS);
+    finalHeaders =
+      // with no body, we should not set Content-Type
+      // if serialized body is FormData; browser will correctly set Content-Type & boundary expression
+      serializedBody === undefined || serializedBody instanceof FormData
+        ? mergeAllHeaders()
+        : // the default Content-Type comes first, because null in the headers of the user un-sets it
+          (finalHeaders ?? mergeAllHeaders(JSON_HEADERS));
 
     // Client level middleware take priority over request-level middleware
     const finalMiddlewares = [...globalMiddlewares, ...requestMiddlewares];
@@ -320,7 +320,8 @@ function encodeValue(value, allowReserved) {
 
 /** Encode characters in a param name or key that would change the structure of the URL */
 function encodeKey(key) {
-  return key.replace(/[\s#%&+,/;=?\\]/g, encodeURIComponent);
+  // most keys need no encoding, and testing is faster than replacing
+  return /\W/.test(key) ? key.replace(/[\s#%&+,/;=?\\]/g, encodeURIComponent) : key;
 }
 
 /**
@@ -437,11 +438,14 @@ export function createQuerySerializer(options) {
  * @see https://swagger.io/docs/specification/serialization/#path
  */
 export function defaultPathSerializer(pathname, pathParams) {
+  if (!pathname.includes("{")) {
+    return pathname;
+  }
   const nextURL = pathname.replace(PATH_PARAM_RE, (match) => {
     const explode = match.endsWith("*}");
     let name = match.slice(1, explode ? -2 : -1);
-    const style = PATH_STYLES[name[0]] || "simple";
-    if (style !== "simple") {
+    const style = PATH_STYLES[name[0]];
+    if (style) {
       name = name.slice(1);
     }
     const value = pathParams?.[name];
@@ -449,11 +453,14 @@ export function defaultPathSerializer(pathname, pathParams) {
       throw new Error(`Missing path param "${name}"`);
     }
     return typeof value === "object"
-      ? (Array.isArray(value) ? serializeArrayParam : serializeObjectParam)(name, value, { style, explode })
+      ? (Array.isArray(value) ? serializeArrayParam : serializeObjectParam)(name, value, {
+          style: style || "simple",
+          explode,
+        })
       : addPrefix(name, encodeURIComponent(value), style);
   });
   // compare with the original, because the base URL and path may contain these on purpose
-  if (nextURL !== pathname && nextURL.split(UNSAFE_PATH_RE).length > pathname.split(UNSAFE_PATH_RE).length) {
+  if (UNSAFE_PATH_RE.test(nextURL) && nextURL.split(UNSAFE_PATH_RE).length > pathname.split(UNSAFE_PATH_RE).length) {
     throw new Error("Unsafe path params");
   }
   return nextURL;
@@ -485,8 +492,9 @@ export function defaultBodySerializer(body, headers) {
  */
 export function createFinalURL(pathname, options) {
   const finalURL = options.pathSerializer(`${options.baseUrl}${pathname}`, options.params.path ?? {});
-  const search = options.querySerializer(options.params.querystring ?? options.params.query ?? {}).replace(/^\?/, "");
-  return search ? `${finalURL}?${search}` : finalURL;
+  const search = options.querySerializer(options.params.querystring ?? options.params.query ?? {});
+  const suffix = search.startsWith("?") ? search : `?${search}`;
+  return suffix === "?" ? finalURL : finalURL + suffix;
 }
 
 /**
@@ -499,8 +507,7 @@ export function mergeHeaders(...allHeaders) {
     if (!h || typeof h !== "object") {
       continue;
     }
-    const iterator = h instanceof Headers ? h.entries() : Object.entries(h);
-    for (const [k, v] of iterator) {
+    for (const [k, v] of h instanceof Headers ? h : Object.entries(h)) {
       if (v === null) {
         finalHeaders.delete(k);
       } else if (Array.isArray(v)) {
@@ -520,8 +527,5 @@ export function mergeHeaders(...allHeaders) {
  * @type {import("./index.js").removeTrailingSlash}
  */
 export function removeTrailingSlash(url) {
-  if (url.endsWith("/")) {
-    return url.slice(0, -1);
-  }
-  return url;
+  return url.replace(/\/$/, "");
 }
