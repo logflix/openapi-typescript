@@ -72,6 +72,46 @@ const url = "/users/{id}" as \`/users/\${string}\` satisfies keyof paths;`),
     expect(getTypeErrors(result)).toEqual([]);
   });
 
+  test("boolean params", async () => {
+    const result = await generate(
+      {
+        paths: paths({
+          "/active/{active}": "boolean",
+          "/{a}/{b}": "boolean",
+          "/active/true": "",
+          "/{active}/{name}/x": "boolean",
+        }),
+      },
+      { pathParamsAsTypes: true },
+    );
+    expect(
+      getTypeErrors(`${result}${EQUAL}
+const active: Equal<paths["/active/false"]["get"], operations["get /active/{active}"]> = true;
+const both: Equal<paths["/true/false"]["get"], operations["get /{a}/{b}"]> = true;`),
+    ).toEqual([]);
+  });
+
+  test("boolean params next to other params", async () => {
+    const result = await generate(
+      {
+        paths: {
+          "/{active}/{name}": {
+            get: {
+              parameters: [
+                { in: "path", name: "active", required: true, schema: { type: "boolean" } },
+                { in: "path", name: "name", required: true, schema: { type: "string" } },
+              ],
+              responses: { 200: { description: "OK" } },
+            },
+          },
+        },
+      },
+      { pathParamsAsTypes: true },
+    );
+    expect(result).toContain("[path: `/${boolean}/${string}`]: {");
+    expect(getTypeErrors(result)).toEqual([]);
+  });
+
   test("path items with $ref", async () => {
     const result = await generate(
       {

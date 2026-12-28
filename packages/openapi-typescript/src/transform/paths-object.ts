@@ -76,6 +76,27 @@ export default function transformPathsObject(pathsObject: PathsObject, ctx: Glob
             }
             rawPath = rawPath.replace(match, `\${${paramTypes.at(-1)}}`);
           }
+          // TypeScript turns a template literal with only booleans into exact strings, which can’t be an index signature
+          if (paramTypes.every((paramType) => paramType === "boolean")) {
+            let exactUrls = [url];
+            for (const match of matches) {
+              exactUrls = exactUrls.flatMap((exactUrl) =>
+                ["true", "false"].map((value) => exactUrl.replace(match, value)),
+              );
+            }
+            for (const exactUrl of exactUrls) {
+              type.push({
+                key: createPathKey(exactUrl),
+                element: ts.factory.createPropertySignature(
+                  /* modifiers     */ tsModifiers({ readonly: ctx.immutable }),
+                  /* name          */ tsPropertyIndex(exactUrl),
+                  /* questionToken */ undefined,
+                  /* type          */ pathItemType,
+                ),
+              });
+            }
+            continue;
+          }
           // note: creating a string template literal’s AST manually is hard!
           // just pass an arbitrary string to TS
           const pathType = (stringToAST(rawPath)[0] as any)?.expression;
