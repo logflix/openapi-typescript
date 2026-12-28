@@ -24,7 +24,13 @@ import {
   UNDEFINED,
   UNKNOWN,
 } from "../lib/ts.js";
-import { createDiscriminatorProperty, createRef, getEntries, isDefaultMapping } from "../lib/utils.js";
+import {
+  createDiscriminatorProperty,
+  createRef,
+  discriminatorSourceEnums,
+  getEntries,
+  isDefaultMapping,
+} from "../lib/utils.js";
 import type { ReferenceObject, SchemaObject, TransformNodeOptions } from "../types.js";
 
 /**
@@ -101,6 +107,11 @@ export function transformSchemaObjectWithComposition(
     if (!hasAdditionalProperties || (schemaObject.type === "string" && hasAdditionalProperties)) {
       // hoist enum to top level if string/number enum and option is enabled
       if (shouldTransformToTsEnum(options, schemaObject)) {
+        const sourceMembers = getSourceEnumMembers(schemaObject, options);
+        if (sourceMembers) {
+          return tsUnion(sourceMembers);
+        }
+
         let enumName = parseRefPointer(options.path ?? "").join("/");
         // allow #/components/schemas to have simpler names
         enumName = enumName.replace("components/schemas", "");
@@ -244,15 +255,18 @@ export function transformSchemaObjectWithComposition(
       }
 
       let itemType: ts.TypeNode;
+      let isUnion = false;
       // if this is a $ref, use WithRequired<X, Y> if parent specifies required properties
       // (but only for valid keys)
       if ("$ref" in item) {
         const resolved = options.ctx.resolve<SchemaObject>(item.$ref);
+        isUnion = !!(resolved?.oneOf || resolved?.anyOf);
 
         if (resolved && isUnionMember(resolved, item.$ref, options)) {
           // the parent includes this schema in its own oneOf/anyOf, so a reference to it would be circular
           const { type: _type, oneOf: _oneOf, anyOf: _anyOf, ...parent } = resolved;
           itemType = transformInlineParent(parent as SchemaObject, item.$ref, options);
+          isUnion = false;
           if (itemType === UNKNOWN) {
             continue; // nothing left
           }
@@ -261,16 +275,14 @@ export function transformSchemaObjectWithComposition(
         }
 
         // make keys required, if necessary
-        if (
-          resolved &&
-          typeof resolved === "object" &&
-          "properties" in resolved &&
-          // we have already handled this item (discriminator property was already added as required)
-          !options.ctx.discriminators.refsHandled.includes(item.$ref)
-        ) {
+        if (resolved && typeof resolved === "object" && "properties" in resolved) {
           // add WithRequired<X, Y> if necessary
           const validRequired = (required ?? []).filter((key) => {
             const property = resolved.properties?.[key];
+            // the discriminator property was already added as required
+            if (options.ctx.discriminators.refsHandled.includes(item.$ref) && resolved.required?.includes(key)) {
+              return false;
+            }
             return !!property && !(options.ctx.excludeDeprecated && isDeprecated(property, options));
           });
           if (validRequired.length) {
@@ -287,9 +299,11 @@ export function transformSchemaObjectWithComposition(
         itemType = transformSchemaObject({ ...item, required: itemRequired }, options);
       }
 
-      const discriminator =
-        ("$ref" in item && options.ctx.discriminators.objects[item.$ref]) || (item as any).discriminator;
-      if (discriminator && !isDefaultMapping(discriminator, options.path ?? "")) {
+      const { objects } = options.ctx.discriminators;
+      const discriminator = ("$ref" in item && objects[item.$ref]) || (item as any).discriminator;
+      // only replace the property if this schema has its own value for it
+      const inherits = objects[options.path ?? ""]?.propertyName === discriminator?.propertyName && !isUnion;
+      if (discriminator && inherits && !isDefaultMapping(discriminator, options.path ?? "")) {
         output.push(tsOmit(itemType, [discriminator.propertyName]));
       } else {
         output.push(itemType);
@@ -484,6 +498,39 @@ function collectRequired(schemaObject: SchemaObject, options: TransformNodeOptio
 function isDeprecated(schemaObject: SchemaObject | ReferenceObject, options: TransformNodeOptions): boolean {
   const resolved = "$ref" in schemaObject ? options.ctx.resolve<SchemaObject>(schemaObject.$ref) : schemaObject;
   return !!resolved?.deprecated;
+}
+
+/**
+ * Get the members of the TS enum that the values of a discriminator are from, e.g. `PetType.cat`.
+ * A new enum with the same values would be incompatible.
+ */
+function getSourceEnumMembers(schemaObject: SchemaObject, options: TransformNodeOptions): ts.TypeNode[] | undefined {
+  const source = discriminatorSourceEnums.get(schemaObject);
+  if (!source?.schema) {
+    return undefined;
+  }
+  const sourceFooter: ts.Node[] = [];
+  transformSchemaObject(source.schema, {
+    ...options,
+    path: source.path,
+    schema: source.schema,
+    ctx: { ...options.ctx, injectFooter: sourceFooter },
+  });
+  const enumType = sourceFooter.find(ts.isEnumDeclaration);
+  const members = enumType?.members.filter(
+    ({ initializer }) =>
+      initializer && ts.isStringLiteral(initializer) && schemaObject.enum?.includes(initializer.text),
+  );
+  // names in quotes can’t be used as a type
+  const names = members?.map(({ name }) => (name as ts.Identifier).text);
+  if (!enumType || !names?.length || names.some((name) => name.startsWith('"'))) {
+    return undefined;
+  }
+  // otherwise, the source is declared at its own path
+  if (options.ctx.dedupeEnums && !options.ctx.injectFooter.includes(enumType)) {
+    options.ctx.injectFooter.push(enumType);
+  }
+  return names.map((name) => ts.factory.createTypeReferenceNode(ts.factory.createQualifiedName(enumType.name, name)));
 }
 
 /**

@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import openapiTS, { astToString, type OpenAPITSOptions } from "../src/index.js";
-import type { TestCase } from "./test-helpers.js";
+import { generate, getTypeErrors, type TestCase } from "./test-helpers.js";
 
 describe("3.1 discriminators", () => {
   const tests: TestCase<any, OpenAPITSOptions>[] = [
@@ -712,5 +712,214 @@ describe("3.2 discriminators > defaultMapping", () => {
         } & Omit<components["schemas"]["OtherPet"], "petType">;
     };
 `);
+  });
+});
+
+describe("discriminator values", () => {
+  const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+  const object = (properties: Record<string, unknown>) => ({ type: "object", properties });
+  const type = (...values: string[]) => ({ type: { type: "string", enum: values } });
+  const string = { type: "string" };
+  const discriminator = { propertyName: "type" };
+  const mapping = { cat: ref("Cat").$ref, dog: ref("Dog").$ref };
+
+  /** Check that the code (that uses `Schemas`) has no type errors with the types of these schemas */
+  async function check(schemas: any, code: string, options?: OpenAPITSOptions, paths: any = {}) {
+    const result = await generate({ paths, components: { schemas } }, options);
+    expect(getTypeErrors(`${result}\ntype Schemas = components["schemas"];\n${code}`)).toEqual([]);
+    return result;
+  }
+
+  test("oneOf: a mapping of a parent wins over the name of the schema", async () => {
+    await check(
+      {
+        Pet: { ...object({ type: string }), discriminator: { ...discriminator, mapping } },
+        Cat: { allOf: [ref("Pet"), object({ meow: string })] },
+        Dog: { allOf: [ref("Pet"), object({ bark: string })] },
+        AnyPet: { oneOf: [ref("Cat"), ref("Dog")], discriminator },
+      },
+      `
+const cat: Schemas["Cat"] = { type: "cat", meow: "" };
+const pet: Schemas["AnyPet"] = { type: "dog", bark: "" };`,
+    );
+  });
+
+  test("oneOf: values of the schema win over its name", async () => {
+    await check(
+      {
+        Text: { ...object(type("text")), required: ["type"] },
+        Quote: { allOf: [object({ type: ref("QuoteType") }), object({ quote: string })] },
+        Link: object({ type: { const: "link" } }),
+        Post: object({
+          comments: { type: "array", items: { oneOf: ["Text", "Quote", "Link"].map(ref), discriminator } },
+        }),
+        QuoteType: { type: "string", enum: ["quote"] },
+      },
+      `
+const post: Schemas["Post"] = { comments: [{ type: "text" }, { type: "quote", quote: "" }, { type: "link" }] };`,
+    );
+  });
+
+  test("oneOf: the name is used if it is one of the values of the schema", async () => {
+    await check(
+      {
+        Type: { type: "string", enum: ["Cat", "Dog"] },
+        Cat: object({ type: ref("Type"), meow: string }),
+        Dog: object({ type: ref("Type"), bark: string }),
+        Pet: { oneOf: [ref("Cat"), ref("Dog")], discriminator },
+      },
+      `
+const speak = (pet: Schemas["Pet"]) => (pet.type === "Cat" ? pet.meow : pet.bark);`,
+    );
+  });
+
+  test("allOf: values of the schema win over its name", async () => {
+    await check(
+      {
+        Pet: { ...object({ type: string }), discriminator },
+        Cat: { allOf: [ref("Pet"), object(type("cat"))] },
+        Dog: { ...object(type("dog")), allOf: [ref("Pet")] },
+      },
+      `
+const cat: Schemas["Cat"] = { type: "cat" };
+const dog: Schemas["Dog"] = { type: "dog" };`,
+    );
+  });
+
+  test("allOf with a discriminated union keeps the values of the union", async () => {
+    await check(
+      {
+        Pet: { oneOf: [ref("Cat"), ref("Dog")], discriminator: { ...discriminator, mapping } },
+        Cat: object({ meow: string }),
+        Dog: object({ bark: string }),
+        OwnedPet: { allOf: [ref("Pet"), object({ owner: string })] },
+      },
+      `
+const pet: Schemas["OwnedPet"] = { type: "cat", meow: "", owner: "" };
+// @ts-expect-error cats don’t bark
+const wrong: Schemas["OwnedPet"] = { type: "cat", bark: "" };`,
+    );
+  });
+
+  test("inline allOf keeps the property", async () => {
+    const pet = { description: "A pet", allOf: [ref("Pet")] };
+    await check(
+      {
+        Pet: { ...object(type("cat", "dog")), required: ["type"], discriminator },
+        Owner: { ...object({ pet, pets: { type: "array", items: pet } }), required: ["pet", "pets"] },
+      },
+      `
+type Json = paths["/pet"]["get"]["responses"][200]["content"]["application/json"];
+type PetType = Schemas["Pet"]["type"];
+const types = (owner: Schemas["Owner"], json: Json): PetType[] => [owner.pet.type, owner.pets[0]!.type, json.type];
+const json: Json = { type: "dog" };`,
+      {},
+      {
+        "/pet": { get: { responses: { 200: { description: "", content: { "application/json": { schema: pet } } } } } },
+      },
+    );
+  });
+
+  test("allOf with more than one level, in any order", async () => {
+    await check(
+      {
+        Kitten: { allOf: [ref("Cat"), object({ small: string })] },
+        Cat: { allOf: [ref("Named"), ref("Pet"), object({ meow: string })] },
+        Named: object({ name: string }),
+        Pet: {
+          ...object({ type: string }),
+          discriminator: { ...discriminator, mapping: { ...mapping, kitten: ref("Kitten").$ref } },
+        },
+        Puppy: { allOf: [ref("Dog")] },
+        Dog: { allOf: [ref("Pet")] },
+      },
+      `
+const kitten: Schemas["Kitten"] = { type: "kitten", name: "", meow: "", small: "" };
+const cat: Schemas["Cat"] = { type: "cat", name: "", meow: "" };
+const puppy: Schemas["Puppy"] = { type: "Puppy" };
+const dog: Schemas["Dog"] = { type: "dog" };`,
+    );
+  });
+
+  test("required next to allOf applies to members of a union", async () => {
+    const result = await check(
+      {
+        CatProps: object({ kittens: string }),
+        Cat: { required: ["kittens", "type"], allOf: [ref("CatProps")] },
+        Update: { oneOf: [ref("CatProps")], discriminator },
+      },
+      "",
+    );
+    expect(result).toContain('Cat: WithRequired<components["schemas"]["CatProps"], "kittens">;');
+  });
+
+  describe("options > enum", () => {
+    const Type = { type: "string", enum: ["cat", "dog", "big-dog"] };
+    const bigDogMapping = { ...mapping, "big-dog": ref("Dog").$ref };
+
+    test("uses the members of the enum of the parent", async () => {
+      await check(
+        {
+          Cat: { allOf: [ref("Pet"), object({ meow: string })] },
+          Dog: { allOf: [ref("Pet"), object({ bark: string })] },
+          Pet: {
+            ...object({ type: ref("Type") }),
+            discriminator: { ...discriminator, mapping: bigDogMapping },
+          },
+          Type,
+        },
+        `
+const cat: Schemas["Cat"] = { type: Type.cat, meow: "" };
+const dogs: Schemas["Dog"][] = [{ type: Type.dog }, { type: Type.big_dog }];
+const pet: Schemas["Pet"] = cat;
+// @ts-expect-error
+const wrong: Schemas["Cat"] = { type: Type.dog };`,
+        { enum: true },
+      );
+    });
+
+    test("uses the members of the enum of the property", async () => {
+      await check(
+        {
+          Cat: object({ type: ref("Type"), meow: string }),
+          Dog: object({ type: ref("Type"), bark: string }),
+          Pet: { oneOf: [ref("Cat"), ref("Dog")], discriminator: { ...discriminator, mapping: bigDogMapping } },
+          Type,
+        },
+        `
+const pets: Schemas["Pet"][] = [{ type: Type.cat, meow: "" }, { type: Type.big_dog, bark: "" }];`,
+        { enum: true, dedupeEnums: true },
+      );
+    });
+
+    test("uses the members of the enum without a mapping", async () => {
+      await check(
+        {
+          Pet: { ...object({ type: ref("Type") }), discriminator },
+          Cat: { allOf: [ref("Pet"), object({ meow: string })] },
+          Dog: { allOf: [ref("Pet")] },
+          Type: { type: "string", enum: ["Cat", "Dog"] },
+        },
+        `
+const cat: Schemas["Cat"] = { type: Type.Cat, meow: "" };`,
+        { enum: true },
+      );
+    });
+
+    test("uses the members of an inline enum, and custom names", async () => {
+      await check(
+        {
+          Pet: {
+            ...object({ type: { ...Type, "x-enum-varnames": ["CAT", "DOG", "BIG_DOG"] } }),
+            discriminator: { ...discriminator, mapping },
+          },
+          Cat: { allOf: [ref("Pet"), object({ meow: string })] },
+          Dog: { allOf: [ref("Pet")] },
+        },
+        `
+const cat: Schemas["Cat"] = { type: PetType.CAT, meow: "" };`,
+        { enum: true },
+      );
+    });
   });
 });
