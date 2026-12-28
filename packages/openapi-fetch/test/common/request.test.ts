@@ -285,6 +285,33 @@ describe("request", () => {
       expect(bodyUsed).toBe(true);
       expect(bodyText).toBe("key1=value1&key2=value2");
     });
+
+    test("custom `bodySerializer` gets only the headers set by the user", async () => {
+      const bodySerializer = vi.fn((_body: unknown, _headers?: any) => "body");
+      let contentType: string | null = null;
+      const client = createObservedClient<any>({ headers: { "x-base": "1" } }, async (req) => {
+        contentType = req.headers.get("Content-Type");
+        return Response.json({});
+      });
+      await client.POST("/resources", { body: {}, bodySerializer, headers: { "x-request": "2" } });
+
+      expect([...bodySerializer.mock.calls[0]![1]]).toEqual([
+        ["x-base", "1"],
+        ["x-request", "2"],
+      ]);
+      expect(contentType).toBe("application/json");
+    });
+
+    test("`Content-Type` is not set if `bodySerializer` returns undefined", async () => {
+      let contentType: string | null = "";
+      const client = createObservedClient<any>({}, async (req) => {
+        contentType = req.headers.get("Content-Type");
+        return Response.json({});
+      });
+      await client.POST("/resources", { body: {}, bodySerializer: () => undefined });
+
+      expect(contentType).toBeNull();
+    });
   });
 
   test("cookie header is preserved", async () => {
