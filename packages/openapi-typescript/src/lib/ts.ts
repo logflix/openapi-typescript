@@ -338,10 +338,25 @@ export function tsEnum(
       return enumCache.get(key) as ts.EnumDeclaration;
     }
   }
+  // different values may have the same name after removing invalid characters, so add a counter to it (e.g. "_2")
+  const usedNames = new Map<string, string | number>();
+  const enumMembers: ts.EnumMember[] = [];
+  for (const [i, value] of members.entries()) {
+    const baseName = getEnumMemberName(metadata?.[i]?.name ?? String(value));
+    if (usedNames.get(baseName) === value) {
+      continue; // repeated value
+    }
+    let name = baseName;
+    for (let counter = 2; usedNames.has(name); counter++) {
+      name = `${baseName}_${counter}`;
+    }
+    usedNames.set(name, value);
+    enumMembers.push(tsEnumMember(value, metadata?.[i], name));
+  }
   const enumDeclaration = ts.factory.createEnumDeclaration(
     /* modifiers */ options ? tsModifiers({ export: options.export ?? false }) : undefined,
     /* name      */ enumName,
-    /* members   */ members.map((value, i) => tsEnumMember(value, metadata?.[i])),
+    /* members   */ enumMembers,
   );
   if (options?.shouldCache) {
     enumCache.set(key, enumDeclaration);
@@ -366,7 +381,7 @@ export function tsArrayLiteralExpression(
     )
   ) {
     const helper = stringToAST(
-      "type FlattenedDeepRequired<T> = { [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>; };",
+      "type FlattenedDeepRequired<T> = { [K in keyof T]-?: FlattenedDeepRequired<T[K] extends readonly unknown[] | undefined | null ? Extract<T[K], readonly unknown[]>[number] : T[K]>; };",
     )[0] as any;
     options.injectFooter.push(helper);
   }
@@ -417,12 +432,11 @@ function sanitizeMemberName(name: string) {
   return sanitizedName;
 }
 
-/** Sanitize TS enum member expression */
-export function tsEnumMember(
-  value: string | number,
-  metadata: { name?: string; description?: string | null } = {},
-): ts.EnumMember {
-  let name = metadata.name ?? String(value);
+/** Make a valid name for an enum member */
+function getEnumMemberName(name: string): string {
+  if (name === "") {
+    return '""';
+  }
   if (!JS_PROPERTY_INDEX_RE.test(name)) {
     if (Number(name[0]) >= 0) {
       name = `Value${name}`.replace(".", "_"); // don't forged decimals;
@@ -441,7 +455,15 @@ export function tsEnumMember(
       }
     }
   }
+  return name;
+}
 
+/** Sanitize TS enum member expression */
+export function tsEnumMember(
+  value: string | number,
+  metadata: { name?: string; description?: string | null } = {},
+  name: string = getEnumMemberName(metadata.name ?? String(value)),
+): ts.EnumMember {
   let member: ts.EnumMember;
   if (typeof value === "number") {
     const literal =

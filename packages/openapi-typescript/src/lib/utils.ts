@@ -52,12 +52,9 @@ export function createRef(parts: (number | string | undefined | null)[]): string
       continue;
     }
     const maybeRef = parseRefPointer(String(part));
-    if (maybeRef.length) {
-      for (const refPart of maybeRef) {
-        pointer += `/${escapePointerFragment(refPart)}`;
-      }
-    } else {
-      pointer += `/${escapePointerFragment(part)}`;
+    for (const refPart of maybeRef.length ? maybeRef : [part]) {
+      // parseRefPointer() decodes percent-encoding, so a percent sign of a name must be encoded
+      pointer += `/${String(escapePointerFragment(refPart)).replaceAll("%", "%25")}`;
     }
   }
   return pointer;

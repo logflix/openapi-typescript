@@ -129,6 +129,10 @@ export default function transformComponentsObject(componentsObject: ComponentsOb
             const ref = ts.factory.createTypeReferenceNode(`components['${key}']['${escapedName}']`);
             if (ctx.rootTypesNoSchemaPrefix && key === "schemas") {
               aliasName = aliasName.replace(componentKey, "");
+              // same as in the names of enums
+              if (!/^[\p{ID_Start}$_]/u.test(aliasName)) {
+                aliasName = `Value${aliasName}`;
+              }
             }
             const typeAlias = ts.factory.createTypeAliasDeclaration(
               /* modifiers      */ tsModifiers({ export: true }),

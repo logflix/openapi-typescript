@@ -1,6 +1,8 @@
 import { createConfig } from "@redocly/openapi-core";
+import ts from "typescript";
+import openapiTS, { astToString, type OpenAPITSOptions } from "../src/index.js";
 import { resolveRef } from "../src/lib/utils.js";
-import type { GlobalContext, TransformNodeOptions } from "../src/types.js";
+import type { GlobalContext, OpenAPI3, TransformNodeOptions } from "../src/types.js";
 
 /** Default options for all transform* functions */
 export const DEFAULT_CTX: GlobalContext = {
@@ -63,3 +65,22 @@ export type TestCase<T = any, O = TransformNodeOptions> = [
     ci?: { timeout?: number; skipIf?: boolean };
   },
 ];
+
+/** Generate TypeScript code from the given parts of a schema */
+export async function generate(schema: Partial<OpenAPI3>, options?: OpenAPITSOptions): Promise<string> {
+  const info = { title: "Test", version: "1.0" };
+  return astToString(await openapiTS({ openapi: "3.1.0", info, ...schema }, { silent: true, ...options }));
+}
+
+/** Type check TypeScript code, and return the errors */
+export function getTypeErrors(code: string): string[] {
+  const fileName = "generated.ts";
+  const options: ts.CompilerOptions = { noEmit: true, strict: true, target: ts.ScriptTarget.ESNext, types: [] };
+  const host = ts.createCompilerHost(options);
+  const { getSourceFile } = host;
+  host.getSourceFile = (name, ...args) =>
+    name === fileName ? ts.createSourceFile(name, code, ts.ScriptTarget.ESNext) : getSourceFile(name, ...args);
+  return ts
+    .getPreEmitDiagnostics(ts.createProgram([fileName], options, host))
+    .map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, "\n"));
+}
