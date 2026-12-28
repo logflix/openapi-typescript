@@ -25,28 +25,20 @@ describe("params", () => {
       });
 
       // assert missing options throws error
-      await client
-        // @ts-expect-error
-        .GET("/resources/{id}");
+      // @ts-expect-error
+      await expect(client.GET("/resources/{id}")).rejects.toThrow('Missing path param "id"');
 
       // assert missing options.params throws error
-      await client
-        // @ts-expect-error
-        .GET("/resources/{id}", {});
+      // @ts-expect-error
+      await expect(client.GET("/resources/{id}", {})).rejects.toThrow('Missing path param "id"');
 
       // assert missing path params throws error
-      await client.GET("/resources/{id}", {
-        // @ts-expect-error
-        params: {},
-      });
+      // @ts-expect-error
+      await expect(client.GET("/resources/{id}", { params: {} })).rejects.toThrow('Missing path param "id"');
 
       // assert empty paths object throws error
-      await client.GET("/resources/{id}", {
-        params: {
-          // @ts-expect-error
-          path: {},
-        },
-      });
+      // @ts-expect-error
+      await expect(client.GET("/resources/{id}", { params: { path: {} } })).rejects.toThrow('Missing path param "id"');
 
       // assert right name, mismatched type throws error
       await client.GET("/resources/{id}", {
@@ -197,6 +189,10 @@ describe("params", () => {
       ["https://api.example/{id}/", { id: "%2e%2e" }, "https://api.example/%252e%252e/"],
     ])("keeps the rest of the path: %s %j", (pathname, params, want) => {
       expect(defaultPathSerializer(pathname, params)).toBe(want);
+    });
+
+    test.each([undefined, null])("throws on %s", (id) => {
+      expect(() => defaultPathSerializer("/users/{id}", { id })).toThrow('Missing path param "id"');
     });
 
     test("encodes object keys", () => {

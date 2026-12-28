@@ -22,28 +22,20 @@ describe("params", () => {
       });
 
       // assert missing options throws error
-      await client
-        // @ts-expect-error
-        .GET("/resources/{id}");
+      // @ts-expect-error
+      await expect(client.GET("/resources/{id}")).rejects.toThrow('Missing path param "id"');
 
       // assert missing options.params throws error
-      await client
-        // @ts-expect-error
-        .GET("/resources/{id}", {});
+      // @ts-expect-error
+      await expect(client.GET("/resources/{id}", {})).rejects.toThrow('Missing path param "id"');
 
       // assert missing path params throws error
-      await client.GET("/resources/{id}", {
-        // @ts-expect-error
-        params: {},
-      });
+      // @ts-expect-error
+      await expect(client.GET("/resources/{id}", { params: {} })).rejects.toThrow('Missing path param "id"');
 
       // assert empty paths object throws error
-      await client.GET("/resources/{id}", {
-        params: {
-          // @ts-expect-error
-          path: {},
-        },
-      });
+      // @ts-expect-error
+      await expect(client.GET("/resources/{id}", { params: { path: {} } })).rejects.toThrow('Missing path param "id"');
 
       // assert right name, mismatched type throws error
       await client.GET("/resources/{id}", {

@@ -248,7 +248,7 @@ const data = await client.GET("/users/{id}", {
 
 ### Default Path Serializer
 
-The default serializer throws if a parameter would change the path itself: by making a segment `.` or `..`, or by leaving the first segment empty so that the URL starts with `//`.
+The default serializer throws if a parameter is missing, `undefined` or `null`. It also throws if a parameter would change the path itself: by making a segment `.` or `..`, or by leaving the first segment empty so that the URL starts with `//`.
 
 openapi-fetch supports path serialization as [outlined in the 3.1 spec](https://swagger.io/docs/specification/serialization/#path). This happens automatically, based on the specific format in your OpenAPI schema:
 
