@@ -8,11 +8,11 @@ title: openapi-fetch
 
 | 库                       | 大小（min） | “GET” 请求\*                 |
 | :----------------------- | ----------: | :--------------------------- |
-| openapi-fetch            |    `6.1 kB` | `24.0k` 操作/秒（最快）      |
-| openapi-typescript-fetch |      `3 kB` | `23.3k` 操作/秒（最快）      |
-| feature-fetch            |     `14 kB` | `20.6k` 操作/秒（1.2× 较慢） |
-| axios                    |     `63 kB` | `16.1k` 操作/秒（1.5× 较慢） |
-| superagent               |     `79 kB` | `16.0k` 操作/秒（1.5× 较慢） |
+| openapi-fetch            |    `6.1 kB` | `23.7k` 操作/秒（最快）      |
+| openapi-typescript-fetch |      `3 kB` | `23.2k` 操作/秒（最快）      |
+| feature-fetch            |     `14 kB` | `20.4k` 操作/秒（1.2× 较慢） |
+| axios                    |     `63 kB` | `16.3k` 操作/秒（1.4× 较慢） |
+| superagent               |     `79 kB` | `16.1k` 操作/秒（1.5× 较慢） |
 
 _\* [基准测试结果仅供参考](https://github.com/logflix/openapi-typescript/blob/main/packages/openapi-fetch/test/bench/compare.js)，于 2026 年 12 月使用 Node.js 26 和本地服务器测得，因机器和浏览器而异。各库之间的相对性能更为可靠。_
 
