@@ -129,7 +129,9 @@ export async function parseSchema(
   throw new Error(`Expected string, object, or Buffer. Got ${Array.isArray(schema) ? "Array" : typeof schema}`);
 }
 
-function _processProblems(problems: NormalizedProblem[], options: { silent: boolean }) {
+function _processProblems(allProblems: NormalizedProblem[], options: { silent: boolean }) {
+  // problems listed in `.redocly.lint-ignore.yaml` are still returned, but marked as ignored
+  const problems = allProblems.filter((problem) => !problem.ignored);
   if (problems.length) {
     let errorMessage: string | undefined;
     for (const problem of problems) {

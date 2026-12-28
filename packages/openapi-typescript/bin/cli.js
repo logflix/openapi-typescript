@@ -287,7 +287,8 @@ async function main() {
     const configRoot = redocConfigPath ? pathToFileURL(redocConfigPath) : CWD;
     await Promise.all(
       apis.map(async ([name, api]) => {
-        const config = { ...flags, redocly };
+        // forAlias() adds the API’s own settings, like `rules` and `decorators`
+        const config = { ...flags, redocly: redocly.forAlias(name) };
         if (!api[REDOC_CONFIG_KEY]?.output) {
           errorAndExit(
             `API ${name} is missing an \`${REDOC_CONFIG_KEY}.output\` key. See https://logflix.github.io/openapi-typescript/cli#multiple-schemas.`,
