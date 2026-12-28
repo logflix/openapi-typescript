@@ -10,7 +10,7 @@ import type {
   PathsObject,
   ReferenceObject,
 } from "../types.js";
-import transformPathItemObject, { type Method } from "./path-item-object.js";
+import transformPathItemObject, { METHODS } from "./path-item-object.js";
 
 const PATH_PARAM_RE = /\{[^}]+\}/g;
 
@@ -115,13 +115,14 @@ function extractPathParams(pathItemObject: PathItemObject, ctx: GlobalContext) {
       params[resolved.name] = resolved;
     }
   }
-  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as Method[]) {
-    if (!(method in pathItemObject)) {
-      continue;
-    }
-    const resolvedMethod = (pathItemObject[method] as ReferenceObject).$ref
-      ? ctx.resolve<OperationObject>((pathItemObject[method] as ReferenceObject).$ref)
-      : (pathItemObject[method] as OperationObject);
+  const operations = [
+    ...METHODS.filter((method) => method in pathItemObject).map((method) => pathItemObject[method]),
+    ...Object.values(pathItemObject.additionalOperations ?? {}),
+  ];
+  for (const operation of operations) {
+    const resolvedMethod = (operation as ReferenceObject).$ref
+      ? ctx.resolve<OperationObject>((operation as ReferenceObject).$ref)
+      : (operation as OperationObject);
     if (resolvedMethod?.parameters) {
       for (const p of resolvedMethod.parameters) {
         const resolvedParam = "$ref" in p && p.$ref ? ctx.resolve<ParameterObject>(p.$ref) : (p as ParameterObject);

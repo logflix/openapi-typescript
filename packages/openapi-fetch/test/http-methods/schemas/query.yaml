@@ -1,0 +1,81 @@
+openapi: 3.2.0
+info:
+  title: openapi-fetch
+  version: "1.0"
+paths:
+  /resources/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    query:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Filter"
+      responses:
+        200:
+          $ref: "#/components/responses/Resources"
+    additionalOperations:
+      COPY:
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [destination]
+                properties:
+                  destination:
+                    type: string
+        responses:
+          201:
+            description: Created
+            content:
+              application/json:
+                schema:
+                  type: object
+                  required: [id]
+                  properties:
+                    id:
+                      type: integer
+  /resources-optional:
+    query:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Filter"
+      responses:
+        200:
+          $ref: "#/components/responses/Resources"
+    additionalOperations:
+      purge:
+        responses:
+          204:
+            description: No Content
+components:
+  responses:
+    Resources:
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status:
+                type: string
+  schemas:
+    Filter:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer

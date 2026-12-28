@@ -419,6 +419,87 @@ describe("transformPathItemObject", () => {
 }`,
       },
     ],
+    [
+      "query (3.2)",
+      {
+        given: { query: { description: "Basic QUERY" } },
+        want: `{
+    parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+    /** @description Basic QUERY */
+    query: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
+    };
+}`,
+      },
+    ],
+    [
+      "additionalOperations (3.2)",
+      {
+        given: {
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          additionalOperations: {
+            COPY: { description: "Basic COPY" },
+            "M-SEARCH": { deprecated: true },
+            LINK: { $ref: "#/paths/~1other/get" },
+          },
+        },
+        options: { ...DEFAULT_OPTIONS, ctx: { ...DEFAULT_CTX, excludeDeprecated: true } },
+        want: `{
+    parameters: {
+        query?: never;
+        header?: never;
+        path: {
+            id: string;
+        };
+        cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+    additionalOperations: {
+        /** @description Basic COPY */
+        COPY: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: never;
+        };
+        LINK: paths["/other"]["get"];
+    };
+}`,
+      },
+    ],
   ];
 
   for (const [testName, { given, want, options = DEFAULT_OPTIONS, ci }] of tests) {

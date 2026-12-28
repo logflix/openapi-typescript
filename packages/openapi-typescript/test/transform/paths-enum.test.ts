@@ -106,6 +106,22 @@ describe("transformPathsObjectToEnum", () => {
 }`,
       },
     ],
+    [
+      "query and additionalOperations (3.2)",
+      {
+        given: {
+          "/api/v1/user": {
+            query: {},
+            additionalOperations: { COPY: {}, "M-SEARCH": { operationId: "SearchUsers" } },
+          },
+        },
+        want: `export enum ApiPaths {
+    QueryApiV1User = "/api/v1/user",
+    COPYApiV1User = "/api/v1/user",
+    SearchUsers = "/api/v1/user"
+}`,
+      },
+    ],
   ];
 
   for (const [testName, { given, want, ci }] of tests) {

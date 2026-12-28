@@ -1,18 +1,22 @@
 import type ts from "typescript";
 import { tsEnum } from "../lib/ts.js";
 import { getEntries } from "../lib/utils.js";
-import type { PathsObject } from "../types.js";
+import type { OperationObject, PathsObject } from "../types.js";
+import { METHODS } from "./path-item-object.js";
 
 export default function makeApiPathsEnum(pathsObject: PathsObject): ts.EnumDeclaration {
   const enumKeys = [];
   const enumMetaData = [];
 
   for (const [url, pathItemObject] of getEntries(pathsObject)) {
-    for (const [method, operation] of Object.entries(pathItemObject)) {
-      if (!["get", "put", "post", "delete", "options", "head", "patch", "trace"].includes(method)) {
-        continue;
-      }
-
+    const operations = Object.entries(pathItemObject).flatMap(([key, value]) =>
+      key === "additionalOperations"
+        ? Object.entries<OperationObject>(value)
+        : (METHODS as string[]).includes(key)
+          ? [[key, value] as [string, OperationObject]]
+          : [],
+    );
+    for (const [method, operation] of operations) {
       // Generate a name from the operation ID
       let pathName: string;
       if (operation.operationId) {

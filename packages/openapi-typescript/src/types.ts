@@ -179,6 +179,10 @@ export interface PathItemObject extends Extensable {
   patch?: OperationObject | ReferenceObject;
   /** A definition of a TRACE operation on this path. */
   trace?: OperationObject | ReferenceObject;
+  /** (3.2) A definition of a QUERY operation on this path. */
+  query?: OperationObject | ReferenceObject;
+  /** (3.2) A map of additional operations on this path. The map key is the HTTP method with the same capitalization that is to be sent in the request. */
+  additionalOperations?: Record<string, OperationObject | ReferenceObject>;
   /** An alternative server array to service all operations in this path. */
   servers?: ServerObject[];
   /** A list of parameters that are applicable for all the operations described under this path. These parameters can be overridden at the operation level, but cannot be removed there. The list MUST NOT include duplicated parameters. A unique parameter is defined by a combination of a name and location. The list can use the Reference Object to link to parameters that are defined at the OpenAPI Object’s components/parameters. */
