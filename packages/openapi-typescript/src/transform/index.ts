@@ -55,9 +55,10 @@ export default function transformSchema(schema: OpenAPI3, ctx: GlobalContext): t
       const subTypes = ([] as ts.Node[]).concat(transformers[root](schema[root], ctx));
       for (const subType of subTypes) {
         if (ts.isTypeNode(subType)) {
-          if ((subType as ts.TypeLiteralNode).members?.length) {
+          const isIntersection = ts.isIntersectionTypeNode(subType); // can’t be an interface
+          if (isIntersection || (subType as ts.TypeLiteralNode).members?.length) {
             type.push(
-              ctx.exportType
+              ctx.exportType || isIntersection
                 ? ts.factory.createTypeAliasDeclaration(
                     /* modifiers      */ tsModifiers({ export: true }),
                     /* name           */ root,

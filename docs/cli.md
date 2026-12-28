@@ -168,6 +168,8 @@ type UserResponses = paths[url]["responses"]; // automatically matches `paths['/
 
 :::
 
+If a URL also matches another one, like `/user/me` and `/user/{user_id}`, `paths` is an intersection type instead of an interface. `paths["/user/me"]` is then the type of that exact URL. A nested URL like `/user/${id}/pets` still matches the types of both `/user/{user_id}` and `/user/{user_id}/pets`, because `${string}` in TypeScript can contain slashes.
+
 Though this is a contrived example, you could use this feature to automatically infer typing based on the URL in a fetch client or in some other useful place in your application.
 
 _Thanks, [@Powell-v2](https://github.com/Powell-v2)!_

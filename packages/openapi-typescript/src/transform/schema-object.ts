@@ -242,9 +242,18 @@ export function transformSchemaObjectWithComposition(
       // if this is a $ref, use WithRequired<X, Y> if parent specifies required properties
       // (but only for valid keys)
       if ("$ref" in item) {
-        itemType = transformSchemaObject(item, options);
-
         const resolved = options.ctx.resolve<SchemaObject>(item.$ref);
+
+        if (resolved && isUnionMember(resolved, item.$ref, options)) {
+          // the parent includes this schema in its own oneOf/anyOf, so a reference to it would be circular
+          const { type: _type, oneOf: _oneOf, anyOf: _anyOf, ...parent } = resolved;
+          itemType = transformInlineParent(parent as SchemaObject, item.$ref, options);
+          if (itemType === UNKNOWN) {
+            continue; // nothing left
+          }
+        } else {
+          itemType = transformSchemaObject(item, options);
+        }
 
         // make keys required, if necessary
         if (
@@ -339,6 +348,48 @@ export function transformSchemaObjectWithComposition(
   }
 
   return finalType;
+}
+
+/** Is the schema at `options.path` a member of the oneOf/anyOf of this parent, directly or through other schemas? */
+function isUnionMember(parent: SchemaObject, parentRef: string, options: TransformNodeOptions): boolean {
+  const visited = new Set<string>();
+
+  // note: this uses the same paths as transformSchemaObject(), where members of allOf have the path of their schema
+  function isInUnion(schema: SchemaObject, path: string): boolean {
+    return (["anyOf", "oneOf"] as const).some((key) =>
+      schema[key]?.some((item, i) => isInSchema(item, createRef([path, key, String(i)]))),
+    );
+  }
+
+  function isInSchema(schema: SchemaObject | ReferenceObject | undefined, path: string): boolean {
+    if (path === options.path) {
+      return true;
+    }
+    if (!schema || typeof schema !== "object") {
+      return false;
+    }
+    if ("$ref" in schema) {
+      const ref = createRef([schema.$ref]);
+      if (visited.has(ref)) {
+        return false;
+      }
+      visited.add(ref);
+      return isInSchema(options.ctx.resolve<SchemaObject>(schema.$ref), ref);
+    }
+    return isInUnion(schema, path) || (schema.allOf ?? []).some((item) => isInSchema(item, path));
+  }
+
+  return isInUnion(parent, createRef([parentRef]));
+}
+
+/** Transform a parent in the place of a reference to it */
+function transformInlineParent(parent: SchemaObject, $ref: string, options: TransformNodeOptions): ts.TypeNode {
+  const { injectFooter } = options.ctx;
+  const { length } = injectFooter;
+  const type = transformSchemaObject(parent, { ...options, path: createRef([$ref]), schema: parent });
+  // the parent declares its own enums, so only keep the helper types, like WithRequired
+  injectFooter.push(...injectFooter.splice(length).filter(ts.isTypeAliasDeclaration));
+  return type;
 }
 
 /** Keywords that don’t change the type of a schema that only has `required` */
