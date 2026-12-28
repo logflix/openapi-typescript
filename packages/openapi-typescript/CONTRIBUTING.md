@@ -68,7 +68,7 @@ To add a schema as a snapshot test, modify the [/scripts/download-schemas.ts](/s
 
 It may be surprising to hear, but generating TypeScript types from OpenAPI is opinionated. Even though TypeScript and OpenAPI are close relatives—both JavaScript/JSON-based—they are nonetheless 2 different languages and thus there is room for interpretation. Further, some parts of the OpenAPI specification can be ambiguous on how they’re used, and what the expected type outcomes may be (though this is generally for more advanced use cases, such as specific implementations of `anyOf` as well as [discriminator](https://spec.openapis.org/oas/latest.html#discriminatorObject) and complex polymorphism).
 
-All that said, this library should strive to generate _the most predictable_ TypeScript output for a given schema. And to achieve that, it always helps to open an [issue](https://github.com/logflix/openapi-typescript/issues) or [discussion](https://github.com/logflix/openapi-typescript/discussions) to gather feedback.
+All that said, this library should strive to generate _the most predictable_ TypeScript output for a given schema. And to achieve that, it always helps to open an [issue](https://github.com/logflix/openapi-typescript/issues) to gather feedback.
 
 ### Opening a PR
 
