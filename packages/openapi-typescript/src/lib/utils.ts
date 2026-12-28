@@ -1,7 +1,14 @@
 import { styleText } from "node:util";
 import { escapePointerFragment } from "@redocly/openapi-core";
 import ts from "typescript";
-import type { DiscriminatorObject, OpenAPI3, OpenAPITSOptions, ReferenceObject, SchemaObject } from "../types.js";
+import type {
+  DiscriminatorObject,
+  ObjectSubtype,
+  OpenAPI3,
+  OpenAPITSOptions,
+  ReferenceObject,
+  SchemaObject,
+} from "../types.js";
 import { parseRefPointer } from "./ref.js";
 import { tsLiteral, tsModifiers, tsPropertyIndex } from "./ts.js";
 
@@ -176,6 +183,7 @@ function patchDiscriminatorEnum(
   discriminator: DiscriminatorObject,
   discriminatorRef: string,
   options: OpenAPITSOptions,
+  source: PropertySchema | undefined,
 ): boolean {
   // the fallback is valid with any value
   if (isDefaultMapping(discriminator, ref)) {
@@ -186,6 +194,15 @@ function patchDiscriminatorEnum(
     silent: options.silent ?? false,
   });
 
+  const createEnum = (prevSchema?: SchemaObject) => {
+    const enumSchema = createDiscriminatorEnum(values, prevSchema);
+    // an enum that isn’t replaced by this one
+    if (source && source.schema !== prevSchema && values.every((value) => source.schema?.enum?.includes(value))) {
+      discriminatorSourceEnums.set(enumSchema, source);
+    }
+    return enumSchema;
+  };
+
   if (resolvedSchema?.allOf) {
     // if the schema is an allOf, we can append a new schema object to the allOf array
     resolvedSchema.allOf.push({
@@ -193,7 +210,7 @@ function patchDiscriminatorEnum(
       // discriminator enum properties always need to be required
       required: [discriminator.propertyName],
       properties: {
-        [discriminator.propertyName]: createDiscriminatorEnum(values),
+        [discriminator.propertyName]: createEnum(),
       },
     });
 
@@ -212,8 +229,7 @@ function patchDiscriminatorEnum(
     }
 
     // add/replace the discriminator enum property
-    resolvedSchema.properties[discriminator.propertyName] = createDiscriminatorEnum(
-      values,
+    resolvedSchema.properties[discriminator.propertyName] = createEnum(
       resolvedSchema.properties[discriminator.propertyName] as SchemaObject,
     );
 
@@ -230,7 +246,17 @@ function patchDiscriminatorEnum(
   return false;
 }
 
-type InternalDiscriminatorMapping = Record<string, { inferred?: string; defined?: string[] }>;
+/** Schemas that may be used by name, so the name can be the value of a discriminator */
+const NAMED_SCHEMA_RE = /^#(\/components\/schemas|(\/.+)?\/\$defs)\/[^/]+$/;
+
+export interface PropertySchema {
+  schema: SchemaObject | undefined;
+  /** Same path as in transformSchemaObject() */
+  path: string;
+}
+
+/** The enums that the values of discriminator enums are from */
+export const discriminatorSourceEnums: WeakMap<object, PropertySchema> = new WeakMap();
 
 /** Return a key–value map of discriminator objects found in a schema */
 export function scanDiscriminators(
@@ -240,10 +266,91 @@ export function scanDiscriminators(
   // all discriminator objects found in the schema
   const objects: Record<string, DiscriminatorObject> = {};
 
-  // refs of all mapped schema objects we have successfully handled to infer the discriminator enum value
+  // refs of all schema objects that have the right values for the discriminator, so they don’t need the inferred one
   const refsHandled: string[] = [];
+  const handledProperties = new Set<string>();
 
-  // perform 2 passes: first, collect all discriminator definitions and handle oneOf and mappings
+  const resolve = (ref: string) => resolveRef<SchemaObject>(schema, ref, { silent: true });
+
+  /** Find a property of a schema, or of the schemas in its allOf */
+  function findProperty(
+    name: string,
+    path: string,
+    schemaObject = resolve(path),
+    skipDiscriminators = false,
+    visited = new Set<unknown>(),
+  ): PropertySchema | undefined {
+    if (!schemaObject || visited.has(schemaObject)) {
+      return undefined;
+    }
+    visited.add(schemaObject);
+    const property = (schemaObject as ObjectSubtype).properties?.[name];
+    if (property) {
+      return "$ref" in property
+        ? { schema: resolve(property.$ref), path: createRef([property.$ref]) }
+        : { schema: property, path: createRef([path, name]) };
+    }
+    for (const item of schemaObject.allOf ?? []) {
+      const isRef = "$ref" in item;
+      if (isRef && skipDiscriminators && objects[item.$ref]) {
+        continue;
+      }
+      const found = isRef
+        ? findProperty(name, createRef([item.$ref]), resolve(item.$ref), skipDiscriminators, visited)
+        : findProperty(name, path, item, skipDiscriminators, visited);
+      if (found) {
+        return found;
+      }
+    }
+    return undefined;
+  }
+
+  function setValues(ref: string, values: string[], discriminator: DiscriminatorObject, discriminatorRef: string) {
+    const property = createRef([ref, discriminator.propertyName]);
+    if (handledProperties.has(property)) {
+      return;
+    }
+    const source = findProperty(discriminator.propertyName, ref);
+    if (
+      patchDiscriminatorEnum(
+        schema as unknown as SchemaObject,
+        ref,
+        values,
+        discriminator,
+        discriminatorRef,
+        options,
+        source,
+      )
+    ) {
+      handledProperties.add(property);
+      refsHandled.push(ref);
+    }
+  }
+
+  /** Use the name of the schema as the value, unless the schema only allows other values */
+  function inferValue(ref: string, discriminator: DiscriminatorObject, discriminatorRef: string, inherits: boolean) {
+    const { propertyName } = discriminator;
+    if (handledProperties.has(createRef([ref, propertyName])) || isDefaultMapping(discriminator, ref)) {
+      return;
+    }
+    const name = ref.split("/").pop()!;
+    // the property of a parent with a discriminator is replaced, so its values don’t matter
+    const values = getValues(findProperty(propertyName, ref, undefined, true)?.schema);
+    if (values && !values.includes(name)) {
+      refsHandled.push(ref);
+    } else if (
+      values ||
+      !inherits || // otherwise, transformSchemaObject() adds the name
+      (options.enum && getValues(findProperty(propertyName, ref)?.schema)?.includes(name))
+    ) {
+      setValues(ref, [name], discriminator, discriminatorRef);
+    }
+  }
+
+  // members of oneOf without a mapping
+  const inferred: Parameters<typeof inferValue>[] = [];
+
+  // first, collect all discriminator definitions and handle oneOf with mappings
   walk(schema, (obj, path) => {
     const discriminator = obj?.discriminator as DiscriminatorObject | undefined;
     if (!discriminator?.propertyName) {
@@ -261,61 +368,18 @@ export function scanDiscriminators(
       return;
     }
 
-    const oneOf: (SchemaObject | ReferenceObject)[] = obj.oneOf;
-    const mapping: InternalDiscriminatorMapping = Object.create(null); // keys come from the schema
-
-    // the mapping can be inferred from the oneOf refs next to the discriminator object
-    for (const item of oneOf) {
-      if ("$ref" in item) {
-        // the name of the schema is the inferred discriminator enum value
-        const value = item.$ref.split("/").pop();
-
-        if (value) {
-          if (!mapping[item.$ref]) {
-            mapping[item.$ref] = { inferred: value };
-          } else {
-            mapping[item.$ref].inferred = value;
-          }
-        }
+    const mapping = new Map<string, string[]>();
+    for (const [value, mappedRef] of Object.entries(discriminator.mapping ?? {})) {
+      if (mappedRef) {
+        mapping.set(mappedRef, [...(mapping.get(mappedRef) ?? []), value]);
       }
     }
-
-    // the mapping can be defined in the discriminator object itself
-    if (discriminator.mapping) {
-      for (const mappedValue in discriminator.mapping) {
-        const mappedRef = discriminator.mapping[mappedValue];
-        if (!mappedRef) {
-          continue;
-        }
-
-        if (!mapping[mappedRef]?.defined) {
-          // this overrides inferred values, but we don't need them anymore as soon as we have a defined value
-          mapping[mappedRef] = { defined: [] };
-        }
-
-        mapping[mappedRef].defined?.push(mappedValue);
-      }
+    for (const [mappedRef, values] of mapping) {
+      setValues(mappedRef, values, discriminator, ref);
     }
-
-    for (const [mappedRef, { inferred, defined }] of Object.entries(mapping)) {
-      if (refsHandled.includes(mappedRef)) {
-        continue;
-      }
-
-      if (!inferred && !defined) {
-        continue;
-      }
-
-      // prefer defined values over automatically inferred ones
-      // the inferred enum values from the schema might not represent the actual enum values of the discriminator,
-      // so if we have defined values, use them instead
-
-      const mappedValues = defined ?? [inferred!];
-
-      if (
-        patchDiscriminatorEnum(schema as unknown as SchemaObject, mappedRef, mappedValues, discriminator, ref, options)
-      ) {
-        refsHandled.push(mappedRef);
+    for (const item of obj.oneOf as (SchemaObject | ReferenceObject)[]) {
+      if ("$ref" in item && !mapping.has(item.$ref)) {
+        inferred.push([item.$ref, discriminator, ref, false]);
       }
     }
   });
@@ -323,54 +387,56 @@ export function scanDiscriminators(
   // second, collect the schema objects that inherit from discriminators
   // (sometimes this mapping is implicit, so it can’t be done until we know
   // about every discriminator in the document)
-  walk(schema, (obj, path) => {
-    if (!obj || !Array.isArray(obj.allOf)) {
+  const visited = new Set<string>();
+  function inherit(schemaObject: SchemaObject | undefined, ref: string) {
+    if (!schemaObject || !Array.isArray(schemaObject.allOf) || !NAMED_SCHEMA_RE.test(ref) || visited.has(ref)) {
       return;
     }
+    visited.add(ref);
 
-    for (const item of (obj as any).allOf) {
-      if ("$ref" in item) {
-        if (!objects[item.$ref]) {
-          return;
+    for (const item of schemaObject.allOf) {
+      if (!("$ref" in item)) {
+        if (item.discriminator?.propertyName) {
+          objects[ref] = { ...item.discriminator };
         }
-
-        const ref = createRef(path);
-        const discriminator = objects[item.$ref];
-        const mappedValues: string[] = [];
-
-        if (discriminator.mapping) {
-          for (const mappedValue in discriminator.mapping) {
-            if (discriminator.mapping[mappedValue] === ref) {
-              mappedValues.push(mappedValue);
-            }
-          }
-
-          if (mappedValues.length > 0) {
-            if (
-              patchDiscriminatorEnum(
-                schema as unknown as SchemaObject,
-                ref,
-                mappedValues,
-                discriminator,
-                item.$ref,
-                options,
-              )
-            ) {
-              refsHandled.push(ref);
-            }
-          }
-        }
-
-        objects[ref] = {
-          ...objects[item.$ref],
-        };
-      } else if (item.discriminator?.propertyName) {
-        objects[createRef(path)] = { ...item.discriminator };
+        continue;
       }
+
+      // the parent may inherit the discriminator from its own parent
+      const parent = resolve(item.$ref);
+      inherit(parent, createRef([item.$ref]));
+
+      const discriminator = objects[item.$ref];
+      // schemas that extend a union aren’t a member of it, so they keep its values
+      const variants = parent?.oneOf ?? parent?.anyOf;
+      if (!discriminator || (variants && !variants.some((variant) => "$ref" in variant && variant.$ref === ref))) {
+        continue;
+      }
+
+      const values = Object.entries(discriminator.mapping ?? {})
+        .filter(([, mappedRef]) => mappedRef === ref)
+        .map(([value]) => value);
+      if (values.length) {
+        setValues(ref, values, discriminator, item.$ref);
+      } else {
+        inferValue(ref, discriminator, item.$ref, true);
+      }
+      objects[ref] = { ...discriminator };
     }
-  });
+  }
+  walk(schema, (obj, path) => inherit(obj as SchemaObject, createRef(path)));
+
+  // last, use the names of the other members of oneOf, because a mapping has priority
+  for (const args of inferred) {
+    inferValue(...args);
+  }
 
   return { objects, refsHandled };
+}
+
+/** Get the values that a schema allows, if it has an enum or const */
+function getValues(schema: SchemaObject | undefined): unknown[] | undefined {
+  return schema?.enum ?? (schema?.const === undefined ? undefined : [schema.const]);
 }
 
 /** Walk through any JSON-serializable (i.e. non-circular) object */
