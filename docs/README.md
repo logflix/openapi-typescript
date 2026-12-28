@@ -13,6 +13,10 @@ pnpm run dev
 
 That will launch the docs site at `http://localhost:5173`.
 
+## Deployment
+
+Every push to `main` deploys the site to https://logflix.github.io/openapi-typescript/ through the `docs` GitHub Actions workflow.
+
 ## Editing
 
 All content lives in `.md` files that feature normal Markdown content [with powerful Vitepress extensions](https://vitepress.dev/guide/markdown).

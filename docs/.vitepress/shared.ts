@@ -1,10 +1,14 @@
 import type { UserConfig } from "vitepress";
 
+// GitHub Pages serves the site from a subpath, which the docs workflow sets here
+const base = process.env.DOCS_BASE ?? "/";
+
 export default {
   title: "OpenAPI TypeScript",
+  base,
   cleanUrls: true,
   srcExclude: ["**/CONTRIBUTING.md", "**/README.md"],
-  head: [["link", { rel: "shortcut icon", href: "/favicon.svg", type: "image/svg" }]],
+  head: [["link", { rel: "shortcut icon", href: `${base}favicon.svg`, type: "image/svg" }]],
   themeConfig: {
     siteTitle: false,
     logo: "/assets/openapi-ts.svg",

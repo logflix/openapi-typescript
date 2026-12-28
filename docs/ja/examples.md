@@ -12,7 +12,7 @@ openapi-typescript で生成された型は汎用性が高く、さまざまな�
 データを取得する際には、**自動的に型付けされたfetchラッパー**を使用すると、簡単かつ安全に行えます：
 
 <details>
-<summary><a href="/openapi-fetch/">openapi-fetch</a> (推奨)</summary>
+<summary><a href="../openapi-fetch/">openapi-fetch</a> (推奨)</summary>
 
 ::: code-group
 
