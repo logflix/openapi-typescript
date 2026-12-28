@@ -5,6 +5,11 @@ packages:
 catalog:
   vite: ^8.4.6
 
+overrides:
+  # VitePress 1.x depends on Vite 5, which has no fix for several advisories.
+  # Remove this once VitePress 2 is stable.
+  vitepress>vite: ^6.4.6
+
 allowBuilds:
   esbuild: false
   msw: false
