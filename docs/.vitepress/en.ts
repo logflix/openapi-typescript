@@ -1,7 +1,7 @@
 import { defineConfig } from "vitepress";
 
 export default defineConfig({
-  description: "Consume OpenAPI 3.0 & 3.1 schemas in TypeScript",
+  description: "Consume OpenAPI 3.0, 3.1 & 3.2 schemas in TypeScript",
   themeConfig: {
     sidebar: {
       "/": [

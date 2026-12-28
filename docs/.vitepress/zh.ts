@@ -2,7 +2,7 @@ import { defineConfig } from "vitepress";
 
 export default defineConfig({
   lang: "zh-Hans",
-  description: "在 TypeScript 中使用 OpenAPI 3.0 和 3.1 的模式。",
+  description: "在 TypeScript 中使用 OpenAPI 3.0、3.1 和 3.2 的模式。",
   themeConfig: {
     sidebar: {
       "/zh/": [

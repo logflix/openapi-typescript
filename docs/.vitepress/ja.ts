@@ -2,7 +2,7 @@ import { defineConfig } from "vitepress";
 
 export default defineConfig({
   lang: "ja",
-  description: "OpenAPI 3.0および3.1のスキーマをTypeScriptで使用する方法。",
+  description: "OpenAPI 3.0、3.1および3.2のスキーマをTypeScriptで使用する方法。",
   themeConfig: {
     sidebar: {
       "/ja/": [
