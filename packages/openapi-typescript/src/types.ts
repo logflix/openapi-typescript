@@ -247,8 +247,8 @@ export interface ParameterObject extends Extensable {
    * - For all other cases, the `name` corresponds to the parameter name used by the `in` property.
    */
   name: string;
-  /** REQUIRED. The location of the parameter. Possible values are "query", "header", "path" or "cookie".*/
-  in: "query" | "header" | "path" | "cookie";
+  /** REQUIRED. The location of the parameter. Possible values are "query", "querystring" (3.2), "header", "path" or "cookie".*/
+  in: "query" | "querystring" | "header" | "path" | "cookie";
   /** A brief description of the parameter. This could contain examples of use. CommonMark syntax MAY be used for rich text representation. */
   description?: string;
   /** Determines whether this parameter is mandatory. If the parameter location is "path", this property is REQUIRED and its value MUST be true. Otherwise, the property MAY be included and its default value is false. */
@@ -528,6 +528,8 @@ export interface DiscriminatorObject {
   propertyName: string;
   /** An object to hold mappings between payload values and schema names or references. */
   mapping?: Record<string, string>;
+  /** (3.2) The schema name or reference of the fallback, for payloads whose discriminator value is missing or isn’t mapped. */
+  defaultMapping?: string;
   /** If this exists, then a discriminator type should be added to objects matching this path */
   oneOf?: string[];
 }

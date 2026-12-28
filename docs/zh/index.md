@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: "OpenAPI TypeScript"
-  tagline: 将OpenAPI 3.0/3.1模式转换为TypeScript类型并创建类型安全的网路请求
+  tagline: 将OpenAPI 3.0/3.1/3.2模式转换为TypeScript类型并创建类型安全的网路请求
   actions:
     - theme: brand
       text: 快速开始

@@ -45,7 +45,10 @@ export type HeadersOptions =
   | Record<string, string | number | boolean | (string | number | boolean)[] | null | undefined>;
 
 export type QuerySerializer<T> = (
-  query: T extends { parameters: any } ? NonNullable<T["parameters"]["query"]> : Record<string, unknown>,
+  /** `params.query`, or `params.querystring` if the operation has it */
+  query: T extends { parameters: infer Params extends Record<string, any> }
+    ? NonNullable<Params["querystring" extends keyof Params ? "querystring" : "query"]>
+    : Record<string, unknown>,
 ) => string;
 
 /** @see https://swagger.io/docs/specification/serialization/#query */
@@ -160,6 +163,7 @@ export type MergedOptions<T = unknown> = {
 
 export interface MiddlewareRequestParams {
   query?: Record<string, unknown>;
+  querystring?: unknown;
   header?: Record<string, unknown>;
   path?: Record<string, unknown>;
   cookie?: Record<string, unknown>;
@@ -373,6 +377,7 @@ export declare function createFinalURL<O>(
     baseUrl: string;
     params: {
       query?: Record<string, unknown>;
+      querystring?: unknown;
       path?: Record<string, unknown>;
     };
     querySerializer: QuerySerializer<O>;

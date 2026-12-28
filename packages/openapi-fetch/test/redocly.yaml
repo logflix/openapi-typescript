@@ -5,6 +5,10 @@ apis:
     root: ./common/schemas/common.yaml
     x-openapi-ts:
       output: ./common/schemas/common.d.ts
+  querystring:
+    root: ./common/schemas/querystring.yaml
+    x-openapi-ts:
+      output: ./common/schemas/querystring.d.ts
   http-get:
     root: ./http-methods/schemas/get.yaml
     x-openapi-ts:
