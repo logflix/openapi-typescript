@@ -224,14 +224,16 @@ Enabling `--make-paths-enum` will add an `ApiPaths` enum like this to the genera
 
 ```ts [my-openapi-3-schema.d.ts]
 export enum ApiPaths {
-  "/user/{user_id}" = "/user/{user_id}",
-  "/user" = "/user",
-  "/user/{user_id}/pets" = "/user/{user_id}/pets",
-  "/user/{user_id}/pets/{pet_id}" = "/user/{user_id}/pets/{pet_id}",
+  GetUserUserId = "/user/{userId}",
+  GetUser = "/user",
+  GetUserPets = "/user/{userId}/pets",
+  listFriends = "/user/{userId}/friends",
 }
 ```
 
 :::
+
+Members are named after the `operationId`, if there is one, or else after the method and path. The names of params are only included if two members would have the same name without them.
 
 ### generatePathParams
 

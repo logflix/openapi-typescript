@@ -993,7 +993,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 type FlattenedDeepRequired<T> = {
-    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends readonly unknown[] | undefined | null ? Extract<T[K], readonly unknown[]>[number] : T[K]>;
 };
 type ReadonlyArray<T> = [
     Exclude<T, undefined>
@@ -1048,7 +1048,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 type FlattenedDeepRequired<T> = {
-    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends readonly unknown[] | undefined | null ? Extract<T[K], readonly unknown[]>[number] : T[K]>;
 };
 type ReadonlyArray<T> = [
     Exclude<T, undefined>
@@ -1227,7 +1227,7 @@ export interface operations {
     };
 }
 type FlattenedDeepRequired<T> = {
-    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends readonly unknown[] | undefined | null ? Extract<T[K], readonly unknown[]>[number] : T[K]>;
 };
 type ReadonlyArray<T> = [
     Exclude<T, undefined>
@@ -1459,7 +1459,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 type FlattenedDeepRequired<T> = {
-    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends readonly unknown[] | undefined | null ? Extract<T[K], readonly unknown[]>[number] : T[K]>;
 };
 type ReadonlyArray<T> = [
     Exclude<T, undefined>
@@ -1554,7 +1554,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 type FlattenedDeepRequired<T> = {
-    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends readonly unknown[] | undefined | null ? Extract<T[K], readonly unknown[]>[number] : T[K]>;
 };
 type ReadonlyArray<T> = [
     Exclude<T, undefined>
@@ -1655,7 +1655,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 type FlattenedDeepRequired<T> = {
-    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends readonly unknown[] | undefined | null ? Extract<T[K], readonly unknown[]>[number] : T[K]>;
 };
 type ReadonlyArray<T> = [
     Exclude<T, undefined>
@@ -1771,7 +1771,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 type FlattenedDeepRequired<T> = {
-    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends readonly unknown[] | undefined | null ? Extract<T[K], readonly unknown[]>[number] : T[K]>;
 };
 type ReadonlyArray<T> = [
     Exclude<T, undefined>
