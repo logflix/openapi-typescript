@@ -24,6 +24,8 @@ jobs:
         with:
           run_install: true
       - run: pnpm --filter openapi-typescript-docs run build-docs
+        env:
+          DOCS_BASE: /openapi-typescript/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/.vitepress/dist

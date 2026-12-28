@@ -1,7 +1,7 @@
 import type { UserConfig } from "vitepress";
 
-// The site is served from a subpath: https://logflix.github.io/openapi-typescript/
-const base = "/openapi-typescript/";
+// GitHub Pages serves the site from a subpath, which the docs workflow sets here
+const base = process.env.DOCS_BASE ?? "/";
 
 export default {
   title: "OpenAPI TypeScript",

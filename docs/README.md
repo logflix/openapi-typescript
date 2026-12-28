@@ -11,7 +11,7 @@ pnpm i
 pnpm run dev
 ```
 
-That will launch the docs site at `http://localhost:5173/openapi-typescript/`.
+That will launch the docs site at `http://localhost:5173`.
 
 ## Deployment
 
